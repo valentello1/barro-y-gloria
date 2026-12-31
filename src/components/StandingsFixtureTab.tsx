@@ -1,0 +1,322 @@
+import React, { useState } from 'react';
+import { Calendar, ChevronLeft, ChevronRight, Flame, Trophy } from 'lucide-react';
+import { Club, type Categoria, type Partido, type ZonaLiga } from '../models';
+import {
+  CATEGORIAS_ORDEN,
+  CONFIG_LIGAS,
+  calcularTabla,
+  etiquetaZona,
+  obtenerTotalFechasCategoria,
+} from '../engine';
+import { ClubCrest } from './ClubCrest';
+
+interface StandingsFixtureTabProps {
+  clubes: Club[];
+  partidos: Partido[];
+  clubUsuarioId: string;
+  semanaActual: number;
+  totalFechas: number;
+}
+
+export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
+  clubes,
+  partidos,
+  clubUsuarioId,
+  semanaActual,
+}) => {
+  const clubUsuario = clubes.find((c) => c.id === clubUsuarioId);
+  const [categoria, setCategoria] = useState<Categoria>(
+    clubUsuario?.categoria ?? 'B_NACIONAL'
+  );
+  const [zonaVista, setZonaVista] = useState<ZonaLiga>(
+    clubUsuario?.zona ?? CONFIG_LIGAS[clubUsuario?.categoria ?? 'B_NACIONAL'].zonas[0]
+  );
+
+  const configLiga = CONFIG_LIGAS[categoria];
+  const totalFechasCat = obtenerTotalFechasCategoria(partidos, categoria);
+  const [fechaVista, setFechaVista] = useState<number>(
+    Math.min(semanaActual, totalFechasCat)
+  );
+
+  const handleCambiarCategoria = (nuevaCat: Categoria) => {
+    setCategoria(nuevaCat);
+    const zonasCat = CONFIG_LIGAS[nuevaCat].zonas;
+    const zonaDefault =
+      clubUsuario && clubUsuario.categoria === nuevaCat
+        ? clubUsuario.zona
+        : zonasCat[0];
+    setZonaVista(zonaDefault);
+    const maxF = obtenerTotalFechasCategoria(partidos, nuevaCat);
+    setFechaVista(Math.min(semanaActual, maxF));
+  };
+
+  const tabla = calcularTabla(clubes, partidos, categoria, zonaVista);
+  const mapaClubes = new Map(clubes.map((c) => [c.id, c]));
+
+  const partidosFecha = partidos.filter(
+    (p) =>
+      p.categoria === categoria &&
+      p.fecha === fechaVista &&
+      (zonaVista === 'UNICA' || !p.zona || p.zona === zonaVista || p.esClasico)
+  );
+
+  const esFechaClasicos = partidosFecha.some((p) => p.esClasico);
+
+  return (
+    <div className="animate-fade-up space-y-4 sm:space-y-5">
+      {/* Selector de las 4 Categorías */}
+      <div className="flex flex-wrap items-center gap-2">
+        {CATEGORIAS_ORDEN.map((cat) => {
+          const cfg = CONFIG_LIGAS[cat];
+          const cantidad = clubes.filter((c) => c.categoria === cat).length;
+          if (cantidad < 2) return null;
+          const activa = categoria === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => handleCambiarCategoria(cat)}
+              className={`retro-btn cursor-pointer px-3 py-2 font-display text-xs font-black uppercase sm:px-4 sm:text-sm ${
+                activa
+                  ? 'bg-amber-400 text-[#0b1528]'
+                  : 'bg-[#f6eed8] text-[#0b1528] hover:bg-amber-100'
+              }`}
+            >
+              {cfg.nombreCorto}
+              {clubUsuario?.categoria === cat ? ' ★' : ''}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Selector de Zonas (si la liga tiene más de 1 zona) + resumen formato */}
+      <div className="retro-card-sm flex flex-wrap items-center justify-between gap-2 bg-[#efe4c6] px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {configLiga.zonas.length > 1 ? (
+            configLiga.zonas.map((z) => (
+              <button
+                key={z}
+                type="button"
+                onClick={() => setZonaVista(z)}
+                className={`cursor-pointer border-2 border-[#0b1528] px-3 py-1 font-display text-xs font-black uppercase ${
+                  zonaVista === z
+                    ? 'bg-[#0f2143] text-amber-300'
+                    : 'bg-[#f6eed8] text-[#0b1528] hover:bg-amber-200'
+                }`}
+              >
+                {etiquetaZona(z)}
+              </button>
+            ))
+          ) : (
+            <span className="border-2 border-[#0b1528] bg-[#0f2143] px-3 py-1 font-display text-xs font-black uppercase text-amber-300">
+              Tabla Única
+            </span>
+          )}
+        </div>
+        <span className="text-xs font-bold text-slate-700">{configLiga.formatoResumen}</span>
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        {/* Tabla de Posiciones */}
+        <section className="retro-card overflow-hidden xl:col-span-7">
+          <div className="bg-navy-retro flex items-center justify-between border-b-3 border-[#0b1528] px-4 py-3 text-white">
+            <h2 className="flex items-center gap-2 font-display text-sm font-black uppercase tracking-wider text-amber-300 sm:text-base">
+              <Trophy className="h-4 w-4" />
+              {configLiga.nombreCorto} — {etiquetaZona(zonaVista)}
+            </h2>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[440px] border-collapse text-left text-xs sm:text-sm">
+              <thead>
+                <tr className="border-b-2 border-[#0b1528] bg-amber-200 font-display text-[11px] uppercase text-[#0b1528] sm:text-xs">
+                  <th className="w-9 px-2 py-2 text-center">#</th>
+                  <th className="px-2 py-2">Club</th>
+                  <th className="px-1.5 py-2 text-center">PJ</th>
+                  <th className="px-1.5 py-2 text-center">G</th>
+                  <th className="px-1.5 py-2 text-center">E</th>
+                  <th className="px-1.5 py-2 text-center">P</th>
+                  <th className="hidden px-1.5 py-2 text-center sm:table-cell">GF</th>
+                  <th className="hidden px-1.5 py-2 text-center sm:table-cell">GC</th>
+                  <th className="px-1.5 py-2 text-center">DG</th>
+                  <th className="px-2.5 py-2 text-center">PTS</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-300">
+                {tabla.map((fila, idx) => {
+                  const pos = idx + 1;
+                  const totalEnZona = tabla.length;
+                  const esUsuario = fila.clubId === clubUsuarioId;
+
+                  let marcaZona = 'bg-transparent';
+                  if (categoria === 'PRIMERA') {
+                    if (pos <= 8) marcaZona = 'bg-amber-400';
+                    else if (pos === totalEnZona) marcaZona = 'bg-rose-500';
+                  } else if (categoria === 'B_NACIONAL') {
+                    if (pos === 1) marcaZona = 'bg-emerald-500';
+                    else if (pos >= 2 && pos <= 8) marcaZona = 'bg-sky-400';
+                    else if (pos === totalEnZona) marcaZona = 'bg-rose-500';
+                  } else if (categoria === 'B_METRO') {
+                    if (pos === 1) marcaZona = 'bg-emerald-500';
+                    else if (pos >= 2 && pos <= 7) marcaZona = 'bg-sky-400';
+                    else if (pos === totalEnZona) marcaZona = 'bg-rose-500';
+                  } else {
+                    // FEDERAL_A
+                    if (pos <= 4) marcaZona = 'bg-emerald-500';
+                    else if (pos <= 8) marcaZona = 'bg-sky-400';
+                    else if (pos === totalEnZona) marcaZona = 'bg-rose-500';
+                  }
+
+                  return (
+                    <tr
+                      key={fila.clubId}
+                      className={
+                        esUsuario ? 'bg-amber-200/90 font-bold' : 'hover:bg-amber-100/60'
+                      }
+                    >
+                      <td className="relative px-2 py-2 text-center font-display font-bold">
+                        <span className={`absolute top-0 bottom-0 left-0 w-1.5 ${marcaZona}`} />
+                        {pos}
+                      </td>
+                      <td className="px-2 py-2">
+                        <div className="flex items-center gap-2">
+                          <ClubCrest
+                            sigla={fila.clubSigla}
+                            colorPrimario={fila.colorPrimario}
+                            colorSecundario={fila.colorSecundario}
+                            patron={fila.patronEscudo}
+                            escudoUrl={fila.escudoUrl}
+                            size={24}
+                          />
+                          <span className="truncate font-display font-bold text-[#0b1528]">
+                            {fila.clubNombre}
+                          </span>
+                          {esUsuario && (
+                            <span className="border border-[#0b1528] bg-[#0f2143] px-1.5 py-0.2 font-arcade text-[7px] text-amber-300">
+                              VOS
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-1.5 py-2 text-center">{fila.pj}</td>
+                      <td className="px-1.5 py-2 text-center">{fila.g}</td>
+                      <td className="px-1.5 py-2 text-center">{fila.e}</td>
+                      <td className="px-1.5 py-2 text-center">{fila.p}</td>
+                      <td className="hidden px-1.5 py-2 text-center sm:table-cell">{fila.gf}</td>
+                      <td className="hidden px-1.5 py-2 text-center sm:table-cell">{fila.gc}</td>
+                      <td className="px-1.5 py-2 text-center font-semibold">
+                        {fila.dg > 0 ? `+${fila.dg}` : fila.dg}
+                      </td>
+                      <td className="px-2.5 py-2 text-center font-score text-xl font-bold text-[#0b1528]">
+                        {fila.pts}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Leyenda de zonas real de la categoría */}
+          <div className="flex flex-wrap items-center gap-3 border-t-2 border-[#0b1528] bg-[#efe4c6] px-4 py-2.5 text-xs font-semibold text-slate-800">
+            {configLiga.leyendaZonas.map((lz) => (
+              <span key={lz.texto} className="inline-flex items-center gap-1.5">
+                <span className={`h-3 w-3 border border-[#0b1528] ${lz.color}`} />
+                {lz.texto}
+              </span>
+            ))}
+          </div>
+        </section>
+
+        {/* Fixture por Fecha */}
+        <section className="retro-card flex flex-col overflow-hidden xl:col-span-5">
+          <div className="bg-navy-retro flex items-center justify-between border-b-3 border-[#0b1528] px-4 py-3 text-white">
+            <h2 className="flex items-center gap-2 font-display text-sm font-black uppercase tracking-wider text-amber-300 sm:text-base">
+              <Calendar className="h-4 w-4" />
+              Fecha {fechaVista}/{totalFechasCat}
+              {esFechaClasicos && (
+                <span className="inline-flex items-center gap-1 bg-rose-600 px-1.5 py-0.5 text-[10px] text-white">
+                  <Flame className="h-3 w-3" /> CLÁSICOS
+                </span>
+              )}
+            </h2>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={fechaVista <= 1}
+                onClick={() => setFechaVista((f) => Math.max(1, f - 1))}
+                className="cursor-pointer border-2 border-amber-300 bg-[#1c3b73] p-1 text-amber-300 hover:bg-[#274f96] disabled:opacity-40"
+                aria-label="Fecha anterior"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                disabled={fechaVista >= totalFechasCat}
+                onClick={() => setFechaVista((f) => Math.min(totalFechasCat, f + 1))}
+                className="cursor-pointer border-2 border-amber-300 bg-[#1c3b73] p-1 text-amber-300 hover:bg-[#274f96] disabled:opacity-40"
+                aria-label="Fecha siguiente"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2 p-3.5 sm:p-4">
+            {partidosFecha.map((p) => {
+              const local = mapaClubes.get(p.localId);
+              const visitante = mapaClubes.get(p.visitanteId);
+              if (!local || !visitante) return null;
+
+              const esNuestro =
+                local.id === clubUsuarioId || visitante.id === clubUsuarioId;
+
+              return (
+                <div
+                  key={p.id}
+                  className={`flex items-center justify-between gap-2 border-2 border-[#0b1528] p-2.5 ${
+                    esNuestro
+                      ? 'bg-amber-200 shadow-[3px_3px_0px_#0b1528]'
+                      : 'bg-[#efe4c6]'
+                  }`}
+                >
+                  <div className="flex min-w-0 flex-1 items-center justify-end gap-2 text-right">
+                    <span className="truncate font-display text-xs font-bold sm:text-sm">
+                      {local.nombre}
+                    </span>
+                    <ClubCrest
+                      sigla={local.sigla}
+                      colorPrimario={local.colorPrimario}
+                      colorSecundario={local.colorSecundario}
+                      patron={local.patronEscudo}
+                      escudoUrl={local.escudoUrl}
+                      size={26}
+                    />
+                  </div>
+
+                  <div className="bg-navy-retro flex w-14 shrink-0 items-center justify-center border-2 border-[#0b1528] py-1 font-score text-xl leading-none font-bold text-amber-300">
+                    {p.jugado ? `${p.golesLocal} - ${p.golesVisitante}` : 'VS'}
+                  </div>
+
+                  <div className="flex min-w-0 flex-1 items-center gap-2 text-left">
+                    <ClubCrest
+                      sigla={visitante.sigla}
+                      colorPrimario={visitante.colorPrimario}
+                      colorSecundario={visitante.colorSecundario}
+                      patron={visitante.patronEscudo}
+                      escudoUrl={visitante.escudoUrl}
+                      size={26}
+                    />
+                    <span className="truncate font-display text-xs font-bold sm:text-sm">
+                      {visitante.nombre}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};

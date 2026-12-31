@@ -1,0 +1,14 @@
+Carpeta de sonidos opcionales de Barro y Gloria
+==============================================
+
+El juego ya trae efectos retro sintetizados por código (clics, silbato, gol, victoria, derrota, ofertas, eventos y ascenso).
+Cuando consigas audios reales en formato .mp3, copialos en esta carpeta con alguno de estos nombres exactos y el juego los va a reproducir automáticamente:
+
+- bombos.mp3     -> Sonido ambiente de bombos/tribuna en bucle suave de fondo
+- silbato.mp3    -> Pitazo del árbitro al simular fecha o partido único
+- victoria.mp3   -> Grito de gol / festejo de hinchada cuando ganás
+- empate.mp3     -> Murmullo o aplausos de cancha cuando empatás
+- derrota.mp3    -> Silbidos o murmullo de bajón cuando perdés
+- ascenso.mp3    -> Festejo grande de tribuna al salir campeón o ascender
+
+Recomendación: audios cortos (2 a 8 segundos para efectos, 15 a 30 segundos para bombos.mp3) y livianos en .mp3.
