@@ -40,7 +40,23 @@ function extraerNombreArchivo(ruta: string): string {
   return decodeURIComponent(limpio.replace(/\.[^.]+$/, '')).trim();
 }
 
+// Personajes/imágenes especiales que están en /tecnicos pero NO son DTs seleccionables al inicio
+const PERSONAJES_NO_DT = new Set(['claudio tapia', 'auto quemado', 'pablo toviggino']);
+
+export const FOTO_CHIQUI_TAPIA: string | undefined = Object.entries(imagenesModulos).find(
+  ([ruta]) => extraerNombreArchivo(ruta).toLowerCase() === 'claudio tapia'
+)?.[1];
+
+export const FOTO_AUTO_QUEMADO: string | undefined = Object.entries(imagenesModulos).find(
+  ([ruta]) => extraerNombreArchivo(ruta).toLowerCase() === 'auto quemado'
+)?.[1];
+
+export const FOTO_TOVIGGINO: string | undefined = Object.entries(imagenesModulos).find(
+  ([ruta]) => extraerNombreArchivo(ruta).toLowerCase() === 'pablo toviggino'
+)?.[1];
+
 export const TECNICOS_REALES: TecnicoReal[] = Object.entries(imagenesModulos)
+  .filter(([ruta]) => !PERSONAJES_NO_DT.has(extraerNombreArchivo(ruta).toLowerCase()))
   .map(([ruta, url]) => {
     const nombre = extraerNombreArchivo(ruta);
     const clave = nombre.toLowerCase();

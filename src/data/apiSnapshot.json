@@ -1,7 +1,7 @@
 {
   "version": "api-sports-v3",
   "temporada": 2026,
-  "actualizadoEn": "2026-12-31T23:13:34.092Z",
+  "actualizadoEn": "2027-01-01T21:30:43.282Z",
   "clubes": [
     {
       "id": "river",
@@ -33,7 +33,7 @@
           "nombre": "S. Beltrán",
           "edad": 21,
           "posicion": "ARQ",
-          "valoracion": 7.8,
+          "valoracion": 8.2,
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "river"
@@ -43,7 +43,7 @@
           "nombre": "M. Acuña",
           "edad": 34,
           "posicion": "DEF",
-          "valoracion": 8.3,
+          "valoracion": 8.5,
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "river"
@@ -53,7 +53,7 @@
           "nombre": "J. Portillo",
           "edad": 25,
           "posicion": "DEF",
-          "valoracion": 8.6,
+          "valoracion": 8,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "river"
@@ -73,7 +73,7 @@
           "nombre": "F. Ortega",
           "edad": 26,
           "posicion": "DEF",
-          "valoracion": 8.4,
+          "valoracion": 8,
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "river"
@@ -113,7 +113,7 @@
           "nombre": "M. Arambarri",
           "edad": 30,
           "posicion": "MED",
-          "valoracion": 8.6,
+          "valoracion": 8,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "river"
@@ -123,7 +123,7 @@
           "nombre": "A. Moreno",
           "edad": 26,
           "posicion": "MED",
-          "valoracion": 8.6,
+          "valoracion": 8.2,
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "river"
@@ -163,7 +163,7 @@
           "nombre": "L. Beltrán",
           "edad": 24,
           "posicion": "DEL",
-          "valoracion": 8.6,
+          "valoracion": 8.3,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "river"
@@ -183,7 +183,7 @@
           "nombre": "R. Borré",
           "edad": 30,
           "posicion": "DEL",
-          "valoracion": 8.5,
+          "valoracion": 8.1,
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "river"
@@ -193,7 +193,7 @@
           "nombre": "T. Almada",
           "edad": 24,
           "posicion": "DEL",
-          "valoracion": 8.4,
+          "valoracion": 8.6,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "river"
@@ -213,7 +213,7 @@
           "nombre": "T. Andrada",
           "edad": 18,
           "posicion": "MED",
-          "valoracion": 6.6,
+          "valoracion": 8,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "river"
@@ -282,7 +282,7 @@
           "nombre": "N. Figal",
           "edad": 31,
           "posicion": "DEF",
-          "valoracion": 8.5,
+          "valoracion": 8,
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "boca"
@@ -312,7 +312,7 @@
           "nombre": "L. Di Lollo",
           "edad": 21,
           "posicion": "DEF",
-          "valoracion": 8,
+          "valoracion": 8.3,
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "boca"
@@ -332,7 +332,7 @@
           "nombre": "T. Belmonte",
           "edad": 27,
           "posicion": "MED",
-          "valoracion": 8.6,
+          "valoracion": 8.1,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "boca"
@@ -342,7 +342,7 @@
           "nombre": "M. Braida",
           "edad": 28,
           "posicion": "MED",
-          "valoracion": 8.6,
+          "valoracion": 7.9,
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "boca"
@@ -352,7 +352,7 @@
           "nombre": "L. Paredes",
           "edad": 31,
           "posicion": "MED",
-          "valoracion": 8.5,
+          "valoracion": 8.8,
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "boca"
@@ -362,7 +362,7 @@
           "nombre": "R. Battaglia",
           "edad": 34,
           "posicion": "MED",
-          "valoracion": 8.5,
+          "valoracion": 8.2,
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "boca"
@@ -392,7 +392,7 @@
           "nombre": "M. Giménez",
           "edad": 29,
           "posicion": "DEL",
-          "valoracion": 8.6,
+          "valoracion": 8,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "boca"
@@ -402,7 +402,7 @@
           "nombre": "Á. Romero",
           "edad": 33,
           "posicion": "DEL",
-          "valoracion": 8.5,
+          "valoracion": 8,
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "boca"
@@ -442,7 +442,7 @@
           "nombre": "T. Aranda",
           "edad": 18,
           "posicion": "MED",
-          "valoracion": 6.6,
+          "valoracion": 8,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "boca"
@@ -703,7 +703,7 @@
       "capacidadEstadio": 49747,
       "presupuestoFichajes": 6400000,
       "presupuestoSalarial": 129000,
-      "objetivo": "REDUCIDO",
+      "objetivo": "ASCENSO",
       "plantel": [
         {
           "id": "velez_api_5343",
@@ -860,7 +860,7 @@
           "nombre": "R. Martínez",
           "edad": 29,
           "posicion": "DEL",
-          "valoracion": 7.4,
+          "valoracion": 8.3,
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "velez"
@@ -1407,7 +1407,7 @@
           "nombre": "J. Blázquez",
           "edad": 24,
           "posicion": "ARQ",
-          "valoracion": 8,
+          "valoracion": 7.5,
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "independiente"
@@ -1467,7 +1467,7 @@
           "nombre": "S. Valdez",
           "edad": 30,
           "posicion": "DEF",
-          "valoracion": 7.4,
+          "valoracion": 8,
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "independiente"
@@ -1487,7 +1487,7 @@
           "nombre": "M. Meza",
           "edad": 33,
           "posicion": "MED",
-          "valoracion": 7.5,
+          "valoracion": 8.3,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "independiente"
@@ -1537,7 +1537,7 @@
           "nombre": "I. Machuca",
           "edad": 25,
           "posicion": "DEL",
-          "valoracion": 8,
+          "valoracion": 7.5,
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "independiente"
@@ -1557,7 +1557,7 @@
           "nombre": "I. Morales",
           "edad": 26,
           "posicion": "DEL",
-          "valoracion": 7.9,
+          "valoracion": 7.4,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "independiente"
@@ -1567,7 +1567,7 @@
           "nombre": "S. Montiel",
           "edad": 25,
           "posicion": "DEL",
-          "valoracion": 7.8,
+          "valoracion": 8.1,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "independiente"
@@ -1693,11 +1693,11 @@
         },
         {
           "id": "rosario-central_api_599935",
-          "nombre": "M. Cabrera",
-          "edad": 19,
+          "nombre": "I. Ovando",
+          "edad": 20,
           "posicion": "DEF",
-          "valoracion": 6.6,
-          "energia": 96,
+          "valoracion": 7.7,
+          "energia": 95,
           "semanasLesionado": 0,
           "clubId": "rosario-central"
         },
@@ -1766,7 +1766,7 @@
           "nombre": "J. Campaz",
           "edad": 25,
           "posicion": "DEL",
-          "valoracion": 7.9,
+          "valoracion": 8.2,
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "rosario-central"
@@ -1793,11 +1793,11 @@
         },
         {
           "id": "rosario-central_api_10150",
-          "nombre": "M. Ruben",
-          "edad": 39,
+          "nombre": "Á. Di María",
+          "edad": 35,
           "posicion": "DEL",
-          "valoracion": 7.5,
-          "energia": 100,
+          "valoracion": 8.5,
+          "energia": 95,
           "semanasLesionado": 0,
           "clubId": "rosario-central"
         },
@@ -2534,8 +2534,8 @@
       "popularidad": 75,
       "capacidadEstadio": 28000,
       "presupuestoFichajes": 3900000,
-      "presupuestoSalarial": 107000,
-      "objetivo": "PERMANENCIA",
+      "presupuestoSalarial": 110500,
+      "objetivo": "REDUCIDO",
       "plantel": [
         {
           "id": "belgrano_api_51591",
@@ -2602,7 +2602,7 @@
           "nombre": "Lisandro López",
           "edad": 36,
           "posicion": "DEF",
-          "valoracion": 7.1,
+          "valoracion": 8,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "belgrano"
@@ -2622,7 +2622,7 @@
           "nombre": "L. Zelarayán",
           "edad": 33,
           "posicion": "MED",
-          "valoracion": 7.6,
+          "valoracion": 8,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "belgrano"
@@ -2652,7 +2652,7 @@
           "nombre": "F. Vázquez",
           "edad": 36,
           "posicion": "MED",
-          "valoracion": 7.1,
+          "valoracion": 7.9,
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "belgrano"
@@ -2948,11 +2948,11 @@
         },
         {
           "id": "colon_ext_560445",
-          "nombre": "J. Buosi",
-          "edad": 19,
+          "nombre": "I. Lago",
+          "edad": 24,
           "posicion": "DEL",
-          "valoracion": 6.4,
-          "energia": 94,
+          "valoracion": 7.3,
+          "energia": 95,
           "semanasLesionado": 0,
           "clubId": "colon"
         },
@@ -3645,11 +3645,11 @@
         },
         {
           "id": "ferro_ext_554451",
-          "nombre": "F. Cuzzani",
-          "edad": 21,
+          "nombre": "E. Hoyos",
+          "edad": 25,
           "posicion": "MED",
-          "valoracion": 6,
-          "energia": 94,
+          "valoracion": 7,
+          "energia": 95,
           "semanasLesionado": 0,
           "clubId": "ferro"
         },
@@ -4824,7 +4824,7 @@
       "popularidad": 54,
       "capacidadEstadio": 24500,
       "presupuestoFichajes": 220000,
-      "presupuestoSalarial": 50500,
+      "presupuestoSalarial": 51000,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -5053,7 +5053,7 @@
       "popularidad": 61,
       "capacidadEstadio": 32000,
       "presupuestoFichajes": 210000,
-      "presupuestoSalarial": 46500,
+      "presupuestoSalarial": 52000,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -5061,7 +5061,7 @@
           "nombre": "F. Díaz",
           "edad": 33,
           "posicion": "ARQ",
-          "valoracion": 5.1,
+          "valoracion": 6,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5151,7 +5151,7 @@
           "nombre": "F. Fagundez",
           "edad": 27,
           "posicion": "MED",
-          "valoracion": 5.9,
+          "valoracion": 6.5,
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5181,7 +5181,7 @@
           "nombre": "S. Kubiszyn",
           "edad": 23,
           "posicion": "MED",
-          "valoracion": 5.3,
+          "valoracion": 6.9,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5282,16 +5282,16 @@
       "popularidad": 58,
       "capacidadEstadio": 11500,
       "presupuestoFichajes": 3400000,
-      "presupuestoSalarial": 91000,
+      "presupuestoSalarial": 107500,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
           "id": "gimnasia-mza_api_463414",
-          "nombre": "S. Roggero",
-          "edad": 24,
+          "nombre": "C. Rigamonti",
+          "edad": 38,
           "posicion": "ARQ",
-          "valoracion": 7.3,
-          "energia": 94,
+          "valoracion": 7.9,
+          "energia": 95,
           "semanasLesionado": 0,
           "clubId": "gimnasia-mza"
         },
@@ -5330,7 +5330,7 @@
           "nombre": "D. Mondino",
           "edad": 31,
           "posicion": "DEF",
-          "valoracion": 7.1,
+          "valoracion": 7.5,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "gimnasia-mza"
@@ -5340,7 +5340,7 @@
           "nombre": "E. Muñoz",
           "edad": 35,
           "posicion": "DEF",
-          "valoracion": 7.1,
+          "valoracion": 7.5,
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "gimnasia-mza"
@@ -5407,10 +5407,10 @@
         },
         {
           "id": "gimnasia-mza_api_311341",
-          "nombre": "T. O&apos;Connor",
+          "nombre": "T. O'Connor",
           "edad": 21,
           "posicion": "MED",
-          "valoracion": 6.6,
+          "valoracion": 7.5,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "gimnasia-mza"
@@ -5430,7 +5430,7 @@
           "nombre": "A. Módica",
           "edad": 22,
           "posicion": "DEL",
-          "valoracion": 7.3,
+          "valoracion": 7.7,
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "gimnasia-mza"
@@ -5454,6 +5454,36 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "gimnasia-mza"
+        },
+        {
+          "id": "gimnasia-mza_i_gonz_lez",
+          "energia": 95,
+          "semanasLesionado": 0,
+          "clubId": "gimnasia-mza",
+          "nombre": "I. González",
+          "edad": 27,
+          "posicion": "DEF",
+          "valoracion": 7.5
+        },
+        {
+          "id": "gimnasia-mza_f_lencioni",
+          "energia": 95,
+          "semanasLesionado": 0,
+          "clubId": "gimnasia-mza",
+          "nombre": "F. Lencioni",
+          "edad": 25,
+          "posicion": "MED",
+          "valoracion": 7.7
+        },
+        {
+          "id": "gimnasia-mza_f_saavedra",
+          "nombre": "F. Saavedra",
+          "edad": 23,
+          "posicion": "DEF",
+          "valoracion": 7.3,
+          "energia": 95,
+          "semanasLesionado": 0,
+          "clubId": "gimnasia-mza"
         }
       ]
     },
@@ -5471,7 +5501,7 @@
       "capacidadEstadio": 24544,
       "presupuestoFichajes": 4400000,
       "presupuestoSalarial": 118000,
-      "objetivo": "ASCENSO",
+      "objetivo": "REDUCIDO",
       "plantel": [
         {
           "id": "gimnasia-lp_api_6422",
@@ -5727,7 +5757,7 @@
           "nombre": "F. Gerometta",
           "edad": 26,
           "posicion": "DEF",
-          "valoracion": 6.8,
+          "valoracion": 6.2,
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "godoy-cruz"
@@ -5807,7 +5837,7 @@
           "nombre": "V. Poggi",
           "edad": 23,
           "posicion": "MED",
-          "valoracion": 6.7,
+          "valoracion": 6.9,
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "godoy-cruz"
@@ -5857,7 +5887,7 @@
           "nombre": "M. Pino",
           "edad": 27,
           "posicion": "DEL",
-          "valoracion": 6.8,
+          "valoracion": 7.1,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "godoy-cruz"
@@ -5897,7 +5927,7 @@
           "nombre": "G. Gil Romero",
           "edad": 32,
           "posicion": "MED",
-          "valoracion": 6.1,
+          "valoracion": 6.5,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "godoy-cruz"
@@ -6158,7 +6188,7 @@
       "capacidadEstadio": 20000,
       "presupuestoFichajes": 2800000,
       "presupuestoSalarial": 107000,
-      "objetivo": "ASCENSO",
+      "objetivo": "REDUCIDO",
       "plantel": [
         {
           "id": "defensa_api_6045",
@@ -7303,7 +7333,7 @@
       "capacidadEstadio": 24380,
       "presupuestoFichajes": 2800000,
       "presupuestoSalarial": 108000,
-      "objetivo": "MITAD_TABLA",
+      "objetivo": "ASCENSO",
       "plantel": [
         {
           "id": "argentinos_api_414514",
@@ -7320,7 +7350,7 @@
           "nombre": "B. Cortés",
           "edad": 30,
           "posicion": "ARQ",
-          "valoracion": 7,
+          "valoracion": 7.7,
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "argentinos"
@@ -7340,7 +7370,7 @@
           "nombre": "F. Álvarez",
           "edad": 25,
           "posicion": "DEF",
-          "valoracion": 7.4,
+          "valoracion": 8,
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "argentinos"
@@ -7420,7 +7450,7 @@
           "nombre": "N. Oroz",
           "edad": 31,
           "posicion": "MED",
-          "valoracion": 7.5,
+          "valoracion": 7.9,
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "argentinos"
@@ -7531,8 +7561,8 @@
       "popularidad": 58,
       "capacidadEstadio": 16000,
       "presupuestoFichajes": 4000000,
-      "presupuestoSalarial": 107500,
-      "objetivo": "PERMANENCIA",
+      "presupuestoSalarial": 115500,
+      "objetivo": "REDUCIDO",
       "plantel": [
         {
           "id": "independ-rivadavia_api_288693",
@@ -7609,7 +7639,7 @@
           "nombre": "I. Villalba",
           "edad": 30,
           "posicion": "DEF",
-          "valoracion": 7.2,
+          "valoracion": 7.5,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "independ-rivadavia"
@@ -7629,7 +7659,7 @@
           "nombre": "L. Bucca",
           "edad": 27,
           "posicion": "MED",
-          "valoracion": 7.5,
+          "valoracion": 7.2,
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "independ-rivadavia"
@@ -7639,7 +7669,7 @@
           "nombre": "D. Crego",
           "edad": 28,
           "posicion": "MED",
-          "valoracion": 7.2,
+          "valoracion": 7,
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "independ-rivadavia"
@@ -7659,7 +7689,7 @@
           "nombre": "J. Florentín",
           "edad": 29,
           "posicion": "MED",
-          "valoracion": 7.7,
+          "valoracion": 8,
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "independ-rivadavia"
@@ -7669,7 +7699,7 @@
           "nombre": "G. Ríos",
           "edad": 26,
           "posicion": "MED",
-          "valoracion": 6.8,
+          "valoracion": 7.3,
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "independ-rivadavia"
@@ -7679,7 +7709,7 @@
           "nombre": "M. Salas",
           "edad": 28,
           "posicion": "DEL",
-          "valoracion": 7.3,
+          "valoracion": 7.4,
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "independ-rivadavia"
@@ -7689,7 +7719,7 @@
           "nombre": "A. Arce",
           "edad": 30,
           "posicion": "DEL",
-          "valoracion": 7.8,
+          "valoracion": 8,
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "independ-rivadavia"
@@ -7709,7 +7739,7 @@
           "nombre": "M. Reali",
           "edad": 28,
           "posicion": "DEL",
-          "valoracion": 7.2,
+          "valoracion": 7.3,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "independ-rivadavia"
@@ -7719,7 +7749,7 @@
           "nombre": "Sheyko Studer",
           "edad": 23,
           "posicion": "DEF",
-          "valoracion": 7.6,
+          "valoracion": 7.7,
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "independ-rivadavia"
@@ -7761,7 +7791,7 @@
       "capacidadEstadio": 22000,
       "presupuestoFichajes": 3600000,
       "presupuestoSalarial": 109500,
-      "objetivo": "ASCENSO",
+      "objetivo": "PERMANENCIA",
       "plantel": [
         {
           "id": "sarmiento_api_2480",
@@ -7990,7 +8020,7 @@
       "capacidadEstadio": 3000,
       "presupuestoFichajes": 2800000,
       "presupuestoSalarial": 137000,
-      "objetivo": "MITAD_TABLA",
+      "objetivo": "PERMANENCIA",
       "plantel": [
         {
           "id": "riestra_api_5423",
@@ -9134,15 +9164,15 @@
       "popularidad": 67,
       "capacidadEstadio": 18300,
       "presupuestoFichajes": 130000,
-      "presupuestoSalarial": 43000,
-      "objetivo": "PERMANENCIA",
+      "presupuestoSalarial": 55000,
+      "objetivo": "ASCENSO",
       "plantel": [
         {
           "id": "arsenal-sarandi_api_690987",
           "nombre": "J. I. Cautela",
           "edad": 25,
           "posicion": "ARQ",
-          "valoracion": 5.5,
+          "valoracion": 5.9,
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9152,7 +9182,7 @@
           "nombre": "J. Lobelos",
           "edad": 26,
           "posicion": "ARQ",
-          "valoracion": 5.5,
+          "valoracion": 5.9,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9162,7 +9192,7 @@
           "nombre": "I. Peralta",
           "edad": 23,
           "posicion": "DEF",
-          "valoracion": 5.7,
+          "valoracion": 6.1,
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9172,7 +9202,7 @@
           "nombre": "L. Brienzo",
           "edad": 27,
           "posicion": "DEF",
-          "valoracion": 5.6,
+          "valoracion": 6,
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9182,7 +9212,7 @@
           "nombre": "I. Cabrera",
           "edad": 22,
           "posicion": "DEF",
-          "valoracion": 5.6,
+          "valoracion": 6,
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9192,7 +9222,7 @@
           "nombre": "D. Pérez",
           "edad": 37,
           "posicion": "DEF",
-          "valoracion": 5.5,
+          "valoracion": 5.9,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9202,7 +9232,7 @@
           "nombre": "A. Payes",
           "edad": 20,
           "posicion": "DEF",
-          "valoracion": 5.4,
+          "valoracion": 5.8,
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9212,7 +9242,7 @@
           "nombre": "M. Del Col",
           "edad": 33,
           "posicion": "DEF",
-          "valoracion": 5.3,
+          "valoracion": 5.7,
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9222,7 +9252,7 @@
           "nombre": "J. Vila",
           "edad": 25,
           "posicion": "MED",
-          "valoracion": 5.8,
+          "valoracion": 6.2,
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9232,7 +9262,7 @@
           "nombre": "A. Antilef",
           "edad": 27,
           "posicion": "MED",
-          "valoracion": 5.7,
+          "valoracion": 6.1,
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9242,7 +9272,7 @@
           "nombre": "J. Ochoa",
           "edad": 29,
           "posicion": "MED",
-          "valoracion": 5.7,
+          "valoracion": 6.1,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9252,7 +9282,7 @@
           "nombre": "T. Colletta",
           "edad": 22,
           "posicion": "MED",
-          "valoracion": 5.5,
+          "valoracion": 5.9,
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9262,7 +9292,7 @@
           "nombre": "M. Lucero",
           "edad": 21,
           "posicion": "MED",
-          "valoracion": 5.5,
+          "valoracion": 5.9,
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9272,7 +9302,7 @@
           "nombre": "B. Persico",
           "edad": 24,
           "posicion": "MED",
-          "valoracion": 5.4,
+          "valoracion": 5.8,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9282,7 +9312,7 @@
           "nombre": "I. Kestler",
           "edad": 27,
           "posicion": "DEL",
-          "valoracion": 5.8,
+          "valoracion": 6.2,
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9292,7 +9322,7 @@
           "nombre": "M. Sosa",
           "edad": 24,
           "posicion": "DEL",
-          "valoracion": 5.7,
+          "valoracion": 6.1,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9302,7 +9332,7 @@
           "nombre": "E. Wrubel",
           "edad": 24,
           "posicion": "DEL",
-          "valoracion": 5.6,
+          "valoracion": 6,
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
@@ -9312,12 +9342,43 @@
           "nombre": "L. Franco",
           "edad": 23,
           "posicion": "DEL",
-          "valoracion": 5.3,
+          "valoracion": 5.7,
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "arsenal-sarandi"
+        },
+        {
+          "id": "arsenal-sarandi_ext_519362",
+          "nombre": "R. Cáceres",
+          "edad": 20,
+          "posicion": "DEF",
+          "valoracion": 5.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "arsenal-sarandi"
+        },
+        {
+          "id": "arsenal-sarandi_ext_641483",
+          "nombre": "K. Benitez",
+          "edad": 20,
+          "posicion": "MED",
+          "valoracion": 5.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "arsenal-sarandi"
+        },
+        {
+          "id": "arsenal-sarandi_ext_645410",
+          "nombre": "D. Cabral",
+          "edad": 20,
+          "posicion": "DEL",
+          "valoracion": 5.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "arsenal-sarandi"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "san-martin-s-j",
@@ -10706,7 +10767,7 @@
       "popularidad": 62,
       "capacidadEstadio": 6000,
       "presupuestoFichajes": 130000,
-      "presupuestoSalarial": 36000,
+      "presupuestoSalarial": 39500,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -10888,8 +10949,39 @@
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "brown-de-adrogue"
+        },
+        {
+          "id": "brown-de-adrogue_ext_665643",
+          "nombre": "V. Cabrejas",
+          "edad": 23,
+          "posicion": "DEF",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "brown-de-adrogue"
+        },
+        {
+          "id": "brown-de-adrogue_ext_645137",
+          "nombre": "L. Galvan",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "brown-de-adrogue"
+        },
+        {
+          "id": "brown-de-adrogue_ext_537280",
+          "nombre": "M. Cerulo",
+          "edad": 20,
+          "posicion": "DEL",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "brown-de-adrogue"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "guillermo-brown",
@@ -10904,7 +10996,7 @@
       "popularidad": 55,
       "capacidadEstadio": 8500,
       "presupuestoFichajes": 95000,
-      "presupuestoSalarial": 34000,
+      "presupuestoSalarial": 37500,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -11086,8 +11178,39 @@
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "guillermo-brown"
+        },
+        {
+          "id": "guillermo-brown_ext_420213",
+          "nombre": "V. Esmay",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "guillermo-brown"
+        },
+        {
+          "id": "guillermo-brown_ext_5365",
+          "nombre": "P. Cucchi",
+          "edad": 32,
+          "posicion": "DEL",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "guillermo-brown"
+        },
+        {
+          "id": "guillermo-brown_ext_567538",
+          "nombre": "S. Ullua",
+          "edad": 23,
+          "posicion": "ARQ",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "guillermo-brown"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "almagro",
@@ -11560,7 +11683,7 @@
       "popularidad": 53,
       "capacidadEstadio": 16000,
       "presupuestoFichajes": 130000,
-      "presupuestoSalarial": 40000,
+      "presupuestoSalarial": 44000,
       "objetivo": "REDUCIDO",
       "plantel": [
         {
@@ -11742,8 +11865,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "talleres-remedios"
+        },
+        {
+          "id": "talleres-remedios_ext_566373",
+          "nombre": "F. Infante",
+          "edad": 20,
+          "posicion": "DEF",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "talleres-remedios"
+        },
+        {
+          "id": "talleres-remedios_ext_5356",
+          "nombre": "P. Cortizo",
+          "edad": 36,
+          "posicion": "MED",
+          "valoracion": 5.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "talleres-remedios"
+        },
+        {
+          "id": "talleres-remedios_ext_356944",
+          "nombre": "J. Arango",
+          "edad": 20,
+          "posicion": "DEL",
+          "valoracion": 5.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "talleres-remedios"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "gimnasia-y-tiro",
@@ -12445,7 +12599,7 @@
       "popularidad": 54,
       "capacidadEstadio": 16740,
       "presupuestoFichajes": 390000,
-      "presupuestoSalarial": 69000,
+      "presupuestoSalarial": 75500,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -12627,8 +12781,39 @@
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "ca-estudiantes"
+        },
+        {
+          "id": "ca-estudiantes_ext_683988",
+          "nombre": "G. Barca",
+          "edad": 19,
+          "posicion": "DEF",
+          "valoracion": 6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "ca-estudiantes"
+        },
+        {
+          "id": "ca-estudiantes_ext_589550",
+          "nombre": "Ivan Bonus",
+          "edad": 19,
+          "posicion": "MED",
+          "valoracion": 6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "ca-estudiantes"
+        },
+        {
+          "id": "ca-estudiantes_ext_323777",
+          "nombre": "E. Almirón",
+          "edad": 23,
+          "posicion": "DEL",
+          "valoracion": 6.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "ca-estudiantes"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "defensores-unidos",
@@ -12643,7 +12828,7 @@
       "popularidad": 67,
       "capacidadEstadio": 6000,
       "presupuestoFichajes": 130000,
-      "presupuestoSalarial": 35000,
+      "presupuestoSalarial": 38500,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -12825,8 +13010,39 @@
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "defensores-unidos"
+        },
+        {
+          "id": "defensores-unidos_ext_495054",
+          "nombre": "T. Ferreyra",
+          "edad": 22,
+          "posicion": "DEF",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "defensores-unidos"
+        },
+        {
+          "id": "defensores-unidos_ext_497385",
+          "nombre": "B. Carboni",
+          "edad": 19,
+          "posicion": "MED",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "defensores-unidos"
+        },
+        {
+          "id": "defensores-unidos_ext_349094",
+          "nombre": "L. Castro",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "defensores-unidos"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "chaco-for-ever",
@@ -12841,7 +13057,7 @@
       "popularidad": 67,
       "capacidadEstadio": 30500,
       "presupuestoFichajes": 435000,
-      "presupuestoSalarial": 65000,
+      "presupuestoSalarial": 72500,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -13023,8 +13239,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "chaco-for-ever"
+        },
+        {
+          "id": "chaco-for-ever_ext_74828",
+          "nombre": "L. Pruzzo",
+          "edad": 31,
+          "posicion": "DEF",
+          "valoracion": 6.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "chaco-for-ever"
+        },
+        {
+          "id": "chaco-for-ever_ext_472508",
+          "nombre": "T. Chamorro",
+          "edad": 20,
+          "posicion": "MED",
+          "valoracion": 6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "chaco-for-ever"
+        },
+        {
+          "id": "chaco-for-ever_ext_311343",
+          "nombre": "J. Cerrudo",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "chaco-for-ever"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "deportivo-maipu",
@@ -13039,7 +13286,7 @@
       "popularidad": 49,
       "capacidadEstadio": 9000,
       "presupuestoFichajes": 435000,
-      "presupuestoSalarial": 59000,
+      "presupuestoSalarial": 65000,
       "objetivo": "REDUCIDO",
       "plantel": [
         {
@@ -13127,7 +13374,7 @@
           "nombre": "J. Gobetto",
           "edad": 29,
           "posicion": "MED",
-          "valoracion": 6.6,
+          "valoracion": 6.8,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "deportivo-maipu"
@@ -13157,7 +13404,7 @@
           "nombre": "B. Orosco",
           "edad": 27,
           "posicion": "MED",
-          "valoracion": 6.2,
+          "valoracion": 6.5,
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "deportivo-maipu"
@@ -13167,7 +13414,7 @@
           "nombre": "M. Bonfigli",
           "edad": 21,
           "posicion": "MED",
-          "valoracion": 6.1,
+          "valoracion": 6.9,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "deportivo-maipu"
@@ -13217,12 +13464,43 @@
           "nombre": "F. Saccone",
           "edad": 23,
           "posicion": "DEL",
-          "valoracion": 5.9,
+          "valoracion": 6.7,
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "deportivo-maipu"
+        },
+        {
+          "id": "deportivo-maipu_ext_566500",
+          "nombre": "J. de la Reta",
+          "edad": 20,
+          "posicion": "DEF",
+          "valoracion": 5.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-maipu"
+        },
+        {
+          "id": "deportivo-maipu_ext_566302",
+          "nombre": "A. Cruz",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 6.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-maipu"
+        },
+        {
+          "id": "deportivo-maipu_ext_566570",
+          "nombre": "V. Barrera",
+          "edad": 19,
+          "posicion": "DEL",
+          "valoracion": 5.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-maipu"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "racing-cordoba",
@@ -13237,7 +13515,7 @@
       "popularidad": 53,
       "capacidadEstadio": 22000,
       "presupuestoFichajes": 345000,
-      "presupuestoSalarial": 65000,
+      "presupuestoSalarial": 72000,
       "objetivo": "REDUCIDO",
       "plantel": [
         {
@@ -13419,8 +13697,39 @@
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "racing-cordoba"
+        },
+        {
+          "id": "racing-cordoba_ext_566522",
+          "nombre": "L. Flores",
+          "edad": 24,
+          "posicion": "DEF",
+          "valoracion": 6.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "racing-cordoba"
+        },
+        {
+          "id": "racing-cordoba_ext_691355",
+          "nombre": "P. Camara",
+          "edad": 20,
+          "posicion": "MED",
+          "valoracion": 5.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "racing-cordoba"
+        },
+        {
+          "id": "racing-cordoba_ext_22014",
+          "nombre": "P. Chavarría",
+          "edad": 37,
+          "posicion": "DEL",
+          "valoracion": 6.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "racing-cordoba"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "alvarado",
@@ -13435,7 +13744,7 @@
       "popularidad": 44,
       "capacidadEstadio": 35354,
       "presupuestoFichajes": 95000,
-      "presupuestoSalarial": 37000,
+      "presupuestoSalarial": 41500,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -13617,8 +13926,39 @@
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "alvarado"
+        },
+        {
+          "id": "alvarado_ext_470477",
+          "nombre": "Luciano Echeverria",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 5.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "alvarado"
+        },
+        {
+          "id": "alvarado_ext_436284",
+          "nombre": "M. Perez",
+          "edad": 19,
+          "posicion": "MED",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "alvarado"
+        },
+        {
+          "id": "alvarado_ext_667427",
+          "nombre": "A. Cortadi",
+          "edad": 19,
+          "posicion": "DEL",
+          "valoracion": 5.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "alvarado"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "tristan-suarez",
@@ -13633,7 +13973,7 @@
       "popularidad": 56,
       "capacidadEstadio": 13500,
       "presupuestoFichajes": 210000,
-      "presupuestoSalarial": 58000,
+      "presupuestoSalarial": 64500,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -13815,8 +14155,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "tristan-suarez"
+        },
+        {
+          "id": "tristan-suarez_ext_407812",
+          "nombre": "D. Mastrángelo",
+          "edad": 23,
+          "posicion": "DEF",
+          "valoracion": 5.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "tristan-suarez"
+        },
+        {
+          "id": "tristan-suarez_ext_414517",
+          "nombre": "L. Álvarez",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 5.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "tristan-suarez"
+        },
+        {
+          "id": "tristan-suarez_ext_566135",
+          "nombre": "M. Alvarez",
+          "edad": 29,
+          "posicion": "DEL",
+          "valoracion": 5.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "tristan-suarez"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "estudiantes-de-rio-cuarto",
@@ -14060,7 +14431,7 @@
       "popularidad": 49,
       "capacidadEstadio": 2000,
       "presupuestoFichajes": 435000,
-      "presupuestoSalarial": 56000,
+      "presupuestoSalarial": 61000,
       "objetivo": "REDUCIDO",
       "plantel": [
         {
@@ -14242,8 +14613,39 @@
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "club-atletico-guemes"
+        },
+        {
+          "id": "club-atletico-guemes_ext_659325",
+          "nombre": "R. Arnay",
+          "edad": 20,
+          "posicion": "DEF",
+          "valoracion": 5.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "club-atletico-guemes"
+        },
+        {
+          "id": "club-atletico-guemes_ext_664576",
+          "nombre": "Jonas Carranza",
+          "edad": 20,
+          "posicion": "MED",
+          "valoracion": 5.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "club-atletico-guemes"
+        },
+        {
+          "id": "club-atletico-guemes_ext_506478",
+          "nombre": "B. Gerez",
+          "edad": 18,
+          "posicion": "DEL",
+          "valoracion": 5.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "club-atletico-guemes"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "almirante-brown",
@@ -14258,7 +14660,7 @@
       "popularidad": 46,
       "capacidadEstadio": 19000,
       "presupuestoFichajes": 300000,
-      "presupuestoSalarial": 57000,
+      "presupuestoSalarial": 63500,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -14440,8 +14842,39 @@
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "almirante-brown"
+        },
+        {
+          "id": "almirante-brown_ext_47428",
+          "nombre": "G. Cabral",
+          "edad": 40,
+          "posicion": "DEF",
+          "valoracion": 5.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "almirante-brown"
+        },
+        {
+          "id": "almirante-brown_ext_423515",
+          "nombre": "L. Pascual",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 5.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "almirante-brown"
+        },
+        {
+          "id": "almirante-brown_ext_278607",
+          "nombre": "G. Flores",
+          "edad": 23,
+          "posicion": "DEL",
+          "valoracion": 5.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "almirante-brown"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "san-miguel",
@@ -14456,7 +14889,7 @@
       "popularidad": 58,
       "capacidadEstadio": 6800,
       "presupuestoFichajes": 300000,
-      "presupuestoSalarial": 63000,
+      "presupuestoSalarial": 70000,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -14638,8 +15071,39 @@
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "san-miguel"
+        },
+        {
+          "id": "san-miguel_ext_11529",
+          "nombre": "F. Cardozo",
+          "edad": 30,
+          "posicion": "DEF",
+          "valoracion": 5.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "san-miguel"
+        },
+        {
+          "id": "san-miguel_ext_566645",
+          "nombre": "T. Carosio",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 5.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "san-miguel"
+        },
+        {
+          "id": "san-miguel_ext_266684",
+          "nombre": "L. Brochero",
+          "edad": 26,
+          "posicion": "DEL",
+          "valoracion": 5.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "san-miguel"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "flandria",
@@ -14654,7 +15118,7 @@
       "popularidad": 56,
       "capacidadEstadio": 3000,
       "presupuestoFichajes": 103000,
-      "presupuestoSalarial": 37000,
+      "presupuestoSalarial": 40500,
       "objetivo": "REDUCIDO",
       "plantel": [
         {
@@ -14836,8 +15300,39 @@
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "flandria"
+        },
+        {
+          "id": "flandria_ext_477862",
+          "nombre": "J. Orensans",
+          "edad": 20,
+          "posicion": "DEF",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "flandria"
+        },
+        {
+          "id": "flandria_ext_651534",
+          "nombre": "A. Casal",
+          "edad": 19,
+          "posicion": "MED",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "flandria"
+        },
+        {
+          "id": "flandria_ext_537242",
+          "nombre": "R. De La Riva",
+          "edad": 20,
+          "posicion": "DEL",
+          "valoracion": 5.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "flandria"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "villa-dalmine",
@@ -14852,7 +15347,7 @@
       "popularidad": 54,
       "capacidadEstadio": 11250,
       "presupuestoFichajes": 139000,
-      "presupuestoSalarial": 38000,
+      "presupuestoSalarial": 42000,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -15034,8 +15529,39 @@
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "villa-dalmine"
+        },
+        {
+          "id": "villa-dalmine_ext_513222",
+          "nombre": "A. Amiconi",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "villa-dalmine"
+        },
+        {
+          "id": "villa-dalmine_ext_665644",
+          "nombre": "T. Mascarell",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "villa-dalmine"
+        },
+        {
+          "id": "villa-dalmine_ext_537305",
+          "nombre": "B. Karnincic",
+          "edad": 19,
+          "posicion": "DEL",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "villa-dalmine"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "los-andes",
@@ -15050,7 +15576,7 @@
       "popularidad": 43,
       "capacidadEstadio": 33532,
       "presupuestoFichajes": 450000,
-      "presupuestoSalarial": 65000,
+      "presupuestoSalarial": 72000,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -15232,8 +15758,39 @@
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "los-andes"
+        },
+        {
+          "id": "los-andes_ext_11564",
+          "nombre": "D. Franco",
+          "edad": 34,
+          "posicion": "DEF",
+          "valoracion": 6.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "los-andes"
+        },
+        {
+          "id": "los-andes_ext_465132",
+          "nombre": "A. Valdez Chamorro",
+          "edad": 19,
+          "posicion": "MED",
+          "valoracion": 5.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "los-andes"
+        },
+        {
+          "id": "los-andes_ext_295510",
+          "nombre": "F. Echevarría",
+          "edad": 23,
+          "posicion": "DEL",
+          "valoracion": 6.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "los-andes"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "deportivo-laferrere",
@@ -15248,7 +15805,7 @@
       "popularidad": 56,
       "capacidadEstadio": 5000,
       "presupuestoFichajes": 103000,
-      "presupuestoSalarial": 42000,
+      "presupuestoSalarial": 46000,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -15430,8 +15987,39 @@
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "deportivo-laferrere"
+        },
+        {
+          "id": "deportivo-laferrere_ext_641472",
+          "nombre": "R. Biondi",
+          "edad": 20,
+          "posicion": "DEF",
+          "valoracion": 5.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-laferrere"
+        },
+        {
+          "id": "deportivo-laferrere_ext_537137",
+          "nombre": "M. Cantero",
+          "edad": 22,
+          "posicion": "MED",
+          "valoracion": 5.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-laferrere"
+        },
+        {
+          "id": "deportivo-laferrere_ext_641461",
+          "nombre": "D. Bramajo",
+          "edad": 20,
+          "posicion": "DEL",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-laferrere"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "sacachispas",
@@ -15609,7 +16197,8 @@
           "semanasLesionado": 0,
           "clubId": "sacachispas"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "uai-urquiza",
@@ -15624,7 +16213,7 @@
       "popularidad": 44,
       "capacidadEstadio": 1000,
       "presupuestoFichajes": 103000,
-      "presupuestoSalarial": 38000,
+      "presupuestoSalarial": 41500,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -15806,8 +16395,39 @@
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "uai-urquiza"
+        },
+        {
+          "id": "uai-urquiza_ext_569023",
+          "nombre": "A. Caceres",
+          "edad": 18,
+          "posicion": "DEF",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "uai-urquiza"
+        },
+        {
+          "id": "uai-urquiza_ext_566327",
+          "nombre": "A. Marin",
+          "edad": 22,
+          "posicion": "MED",
+          "valoracion": 5.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "uai-urquiza"
+        },
+        {
+          "id": "uai-urquiza_ext_537300",
+          "nombre": "L. A. Forni",
+          "edad": 18,
+          "posicion": "DEL",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "uai-urquiza"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "midland",
@@ -15822,7 +16442,7 @@
       "popularidad": 42,
       "capacidadEstadio": 6000,
       "presupuestoFichajes": 450000,
-      "presupuestoSalarial": 62000,
+      "presupuestoSalarial": 68000,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -16004,8 +16624,39 @@
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "midland"
+        },
+        {
+          "id": "midland_ext_478946",
+          "nombre": "I. Andrada",
+          "edad": 22,
+          "posicion": "DEF",
+          "valoracion": 5.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "midland"
+        },
+        {
+          "id": "midland_ext_537018",
+          "nombre": "D. Aguilar",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 5.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "midland"
+        },
+        {
+          "id": "midland_ext_681404",
+          "nombre": "Tiago Borgogno",
+          "edad": 20,
+          "posicion": "DEL",
+          "valoracion": 6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "midland"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "acassuso",
@@ -16020,7 +16671,7 @@
       "popularidad": 35,
       "capacidadEstadio": 800,
       "presupuestoFichajes": 450000,
-      "presupuestoSalarial": 67000,
+      "presupuestoSalarial": 74000,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -16202,8 +16853,39 @@
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "acassuso"
+        },
+        {
+          "id": "acassuso_ext_425726",
+          "nombre": "N. Acosta",
+          "edad": 22,
+          "posicion": "DEF",
+          "valoracion": 6.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "acassuso"
+        },
+        {
+          "id": "acassuso_ext_12218",
+          "nombre": "D. Escalante",
+          "edad": 34,
+          "posicion": "MED",
+          "valoracion": 6.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "acassuso"
+        },
+        {
+          "id": "acassuso_ext_621558",
+          "nombre": "Y. Gomez",
+          "edad": 19,
+          "posicion": "DEL",
+          "valoracion": 5.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "acassuso"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "deportivo-armenio",
@@ -16218,7 +16900,7 @@
       "popularidad": 45,
       "capacidadEstadio": 10500,
       "presupuestoFichajes": 121000,
-      "presupuestoSalarial": 36000,
+      "presupuestoSalarial": 39000,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -16400,8 +17082,39 @@
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "deportivo-armenio"
+        },
+        {
+          "id": "deportivo-armenio_ext_537112",
+          "nombre": "C. Rodriguez",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-armenio"
+        },
+        {
+          "id": "deportivo-armenio_ext_477864",
+          "nombre": "R. Gerez",
+          "edad": 19,
+          "posicion": "MED",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-armenio"
+        },
+        {
+          "id": "deportivo-armenio_ext_666790",
+          "nombre": "E. Aguirre",
+          "edad": 17,
+          "posicion": "DEL",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-armenio"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "dock-sud",
@@ -16416,7 +17129,7 @@
       "popularidad": 49,
       "capacidadEstadio": 6500,
       "presupuestoFichajes": 157000,
-      "presupuestoSalarial": 38000,
+      "presupuestoSalarial": 43500,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -16598,8 +17311,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "dock-sud"
+        },
+        {
+          "id": "dock-sud_ext_651763",
+          "nombre": "A. Dameno",
+          "edad": 20,
+          "posicion": "DEF",
+          "valoracion": 5.3,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "dock-sud"
+        },
+        {
+          "id": "dock-sud_ext_5579",
+          "nombre": "I. Álvarez",
+          "edad": 25,
+          "posicion": "MED",
+          "valoracion": 5.3,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "dock-sud"
+        },
+        {
+          "id": "dock-sud_ext_537044",
+          "nombre": "A. Arias",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 5.3,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "dock-sud"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "argentino-de-merlo",
@@ -16614,7 +17358,7 @@
       "popularidad": 44,
       "capacidadEstadio": 6200,
       "presupuestoFichajes": 103000,
-      "presupuestoSalarial": 40000,
+      "presupuestoSalarial": 43500,
       "objetivo": "REDUCIDO",
       "plantel": [
         {
@@ -16796,8 +17540,39 @@
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "argentino-de-merlo"
+        },
+        {
+          "id": "argentino-de-merlo_ext_687975",
+          "nombre": "Nicolas Billena",
+          "edad": 20,
+          "posicion": "DEF",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "argentino-de-merlo"
+        },
+        {
+          "id": "argentino-de-merlo_ext_662231",
+          "nombre": "J. Rodriguez",
+          "edad": 18,
+          "posicion": "MED",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "argentino-de-merlo"
+        },
+        {
+          "id": "argentino-de-merlo_ext_537139",
+          "nombre": "L. Moreira",
+          "edad": 23,
+          "posicion": "DEL",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "argentino-de-merlo"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "comunicaciones",
@@ -16812,7 +17587,7 @@
       "popularidad": 47,
       "capacidadEstadio": 2076,
       "presupuestoFichajes": 121000,
-      "presupuestoSalarial": 39000,
+      "presupuestoSalarial": 43500,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -16994,8 +17769,39 @@
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "comunicaciones"
+        },
+        {
+          "id": "comunicaciones_ext_536941",
+          "nombre": "L. Britez",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 5.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "comunicaciones"
+        },
+        {
+          "id": "comunicaciones_ext_642605",
+          "nombre": "S. Arcidiacono",
+          "edad": 18,
+          "posicion": "MED",
+          "valoracion": 5.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "comunicaciones"
+        },
+        {
+          "id": "comunicaciones_ext_537214",
+          "nombre": "J. Barroso",
+          "edad": 19,
+          "posicion": "DEL",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "comunicaciones"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "fenix",
@@ -17010,7 +17816,7 @@
       "popularidad": 43,
       "capacidadEstadio": 6200,
       "presupuestoFichajes": 157000,
-      "presupuestoSalarial": 27000,
+      "presupuestoSalarial": 29000,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -17172,8 +17978,29 @@
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "fenix"
+        },
+        {
+          "id": "fenix_ext_456703",
+          "nombre": "J. Esteche",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "fenix"
+        },
+        {
+          "id": "fenix_ext_656959",
+          "nombre": "Augusto Ghiglione",
+          "edad": 32,
+          "posicion": "DEL",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "fenix"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "argentino-quilmes",
@@ -17188,7 +18015,7 @@
       "popularidad": 35,
       "capacidadEstadio": 12000,
       "presupuestoFichajes": 157000,
-      "presupuestoSalarial": 43000,
+      "presupuestoSalarial": 48500,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -17370,8 +18197,39 @@
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "argentino-quilmes"
+        },
+        {
+          "id": "argentino-quilmes_ext_537122",
+          "nombre": "S. Castano",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 5.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "argentino-quilmes"
+        },
+        {
+          "id": "argentino-quilmes_ext_536885",
+          "nombre": "S. Alfonso",
+          "edad": 22,
+          "posicion": "MED",
+          "valoracion": 5.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "argentino-quilmes"
+        },
+        {
+          "id": "argentino-quilmes_ext_566311",
+          "nombre": "M. Compagnucci",
+          "edad": 22,
+          "posicion": "DEL",
+          "valoracion": 5.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "argentino-quilmes"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "colegiales",
@@ -17386,7 +18244,7 @@
       "popularidad": 35,
       "capacidadEstadio": 6000,
       "presupuestoFichajes": 450000,
-      "presupuestoSalarial": 63000,
+      "presupuestoSalarial": 69500,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -17568,8 +18426,39 @@
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "colegiales"
+        },
+        {
+          "id": "colegiales_ext_647520",
+          "nombre": "C. Gaston",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "colegiales"
+        },
+        {
+          "id": "colegiales_ext_673495",
+          "nombre": "A. Acevedo",
+          "edad": 17,
+          "posicion": "MED",
+          "valoracion": 5.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "colegiales"
+        },
+        {
+          "id": "colegiales_ext_5651",
+          "nombre": "M. Albertengo",
+          "edad": 35,
+          "posicion": "DEL",
+          "valoracion": 6.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "colegiales"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "villa-san-carlos",
@@ -17584,7 +18473,7 @@
       "popularidad": 47,
       "capacidadEstadio": 4000,
       "presupuestoFichajes": 157000,
-      "presupuestoSalarial": 42000,
+      "presupuestoSalarial": 48000,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -17766,8 +18655,39 @@
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "villa-san-carlos"
+        },
+        {
+          "id": "villa-san-carlos_ext_591256",
+          "nombre": "Inaki Esteves",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 5.3,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "villa-san-carlos"
+        },
+        {
+          "id": "villa-san-carlos_ext_537025",
+          "nombre": "R. Alvarez",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "villa-san-carlos"
+        },
+        {
+          "id": "villa-san-carlos_ext_653487",
+          "nombre": "M. Almiron",
+          "edad": 26,
+          "posicion": "DEL",
+          "valoracion": 5.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "villa-san-carlos"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "deportivo-merlo",
@@ -17782,7 +18702,7 @@
       "popularidad": 37,
       "capacidadEstadio": 6200,
       "presupuestoFichajes": 121000,
-      "presupuestoSalarial": 41000,
+      "presupuestoSalarial": 46000,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -17964,8 +18884,39 @@
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "deportivo-merlo"
+        },
+        {
+          "id": "deportivo-merlo_ext_673625",
+          "nombre": "L. Alfieri",
+          "edad": 19,
+          "posicion": "DEF",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-merlo"
+        },
+        {
+          "id": "deportivo-merlo_ext_108443",
+          "nombre": "F. Benítez",
+          "edad": 34,
+          "posicion": "MED",
+          "valoracion": 5.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-merlo"
+        },
+        {
+          "id": "deportivo-merlo_ext_510058",
+          "nombre": "C. Gugenheim",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-merlo"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "excursionistas",
@@ -17980,7 +18931,7 @@
       "popularidad": 49,
       "capacidadEstadio": 6900,
       "presupuestoFichajes": 85000,
-      "presupuestoSalarial": 38000,
+      "presupuestoSalarial": 42000,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -18162,8 +19113,39 @@
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "excursionistas"
+        },
+        {
+          "id": "excursionistas_ext_5666",
+          "nombre": "D. Ledesma",
+          "edad": 26,
+          "posicion": "DEF",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "excursionistas"
+        },
+        {
+          "id": "excursionistas_ext_560335",
+          "nombre": "T. Airala",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "excursionistas"
+        },
+        {
+          "id": "excursionistas_ext_672056",
+          "nombre": "Bautista Linale",
+          "edad": 20,
+          "posicion": "ARQ",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "excursionistas"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "san-martin-burzaco",
@@ -18178,7 +19160,7 @@
       "popularidad": 40,
       "capacidadEstadio": 2500,
       "presupuestoFichajes": 175000,
-      "presupuestoSalarial": 37000,
+      "presupuestoSalarial": 41000,
       "objetivo": "REDUCIDO",
       "plantel": [
         {
@@ -18360,8 +19342,39 @@
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "san-martin-burzaco"
+        },
+        {
+          "id": "san-martin-burzaco_ext_694713",
+          "nombre": "Lucas Camacho",
+          "edad": 20,
+          "posicion": "DEF",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "san-martin-burzaco"
+        },
+        {
+          "id": "san-martin-burzaco_ext_537339",
+          "nombre": "T. Segura",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 5.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "san-martin-burzaco"
+        },
+        {
+          "id": "san-martin-burzaco_ext_573915",
+          "nombre": "J. Arostegui",
+          "edad": 22,
+          "posicion": "DEL",
+          "valoracion": 5.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "san-martin-burzaco"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "sportivo-italiano",
@@ -18376,7 +19389,7 @@
       "popularidad": 53,
       "capacidadEstadio": 6200,
       "presupuestoFichajes": 85000,
-      "presupuestoSalarial": 40000,
+      "presupuestoSalarial": 44000,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -18558,8 +19571,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "sportivo-italiano"
+        },
+        {
+          "id": "sportivo-italiano_ext_504227",
+          "nombre": "F. Di Massimo",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 5.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sportivo-italiano"
+        },
+        {
+          "id": "sportivo-italiano_ext_536923",
+          "nombre": "P. Caceres",
+          "edad": 23,
+          "posicion": "DEL",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sportivo-italiano"
+        },
+        {
+          "id": "sportivo-italiano_ext_537266",
+          "nombre": "E. Merzario",
+          "edad": 23,
+          "posicion": "DEF",
+          "valoracion": 5.1,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sportivo-italiano"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "liniers",
@@ -18574,7 +19618,7 @@
       "popularidad": 53,
       "capacidadEstadio": 3000,
       "presupuestoFichajes": 85000,
-      "presupuestoSalarial": 41000,
+      "presupuestoSalarial": 45000,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -18756,8 +19800,39 @@
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "liniers"
+        },
+        {
+          "id": "liniers_ext_537385",
+          "nombre": "N. Caceres",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "liniers"
+        },
+        {
+          "id": "liniers_ext_537067",
+          "nombre": "D. Auzqui",
+          "edad": 36,
+          "posicion": "MED",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "liniers"
+        },
+        {
+          "id": "liniers_ext_641129",
+          "nombre": "T. Coria",
+          "edad": 20,
+          "posicion": "DEL",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "liniers"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "sarmiento-de-la-banda",
@@ -18772,7 +19847,7 @@
       "popularidad": 40,
       "capacidadEstadio": 8000,
       "presupuestoFichajes": 95000,
-      "presupuestoSalarial": 23000,
+      "presupuestoSalarial": 26000,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -18954,8 +20029,39 @@
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "sarmiento-de-la-banda"
+        },
+        {
+          "id": "sarmiento-de-la-banda_ext_635161",
+          "nombre": "F. Gerez",
+          "edad": 19,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sarmiento-de-la-banda"
+        },
+        {
+          "id": "sarmiento-de-la-banda_ext_635183",
+          "nombre": "N. Gonzalez",
+          "edad": 20,
+          "posicion": "DEL",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sarmiento-de-la-banda"
+        },
+        {
+          "id": "sarmiento-de-la-banda_ext_107979",
+          "nombre": "J. Mendonca",
+          "edad": 39,
+          "posicion": "ARQ",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sarmiento-de-la-banda"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "olimpo-bahia-blanca",
@@ -18970,15 +20076,15 @@
       "popularidad": 38,
       "capacidadEstadio": 15000,
       "presupuestoFichajes": 55000,
-      "presupuestoSalarial": 34000,
-      "objetivo": "MITAD_TABLA",
+      "presupuestoSalarial": 46000,
+      "objetivo": "ASCENSO",
       "plantel": [
         {
           "id": "olimpo-bahia-blanca_api_403330",
           "nombre": "C. Geist",
           "edad": 26,
           "posicion": "ARQ",
-          "valoracion": 5.3,
+          "valoracion": 5.7,
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -18988,7 +20094,7 @@
           "nombre": "J. Lungarzo",
           "edad": 28,
           "posicion": "ARQ",
-          "valoracion": 5.1,
+          "valoracion": 5.5,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -18998,7 +20104,7 @@
           "nombre": "M. Ferreyra",
           "edad": 29,
           "posicion": "DEF",
-          "valoracion": 5.3,
+          "valoracion": 5.7,
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19008,7 +20114,7 @@
           "nombre": "Gaston Vega",
           "edad": 24,
           "posicion": "DEF",
-          "valoracion": 5.1,
+          "valoracion": 5.5,
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19018,7 +20124,7 @@
           "nombre": "Leandro Hertel",
           "edad": 28,
           "posicion": "DEF",
-          "valoracion": 5,
+          "valoracion": 5.4,
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19028,7 +20134,7 @@
           "nombre": "L. Lapetina",
           "edad": 29,
           "posicion": "DEF",
-          "valoracion": 5,
+          "valoracion": 5.4,
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19038,7 +20144,7 @@
           "nombre": "A. Bellone",
           "edad": 32,
           "posicion": "DEF",
-          "valoracion": 4.9,
+          "valoracion": 5.3,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19048,7 +20154,7 @@
           "nombre": "A. Osinaga",
           "edad": 27,
           "posicion": "DEF",
-          "valoracion": 4.9,
+          "valoracion": 5.3,
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19058,7 +20164,7 @@
           "nombre": "C. Amarilla",
           "edad": 32,
           "posicion": "MED",
-          "valoracion": 5.2,
+          "valoracion": 5.6,
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19068,7 +20174,7 @@
           "nombre": "A. Stancato",
           "edad": 26,
           "posicion": "MED",
-          "valoracion": 5.1,
+          "valoracion": 5.5,
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19078,7 +20184,7 @@
           "nombre": "M. Acosta",
           "edad": 23,
           "posicion": "MED",
-          "valoracion": 4.9,
+          "valoracion": 5.3,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19088,7 +20194,7 @@
           "nombre": "L. Espejo",
           "edad": 24,
           "posicion": "MED",
-          "valoracion": 4.8,
+          "valoracion": 5.2,
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19098,7 +20204,7 @@
           "nombre": "S. Fernández",
           "edad": 25,
           "posicion": "MED",
-          "valoracion": 4.8,
+          "valoracion": 5.2,
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19108,7 +20214,7 @@
           "nombre": "D. Ramírez",
           "edad": 33,
           "posicion": "MED",
-          "valoracion": 4.8,
+          "valoracion": 5.2,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19118,7 +20224,7 @@
           "nombre": "B. Guille",
           "edad": 28,
           "posicion": "DEL",
-          "valoracion": 5.1,
+          "valoracion": 5.5,
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19128,7 +20234,7 @@
           "nombre": "M. Olivera",
           "edad": 26,
           "posicion": "DEL",
-          "valoracion": 5.1,
+          "valoracion": 5.5,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19138,7 +20244,7 @@
           "nombre": "E. Coacci",
           "edad": 27,
           "posicion": "DEL",
-          "valoracion": 5,
+          "valoracion": 5.4,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
@@ -19148,12 +20254,43 @@
           "nombre": "C. Ibarra",
           "edad": 33,
           "posicion": "DEL",
-          "valoracion": 5,
+          "valoracion": 5.4,
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "olimpo-bahia-blanca"
+        },
+        {
+          "id": "olimpo-bahia-blanca_ext_6170",
+          "nombre": "C. Chimino",
+          "edad": 37,
+          "posicion": "DEF",
+          "valoracion": 5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "olimpo-bahia-blanca"
+        },
+        {
+          "id": "olimpo-bahia-blanca_ext_75612",
+          "nombre": "A. Hernández",
+          "edad": 30,
+          "posicion": "MED",
+          "valoracion": 5.2,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "olimpo-bahia-blanca"
+        },
+        {
+          "id": "olimpo-bahia-blanca_ext_591063",
+          "nombre": "Marco Colmenares",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "olimpo-bahia-blanca"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "boca-unidos",
@@ -19168,7 +20305,7 @@
       "popularidad": 50,
       "capacidadEstadio": 8000,
       "presupuestoFichajes": 55000,
-      "presupuestoSalarial": 35000,
+      "presupuestoSalarial": 38500,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -19350,8 +20487,39 @@
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "boca-unidos"
+        },
+        {
+          "id": "boca-unidos_ext_658156",
+          "nombre": "Tiziano Alarcon",
+          "edad": 18,
+          "posicion": "DEF",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "boca-unidos"
+        },
+        {
+          "id": "boca-unidos_ext_519882",
+          "nombre": "Lautaro Ludueña",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "boca-unidos"
+        },
+        {
+          "id": "boca-unidos_ext_6272",
+          "nombre": "C. Chávez",
+          "edad": 38,
+          "posicion": "DEL",
+          "valoracion": 5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "boca-unidos"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "santamarina",
@@ -19366,7 +20534,7 @@
       "popularidad": 35,
       "capacidadEstadio": 8762,
       "presupuestoFichajes": 100000,
-      "presupuestoSalarial": 31000,
+      "presupuestoSalarial": 34500,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -19548,8 +20716,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "santamarina"
+        },
+        {
+          "id": "santamarina_ext_651827",
+          "nombre": "T. Ferrari",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "santamarina"
+        },
+        {
+          "id": "santamarina_ext_649411",
+          "nombre": "L. Alvarenga",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "santamarina"
+        },
+        {
+          "id": "santamarina_ext_475182",
+          "nombre": "A. Devesa",
+          "edad": 19,
+          "posicion": "DEL",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "santamarina"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "estudiantes-s-l",
@@ -19564,7 +20763,7 @@
       "popularidad": 46,
       "capacidadEstadio": 12000,
       "presupuestoFichajes": 85000,
-      "presupuestoSalarial": 24000,
+      "presupuestoSalarial": 26000,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -19726,8 +20925,29 @@
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "estudiantes-s-l"
+        },
+        {
+          "id": "estudiantes-s-l_ext_591252",
+          "nombre": "Bautista Astudillo",
+          "edad": 20,
+          "posicion": "MED",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "estudiantes-s-l"
+        },
+        {
+          "id": "estudiantes-s-l_ext_591264",
+          "nombre": "Francisco Bustamante",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "estudiantes-s-l"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "crucero-del-norte",
@@ -19742,7 +20962,7 @@
       "popularidad": 40,
       "capacidadEstadio": 12000,
       "presupuestoFichajes": 85000,
-      "presupuestoSalarial": 29000,
+      "presupuestoSalarial": 36000,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -19904,8 +21124,59 @@
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "crucero-del-norte"
+        },
+        {
+          "id": "crucero-del-norte_ext_591330",
+          "nombre": "Ivan Bresiski",
+          "edad": 21,
+          "posicion": "ARQ",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "crucero-del-norte"
+        },
+        {
+          "id": "crucero-del-norte_ext_591341",
+          "nombre": "Santiago De Olivera",
+          "edad": 19,
+          "posicion": "MED",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "crucero-del-norte"
+        },
+        {
+          "id": "crucero-del-norte_ext_591342",
+          "nombre": "Carlos Duarte",
+          "edad": 36,
+          "posicion": "MED",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "crucero-del-norte"
+        },
+        {
+          "id": "crucero-del-norte_ext_591343",
+          "nombre": "Augusto Gonzalez",
+          "edad": 17,
+          "posicion": "MED",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "crucero-del-norte"
+        },
+        {
+          "id": "crucero-del-norte_ext_591350",
+          "nombre": "Pablo de Olivera",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "crucero-del-norte"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "douglas-haig",
@@ -19920,7 +21191,7 @@
       "popularidad": 51,
       "capacidadEstadio": 18000,
       "presupuestoFichajes": 70000,
-      "presupuestoSalarial": 31000,
+      "presupuestoSalarial": 34000,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -20102,8 +21373,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "douglas-haig"
+        },
+        {
+          "id": "douglas-haig_ext_670191",
+          "nombre": "F. Arcando",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "douglas-haig"
+        },
+        {
+          "id": "douglas-haig_ext_651249",
+          "nombre": "Simon Fiorito",
+          "edad": 20,
+          "posicion": "DEL",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "douglas-haig"
+        },
+        {
+          "id": "douglas-haig_ext_649456",
+          "nombre": "A. Auil",
+          "edad": 23,
+          "posicion": "ARQ",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "douglas-haig"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "sansinena",
@@ -20118,7 +21420,7 @@
       "popularidad": 32,
       "capacidadEstadio": 4000,
       "presupuestoFichajes": 55000,
-      "presupuestoSalarial": 29000,
+      "presupuestoSalarial": 34000,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -20300,8 +21602,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "sansinena"
+        },
+        {
+          "id": "sansinena_ext_386353",
+          "nombre": "A. Hiess",
+          "edad": 27,
+          "posicion": "DEF",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sansinena"
+        },
+        {
+          "id": "sansinena_ext_363397",
+          "nombre": "V. Escudero",
+          "edad": 22,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sansinena"
+        },
+        {
+          "id": "sansinena_ext_411505",
+          "nombre": "M. Agüero",
+          "edad": 25,
+          "posicion": "DEL",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sansinena"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "union-sunchales",
@@ -20316,7 +21649,7 @@
       "popularidad": 36,
       "capacidadEstadio": 5650,
       "presupuestoFichajes": 115000,
-      "presupuestoSalarial": 25000,
+      "presupuestoSalarial": 29500,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -20498,8 +21831,39 @@
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "union-sunchales"
+        },
+        {
+          "id": "union-sunchales_ext_74923",
+          "nombre": "L. Kulich",
+          "edad": 37,
+          "posicion": "DEF",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "union-sunchales"
+        },
+        {
+          "id": "union-sunchales_ext_291544",
+          "nombre": "T. Allassia",
+          "edad": 23,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "union-sunchales"
+        },
+        {
+          "id": "union-sunchales_ext_5475",
+          "nombre": "I. Blanco",
+          "edad": 42,
+          "posicion": "DEL",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "union-sunchales"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "san-martin-formosa",
@@ -20514,7 +21878,7 @@
       "popularidad": 52,
       "capacidadEstadio": 2000,
       "presupuestoFichajes": 85000,
-      "presupuestoSalarial": 34000,
+      "presupuestoSalarial": 38500,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -20696,8 +22060,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "san-martin-formosa"
+        },
+        {
+          "id": "san-martin-formosa_ext_545820",
+          "nombre": "B. Finardi",
+          "edad": 22,
+          "posicion": "DEF",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "san-martin-formosa"
+        },
+        {
+          "id": "san-martin-formosa_ext_58797",
+          "nombre": "N. Asatt",
+          "edad": 37,
+          "posicion": "MED",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "san-martin-formosa"
+        },
+        {
+          "id": "san-martin-formosa_ext_545755",
+          "nombre": "A. Aquino",
+          "edad": 23,
+          "posicion": "DEL",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "san-martin-formosa"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "villa-mitre",
@@ -20712,7 +22107,7 @@
       "popularidad": 52,
       "capacidadEstadio": 6000,
       "presupuestoFichajes": 85000,
-      "presupuestoSalarial": 30000,
+      "presupuestoSalarial": 34500,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -20894,8 +22289,39 @@
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "villa-mitre"
+        },
+        {
+          "id": "villa-mitre_ext_649868",
+          "nombre": "M. Escobar",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "villa-mitre"
+        },
+        {
+          "id": "villa-mitre_ext_582203",
+          "nombre": "T. Ibarra",
+          "edad": 23,
+          "posicion": "MED",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "villa-mitre"
+        },
+        {
+          "id": "villa-mitre_ext_310520",
+          "nombre": "Víctor Adriel Ayala",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "villa-mitre"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "sol-de-mayo",
@@ -20910,7 +22336,7 @@
       "popularidad": 49,
       "capacidadEstadio": 5000,
       "presupuestoFichajes": 130000,
-      "presupuestoSalarial": 33000,
+      "presupuestoSalarial": 37000,
       "objetivo": "REDUCIDO",
       "plantel": [
         {
@@ -21092,8 +22518,39 @@
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "sol-de-mayo"
+        },
+        {
+          "id": "sol-de-mayo_ext_649391",
+          "nombre": "I. Montero",
+          "edad": 20,
+          "posicion": "DEF",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sol-de-mayo"
+        },
+        {
+          "id": "sol-de-mayo_ext_591159",
+          "nombre": "Mateo Agostinelli",
+          "edad": 19,
+          "posicion": "MED",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sol-de-mayo"
+        },
+        {
+          "id": "sol-de-mayo_ext_651291",
+          "nombre": "Firpo Oliva Federico",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sol-de-mayo"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "cipolletti",
@@ -21108,7 +22565,7 @@
       "popularidad": 49,
       "capacidadEstadio": 11000,
       "presupuestoFichajes": 130000,
-      "presupuestoSalarial": 30000,
+      "presupuestoSalarial": 33500,
       "objetivo": "REDUCIDO",
       "plantel": [
         {
@@ -21290,8 +22747,39 @@
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "cipolletti"
+        },
+        {
+          "id": "cipolletti_ext_591098",
+          "nombre": "Benjamin Garcia",
+          "edad": 20,
+          "posicion": "DEF",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "cipolletti"
+        },
+        {
+          "id": "cipolletti_ext_560219",
+          "nombre": "M. Dominguez",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "cipolletti"
+        },
+        {
+          "id": "cipolletti_ext_577793",
+          "nombre": "N. Luna",
+          "edad": 29,
+          "posicion": "DEL",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "cipolletti"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "sportivo-las-parejas",
@@ -21306,7 +22794,7 @@
       "popularidad": 50,
       "capacidadEstadio": 3000,
       "presupuestoFichajes": 55000,
-      "presupuestoSalarial": 33000,
+      "presupuestoSalarial": 37000,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -21488,8 +22976,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "sportivo-las-parejas"
+        },
+        {
+          "id": "sportivo-las-parejas_ext_651258",
+          "nombre": "Aaron Camos",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sportivo-las-parejas"
+        },
+        {
+          "id": "sportivo-las-parejas_ext_567550",
+          "nombre": "N. Hadad",
+          "edad": 26,
+          "posicion": "MED",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sportivo-las-parejas"
+        },
+        {
+          "id": "sportivo-las-parejas_ext_667052",
+          "nombre": "J. Ardanaz",
+          "edad": 22,
+          "posicion": "DEL",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sportivo-las-parejas"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "central-norte",
@@ -21504,7 +23023,7 @@
       "popularidad": 42,
       "capacidadEstadio": 10000,
       "presupuestoFichajes": 115000,
-      "presupuestoSalarial": 30000,
+      "presupuestoSalarial": 33000,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -21686,8 +23205,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "central-norte"
+        },
+        {
+          "id": "central-norte_ext_640809",
+          "nombre": "R. Enriquez",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "central-norte"
+        },
+        {
+          "id": "central-norte_ext_194903",
+          "nombre": "G. Álvez",
+          "edad": 22,
+          "posicion": "MED",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "central-norte"
+        },
+        {
+          "id": "central-norte_ext_637579",
+          "nombre": "T. Taobas",
+          "edad": 20,
+          "posicion": "DEL",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "central-norte"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "sarmiento-resistencia",
@@ -21702,7 +23252,7 @@
       "popularidad": 39,
       "capacidadEstadio": 25000,
       "presupuestoFichajes": 70000,
-      "presupuestoSalarial": 32000,
+      "presupuestoSalarial": 35500,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -21884,8 +23434,39 @@
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "sarmiento-resistencia"
+        },
+        {
+          "id": "sarmiento-resistencia_ext_591142",
+          "nombre": "Renzo Arzamendia",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sarmiento-resistencia"
+        },
+        {
+          "id": "sarmiento-resistencia_ext_6113",
+          "nombre": "N. Acevedo",
+          "edad": 37,
+          "posicion": "MED",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sarmiento-resistencia"
+        },
+        {
+          "id": "sarmiento-resistencia_ext_665764",
+          "nombre": "J. Canesini",
+          "edad": 19,
+          "posicion": "DEL",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sarmiento-resistencia"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "deportivo-rincon",
@@ -21900,7 +23481,7 @@
       "popularidad": 48,
       "capacidadEstadio": 3200,
       "presupuestoFichajes": 115000,
-      "presupuestoSalarial": 35000,
+      "presupuestoSalarial": 39500,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -22082,8 +23663,39 @@
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "deportivo-rincon"
+        },
+        {
+          "id": "deportivo-rincon_ext_58115",
+          "nombre": "R. Alderete",
+          "edad": 28,
+          "posicion": "DEF",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-rincon"
+        },
+        {
+          "id": "deportivo-rincon_ext_511609",
+          "nombre": "Juan Ignacio Achetoni",
+          "edad": 20,
+          "posicion": "MED",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-rincon"
+        },
+        {
+          "id": "deportivo-rincon_ext_567632",
+          "nombre": "S. Frutos",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-rincon"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "independiente-de-chivilcoy",
@@ -22098,7 +23710,7 @@
       "popularidad": 47,
       "capacidadEstadio": 2500,
       "presupuestoFichajes": 100000,
-      "presupuestoSalarial": 30000,
+      "presupuestoSalarial": 32500,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -22280,8 +23892,39 @@
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "independiente-de-chivilcoy"
+        },
+        {
+          "id": "independiente-de-chivilcoy_ext_591104",
+          "nombre": "Enzo Caceres",
+          "edad": 20,
+          "posicion": "DEF",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "independiente-de-chivilcoy"
+        },
+        {
+          "id": "independiente-de-chivilcoy_ext_591108",
+          "nombre": "Tomas Fevola",
+          "edad": 19,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "independiente-de-chivilcoy"
+        },
+        {
+          "id": "independiente-de-chivilcoy_ext_591116",
+          "nombre": "Bautista Berrutti",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "independiente-de-chivilcoy"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "juventud-antoniana",
@@ -22296,7 +23939,7 @@
       "popularidad": 51,
       "capacidadEstadio": 8000,
       "presupuestoFichajes": 70000,
-      "presupuestoSalarial": 36000,
+      "presupuestoSalarial": 39500,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -22478,8 +24121,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "juventud-antoniana"
+        },
+        {
+          "id": "juventud-antoniana_ext_666420",
+          "nombre": "A. Arganaraz",
+          "edad": 19,
+          "posicion": "DEF",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "juventud-antoniana"
+        },
+        {
+          "id": "juventud-antoniana_ext_578987",
+          "nombre": "A. Costilla",
+          "edad": 20,
+          "posicion": "MED",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "juventud-antoniana"
+        },
+        {
+          "id": "juventud-antoniana_ext_663066",
+          "nombre": "M. Bordon",
+          "edad": 22,
+          "posicion": "DEL",
+          "valoracion": 5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "juventud-antoniana"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "sportivo-belgrano",
@@ -22494,7 +24168,7 @@
       "popularidad": 37,
       "capacidadEstadio": 7000,
       "presupuestoFichajes": 130000,
-      "presupuestoSalarial": 30000,
+      "presupuestoSalarial": 34000,
       "objetivo": "REDUCIDO",
       "plantel": [
         {
@@ -22676,8 +24350,39 @@
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "sportivo-belgrano"
+        },
+        {
+          "id": "sportivo-belgrano_ext_39408",
+          "nombre": "C. Beltrán",
+          "edad": 35,
+          "posicion": "DEF",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sportivo-belgrano"
+        },
+        {
+          "id": "sportivo-belgrano_ext_466199",
+          "nombre": "J. Bono",
+          "edad": 23,
+          "posicion": "MED",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sportivo-belgrano"
+        },
+        {
+          "id": "sportivo-belgrano_ext_589622",
+          "nombre": "Ignacio Arostegui Juan",
+          "edad": 19,
+          "posicion": "DEL",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sportivo-belgrano"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "defensores-de-belgrano-vr",
@@ -22692,7 +24397,7 @@
       "popularidad": 38,
       "capacidadEstadio": 2000,
       "presupuestoFichajes": 55000,
-      "presupuestoSalarial": 30000,
+      "presupuestoSalarial": 33500,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -22874,8 +24579,39 @@
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "defensores-de-belgrano-vr"
+        },
+        {
+          "id": "defensores-de-belgrano-vr_ext_311374",
+          "nombre": "Valentín Benítez",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "defensores-de-belgrano-vr"
+        },
+        {
+          "id": "defensores-de-belgrano-vr_ext_608634",
+          "nombre": "B. Latof",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "defensores-de-belgrano-vr"
+        },
+        {
+          "id": "defensores-de-belgrano-vr_ext_651280",
+          "nombre": "Tobias Garro",
+          "edad": 22,
+          "posicion": "DEL",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "defensores-de-belgrano-vr"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "huracan-las-heras",
@@ -22890,7 +24626,7 @@
       "popularidad": 55,
       "capacidadEstadio": 10000,
       "presupuestoFichajes": 130000,
-      "presupuestoSalarial": 31000,
+      "presupuestoSalarial": 34500,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -23072,8 +24808,39 @@
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "huracan-las-heras"
+        },
+        {
+          "id": "huracan-las-heras_ext_504137",
+          "nombre": "A. Alessandrini",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "huracan-las-heras"
+        },
+        {
+          "id": "huracan-las-heras_ext_58558",
+          "nombre": "L. Algozino",
+          "edad": 30,
+          "posicion": "MED",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "huracan-las-heras"
+        },
+        {
+          "id": "huracan-las-heras_ext_566188",
+          "nombre": "J. Bonet",
+          "edad": 27,
+          "posicion": "DEL",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "huracan-las-heras"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "def-de-pronunciamiento",
@@ -23088,7 +24855,7 @@
       "popularidad": 53,
       "capacidadEstadio": 2000,
       "presupuestoFichajes": 100000,
-      "presupuestoSalarial": 29000,
+      "presupuestoSalarial": 32500,
       "objetivo": "REDUCIDO",
       "plantel": [
         {
@@ -23270,8 +25037,39 @@
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "def-de-pronunciamiento"
+        },
+        {
+          "id": "def-de-pronunciamiento_ext_473797",
+          "nombre": "P. Gaillard",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "def-de-pronunciamiento"
+        },
+        {
+          "id": "def-de-pronunciamiento_ext_58828",
+          "nombre": "R. Acosta",
+          "edad": 33,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "def-de-pronunciamiento"
+        },
+        {
+          "id": "def-de-pronunciamiento_ext_311206",
+          "nombre": "P. Chalup",
+          "edad": 25,
+          "posicion": "DEL",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "def-de-pronunciamiento"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "deportivo-camioneros",
@@ -23286,7 +25084,7 @@
       "popularidad": 55,
       "capacidadEstadio": 2000,
       "presupuestoFichajes": 130000,
-      "presupuestoSalarial": 35000,
+      "presupuestoSalarial": 38500,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -23468,8 +25266,39 @@
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "deportivo-camioneros"
+        },
+        {
+          "id": "deportivo-camioneros_ext_313210",
+          "nombre": "R. Giorno Paredes",
+          "edad": 25,
+          "posicion": "DEF",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-camioneros"
+        },
+        {
+          "id": "deportivo-camioneros_ext_641131",
+          "nombre": "M. Almada",
+          "edad": 18,
+          "posicion": "MED",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-camioneros"
+        },
+        {
+          "id": "deportivo-camioneros_ext_74811",
+          "nombre": "R. Acosta",
+          "edad": 35,
+          "posicion": "DEL",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "deportivo-camioneros"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "ferro-carril-oeste-lp",
@@ -23484,7 +25313,7 @@
       "popularidad": 34,
       "capacidadEstadio": 6000,
       "presupuestoFichajes": 85000,
-      "presupuestoSalarial": 31000,
+      "presupuestoSalarial": 34500,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -23666,8 +25495,39 @@
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "ferro-carril-oeste-lp"
+        },
+        {
+          "id": "ferro-carril-oeste-lp_ext_5576",
+          "nombre": "M. Paredes",
+          "edad": 34,
+          "posicion": "DEF",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "ferro-carril-oeste-lp"
+        },
+        {
+          "id": "ferro-carril-oeste-lp_ext_195708",
+          "nombre": "A. Agüero",
+          "edad": 23,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "ferro-carril-oeste-lp"
+        },
+        {
+          "id": "ferro-carril-oeste-lp_ext_463349",
+          "nombre": "B. Bartolomé",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "ferro-carril-oeste-lp"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "gimnasia-concepcion",
@@ -23682,7 +25542,7 @@
       "popularidad": 41,
       "capacidadEstadio": 6000,
       "presupuestoFichajes": 100000,
-      "presupuestoSalarial": 29000,
+      "presupuestoSalarial": 33500,
       "objetivo": "REDUCIDO",
       "plantel": [
         {
@@ -23854,8 +25714,49 @@
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "gimnasia-concepcion"
+        },
+        {
+          "id": "gimnasia-concepcion_ext_591226",
+          "nombre": "Alexis Arraigada",
+          "edad": 20,
+          "posicion": "MED",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "gimnasia-concepcion"
+        },
+        {
+          "id": "gimnasia-concepcion_ext_591230",
+          "nombre": "Juan Casares",
+          "edad": 18,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "gimnasia-concepcion"
+        },
+        {
+          "id": "gimnasia-concepcion_ext_591232",
+          "nombre": "Lautaro Dening",
+          "edad": 20,
+          "posicion": "MED",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "gimnasia-concepcion"
+        },
+        {
+          "id": "gimnasia-concepcion_ext_591260",
+          "nombre": "Nicolas Lebus Santiago",
+          "edad": 29,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "gimnasia-concepcion"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "juventud-unida-univ",
@@ -23870,7 +25771,7 @@
       "popularidad": 52,
       "capacidadEstadio": 13000,
       "presupuestoFichajes": 85000,
-      "presupuestoSalarial": 23000,
+      "presupuestoSalarial": 26500,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -24052,8 +25953,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "juventud-unida-univ"
+        },
+        {
+          "id": "juventud-unida-univ_ext_651825",
+          "nombre": "Juan Benenatti",
+          "edad": 19,
+          "posicion": "DEF",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "juventud-unida-univ"
+        },
+        {
+          "id": "juventud-unida-univ_ext_58693",
+          "nombre": "J. Amieva",
+          "edad": 37,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "juventud-unida-univ"
+        },
+        {
+          "id": "juventud-unida-univ_ext_576626",
+          "nombre": "L. Correa",
+          "edad": 18,
+          "posicion": "DEL",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "juventud-unida-univ"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "germinal-de-rawson",
@@ -24068,7 +26000,7 @@
       "popularidad": 50,
       "capacidadEstadio": 8000,
       "presupuestoFichajes": 55000,
-      "presupuestoSalarial": 29000,
+      "presupuestoSalarial": 32500,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -24250,8 +26182,39 @@
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "germinal-de-rawson"
+        },
+        {
+          "id": "germinal-de-rawson_ext_566556",
+          "nombre": "N. Rios",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "germinal-de-rawson"
+        },
+        {
+          "id": "germinal-de-rawson_ext_680700",
+          "nombre": "L. Amonacid",
+          "edad": 19,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "germinal-de-rawson"
+        },
+        {
+          "id": "germinal-de-rawson_ext_567534",
+          "nombre": "L. Molini",
+          "edad": 37,
+          "posicion": "ARQ",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "germinal-de-rawson"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "kimberley-mar-del-plata",
@@ -24266,7 +26229,7 @@
       "popularidad": 44,
       "capacidadEstadio": 4000,
       "presupuestoFichajes": 55000,
-      "presupuestoSalarial": 30000,
+      "presupuestoSalarial": 35500,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -24448,8 +26411,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "kimberley-mar-del-plata"
+        },
+        {
+          "id": "kimberley-mar-del-plata_ext_560222",
+          "nombre": "J. Fritzler",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "kimberley-mar-del-plata"
+        },
+        {
+          "id": "kimberley-mar-del-plata_ext_411504",
+          "nombre": "L. Iriarte",
+          "edad": 27,
+          "posicion": "MED",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "kimberley-mar-del-plata"
+        },
+        {
+          "id": "kimberley-mar-del-plata_ext_569948",
+          "nombre": "L. Espinosa",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "kimberley-mar-del-plata"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "sol-de-america",
@@ -24464,7 +26458,7 @@
       "popularidad": 39,
       "capacidadEstadio": 8000,
       "presupuestoFichajes": 70000,
-      "presupuestoSalarial": 36000,
+      "presupuestoSalarial": 40000,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -24646,8 +26640,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "sol-de-america"
+        },
+        {
+          "id": "sol-de-america_ext_651133",
+          "nombre": "A. Abdo",
+          "edad": 40,
+          "posicion": "DEF",
+          "valoracion": 5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sol-de-america"
+        },
+        {
+          "id": "sol-de-america_ext_591394",
+          "nombre": "Jose Romero",
+          "edad": 40,
+          "posicion": "MED",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sol-de-america"
+        },
+        {
+          "id": "sol-de-america_ext_665715",
+          "nombre": "F. Aguirre",
+          "edad": 19,
+          "posicion": "DEL",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "sol-de-america"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "circulo-deportivo",
@@ -24662,7 +26687,7 @@
       "popularidad": 52,
       "capacidadEstadio": 1300,
       "presupuestoFichajes": 85000,
-      "presupuestoSalarial": 29000,
+      "presupuestoSalarial": 33500,
       "objetivo": "ASCENSO",
       "plantel": [
         {
@@ -24844,8 +26869,39 @@
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "circulo-deportivo"
+        },
+        {
+          "id": "circulo-deportivo_ext_664648",
+          "nombre": "Mateo Aguilar",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "circulo-deportivo"
+        },
+        {
+          "id": "circulo-deportivo_ext_591410",
+          "nombre": "Ramiro Banchio",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "circulo-deportivo"
+        },
+        {
+          "id": "circulo-deportivo_ext_659265",
+          "nombre": "T. Gimenez",
+          "edad": 19,
+          "posicion": "DEL",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "circulo-deportivo"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "gutierrez",
@@ -25023,7 +27079,8 @@
           "semanasLesionado": 0,
           "clubId": "gutierrez"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "ciudad-de-bolivar",
@@ -25038,7 +27095,7 @@
       "popularidad": 38,
       "capacidadEstadio": 3300,
       "presupuestoFichajes": 55000,
-      "presupuestoSalarial": 33000,
+      "presupuestoSalarial": 36500,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -25220,8 +27277,39 @@
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "ciudad-de-bolivar"
+        },
+        {
+          "id": "ciudad-de-bolivar_ext_348086",
+          "nombre": "A. Carrión",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "ciudad-de-bolivar"
+        },
+        {
+          "id": "ciudad-de-bolivar_ext_5238",
+          "nombre": "A. González",
+          "edad": 36,
+          "posicion": "MED",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "ciudad-de-bolivar"
+        },
+        {
+          "id": "ciudad-de-bolivar_ext_129899",
+          "nombre": "K. Caraballo",
+          "edad": 26,
+          "posicion": "DEL",
+          "valoracion": 4.5,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "ciudad-de-bolivar"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "argentino-monte-maiz",
@@ -25236,7 +27324,7 @@
       "popularidad": 53,
       "capacidadEstadio": 3500,
       "presupuestoFichajes": 100000,
-      "presupuestoSalarial": 26000,
+      "presupuestoSalarial": 29000,
       "objetivo": "REDUCIDO",
       "plantel": [
         {
@@ -25418,8 +27506,39 @@
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "argentino-monte-maiz"
+        },
+        {
+          "id": "argentino-monte-maiz_ext_639086",
+          "nombre": "P. Hourdebaigt",
+          "edad": 20,
+          "posicion": "DEF",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "argentino-monte-maiz"
+        },
+        {
+          "id": "argentino-monte-maiz_ext_651830",
+          "nombre": "Sebastian Gonzalez",
+          "edad": 19,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "argentino-monte-maiz"
+        },
+        {
+          "id": "argentino-monte-maiz_ext_659451",
+          "nombre": "S. Gonzalez",
+          "edad": 19,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "argentino-monte-maiz"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "9-de-julio-rafaela",
@@ -25434,7 +27553,7 @@
       "popularidad": 34,
       "capacidadEstadio": 8000,
       "presupuestoFichajes": 85000,
-      "presupuestoSalarial": 34000,
+      "presupuestoSalarial": 38000,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -25616,8 +27735,39 @@
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "9-de-julio-rafaela"
+        },
+        {
+          "id": "9-de-julio-rafaela_ext_648969",
+          "nombre": "M. Ferlini",
+          "edad": 22,
+          "posicion": "DEF",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "9-de-julio-rafaela"
+        },
+        {
+          "id": "9-de-julio-rafaela_ext_567491",
+          "nombre": "R. Abondetto",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 4.9,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "9-de-julio-rafaela"
+        },
+        {
+          "id": "9-de-julio-rafaela_ext_509126",
+          "nombre": "J. Salvucci",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "9-de-julio-rafaela"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "el-linqueno",
@@ -25632,7 +27782,7 @@
       "popularidad": 47,
       "capacidadEstadio": 6000,
       "presupuestoFichajes": 100000,
-      "presupuestoSalarial": 32000,
+      "presupuestoSalarial": 35000,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -25814,8 +27964,39 @@
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "el-linqueno"
+        },
+        {
+          "id": "el-linqueno_ext_591120",
+          "nombre": "Agustin Alonso",
+          "edad": 19,
+          "posicion": "DEF",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "el-linqueno"
+        },
+        {
+          "id": "el-linqueno_ext_682922",
+          "nombre": "Ezequiel Alvarez Romeo",
+          "edad": 21,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "el-linqueno"
+        },
+        {
+          "id": "el-linqueno_ext_492252",
+          "nombre": "B. González",
+          "edad": 21,
+          "posicion": "DEL",
+          "valoracion": 4.7,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "el-linqueno"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "san-martin-mendoza",
@@ -25830,7 +28011,7 @@
       "popularidad": 51,
       "capacidadEstadio": 8782,
       "presupuestoFichajes": 70000,
-      "presupuestoSalarial": 33000,
+      "presupuestoSalarial": 36000,
       "objetivo": "PERMANENCIA",
       "plantel": [
         {
@@ -26012,8 +28193,39 @@
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "san-martin-mendoza"
+        },
+        {
+          "id": "san-martin-mendoza_ext_591267",
+          "nombre": "Valentino Caro",
+          "edad": 18,
+          "posicion": "DEF",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "san-martin-mendoza"
+        },
+        {
+          "id": "san-martin-mendoza_ext_670454",
+          "nombre": "A. Cordoba",
+          "edad": 20,
+          "posicion": "MED",
+          "valoracion": 4.8,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "san-martin-mendoza"
+        },
+        {
+          "id": "san-martin-mendoza_ext_626083",
+          "nombre": "A. Ferro",
+          "edad": 26,
+          "posicion": "DEL",
+          "valoracion": 4.6,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "san-martin-mendoza"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     },
     {
       "id": "atenas",
@@ -26028,7 +28240,7 @@
       "popularidad": 38,
       "capacidadEstadio": 7000,
       "presupuestoFichajes": 55000,
-      "presupuestoSalarial": 30000,
+      "presupuestoSalarial": 33000,
       "objetivo": "MITAD_TABLA",
       "plantel": [
         {
@@ -26210,8 +28422,39 @@
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "atenas"
+        },
+        {
+          "id": "atenas_ext_651654",
+          "nombre": "Augusto Suarez",
+          "edad": 21,
+          "posicion": "DEF",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "atenas"
+        },
+        {
+          "id": "atenas_ext_651655",
+          "nombre": "Genaro Lopez",
+          "edad": 20,
+          "posicion": "MED",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "atenas"
+        },
+        {
+          "id": "atenas_ext_648655",
+          "nombre": "N. Castro",
+          "edad": 29,
+          "posicion": "DEL",
+          "valoracion": 4.4,
+          "energia": 94,
+          "semanasLesionado": 0,
+          "clubId": "atenas"
         }
-      ]
+      ],
+      "_ampliado21Intentado": true
     }
   ]
 }

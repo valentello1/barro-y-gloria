@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Banknote, Briefcase, Search, Shield, Sparkles, Trophy, Users, Wallet } from 'lucide-react';
+import { Banknote, Briefcase, Search, Shield, Users, Wallet } from 'lucide-react';
 import { Club, type Categoria } from '../models';
 import { CATEGORIAS_ORDEN, CONFIG_LIGAS, etiquetaZona, nombreCategoria } from '../engine';
 import { ClubCrest } from './ClubCrest';
@@ -66,73 +66,54 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         {/* Tira estilo trapo de tribuna del ascenso */}
         <div className="trapo-ascenso h-3.5 w-full border-3 border-b-0 border-[#0b1528]" />
 
-        {/* Hero Banner Retro del Ascenso en azul oscuro */}
-        <header className="retro-card bg-navy-retro animate-fade-up relative mb-6 overflow-hidden p-5 text-white md:p-7">
-          <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-              <div className="mb-2.5 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 border-2 border-[#0b1528] bg-amber-400 px-2.5 py-1 font-arcade text-[9px] text-[#0b1528] shadow-[2px_2px_0px_#000]">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  TEMPORADA 2026 • FÚTBOL ARGENTINO
-                </span>
-                <span className="inline-flex items-center gap-1.5 border-2 border-sky-400 bg-[#0b1528] px-2.5 py-1 font-display text-xs font-bold uppercase text-sky-300">
-                  {fotoDT && (
-                    <img
-                      src={fotoDT}
-                      alt={nombreDT}
-                      className="h-5 w-5 border border-amber-300 object-cover"
-                      style={{ imageRendering: 'pixelated' }}
-                    />
-                  )}
-                  DT: {nombreDT}
-                </span>
-              </div>
-
-              <h1 className="font-arcade text-2xl leading-tight tracking-tight text-amber-300 drop-shadow-[4px_4px_0px_#dc2626] sm:text-4xl">
-                {esModoOfertas ? '6 OFERTAS EN TU ESCRITORIO' : 'BARRO Y GLORIA'}
-              </h1>
-              <p className="mt-2 max-w-2xl font-display text-sm font-semibold text-sky-100 md:text-base">
-                {esModoOfertas
-                  ? 'Estos 6 clubes del ascenso te llamaron para dirigir esta temporada. Analizá sus planteles, billeteras y objetivos antes de firmar.'
-                  : `4 Categorías Argentinas reales (${clubes.length} clubes cargados): Liga Profesional, Primera Nacional, B Metropolitana y Torneo Federal A.`}
-              </p>
+        {/* Hero Banner Compacto en azul oscuro */}
+        <header className="retro-card bg-navy-retro animate-fade-up relative mb-3.5 overflow-hidden px-3.5 py-3 text-white sm:mb-5 sm:px-6 sm:py-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 border-2 border-sky-400 bg-[#0b1528] px-2 py-0.5 font-display text-[11px] font-bold uppercase text-sky-300 sm:text-xs">
+                {fotoDT && (
+                  <img
+                    src={fotoDT}
+                    alt={nombreDT}
+                    className="h-4 w-4 border border-amber-300 object-cover sm:h-5 sm:w-5"
+                    style={{ imageRendering: 'pixelated' }}
+                  />
+                )}
+                DT: {nombreDT}
+              </span>
             </div>
 
-            <div className="flex shrink-0 flex-col items-start gap-2 md:items-end">
-              <div className="border-2 border-amber-300 bg-[#0b1528]/90 px-4 py-2.5 text-left shadow-[3px_3px_0px_#facc15] md:text-right">
-                <span className="block font-arcade text-[9px] text-amber-300">CARNET ATFA ACTIVO</span>
-                <span className="font-display text-sm font-bold text-white">
-                  {clubes.length} Clubes • 4 Ligas Oficiales
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={onVolverBienvenida}
-                className="cursor-pointer font-display text-xs font-bold uppercase text-sky-200 underline decoration-2 underline-offset-4 hover:text-amber-300"
-              >
-                ← Cambiar dificultad
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onVolverBienvenida}
+              className="cursor-pointer font-display text-[11px] font-bold uppercase text-sky-200 underline decoration-2 underline-offset-4 hover:text-amber-300 sm:text-xs"
+            >
+              ← Cambiar dificultad
+            </button>
           </div>
+
+          <h1 className="mt-2 font-arcade text-lg leading-tight tracking-tight text-amber-300 drop-shadow-[3px_3px_0px_#dc2626] sm:text-3xl">
+            {esModoOfertas ? '6 OFERTAS EN TU ESCRITORIO' : 'BARRO Y GLORIA'}
+          </h1>
+          {esModoOfertas && (
+            <p className="mt-1.5 font-display text-xs font-semibold text-sky-100 sm:text-sm">
+              Estos 6 clubes del ascenso te llamaron para dirigir. Elegí cuál aceptar para arrancar.
+            </p>
+          )}
         </header>
 
         {/* Selector de Categorías y buscador (solo en Modo Libre) */}
         {esModoOfertas ? (
-          <div className="retro-card-sm mb-6 flex items-center gap-3 bg-amber-300 p-4 text-[#0b1528]">
-            <Briefcase className="h-6 w-6 shrink-0 text-[#0f2143]" />
-            <div>
-              <div className="font-display text-sm font-black uppercase">
-                Modo Barro y Gloria — Solo ofertas del Ascenso
-              </div>
-              <p className="text-xs font-bold text-[#0f2143]">
-                Elegí una de estas 6 propuestas aleatorias de Primera Nacional, B Metropolitana o
-                Federal A para arrancar tu carrera.
-              </p>
+          <div className="retro-card-sm mb-4 flex items-center gap-2.5 bg-amber-300 px-3 py-2.5 text-[#0b1528] sm:mb-5 sm:p-3.5">
+            <Briefcase className="h-5 w-5 shrink-0 text-[#0f2143]" />
+            <div className="font-display text-xs font-black uppercase sm:text-sm">
+              Modo Barro y Gloria — 6 propuestas aleatorias del Ascenso
             </div>
           </div>
         ) : (
-          <>
-            <div className="mb-4 flex flex-wrap gap-2">
+          <div className="mb-4 space-y-2.5 sm:mb-5 sm:space-y-3">
+            {/* Grilla ordenada 2x2 en móvil / 4 cols en PC para elegir categoría fácil */}
+            <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2.5">
               {CATEGORIAS_ORDEN.map((cat) => {
                 const cfg = CONFIG_LIGAS[cat];
                 const cantidad = clubes.filter((c) => c.categoria === cat).length;
@@ -146,19 +127,18 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                       setCategoriaTab(cat);
                       setBusqueda('');
                     }}
-                    className={`retro-btn flex cursor-pointer items-center gap-2 px-3.5 py-2.5 font-display text-xs font-black uppercase tracking-wide sm:px-4 sm:text-sm ${
+                    className={`flex cursor-pointer items-center justify-between gap-1 border-3 border-[#0b1528] px-2 py-2 text-left font-display text-[11px] font-black uppercase leading-tight transition-all sm:px-3.5 sm:py-2.5 sm:text-sm ${
                       activa
-                        ? 'bg-amber-400 text-[#0b1528]'
+                        ? 'bg-amber-400 text-[#0b1528] shadow-[3px_3px_0px_#0b1528]'
                         : 'bg-[#f6eed8] text-[#0b1528] hover:bg-amber-100'
                     }`}
                   >
-                    <Trophy className="h-4 w-4" />
-                    {cfg.nombreCorto}
+                    <span>{cfg.nombreCorto}</span>
                     <span
-                      className={`border border-[#0b1528] px-1.5 py-0.5 text-[10px] ${
-                        cantidad > 0
+                      className={`shrink-0 border border-[#0b1528] px-1 py-0.5 text-[9px] leading-none sm:px-1.5 sm:text-[10px] ${
+                        activa
                           ? 'bg-[#0f2143] text-amber-300'
-                          : 'bg-slate-300 text-slate-700'
+                          : 'bg-[#efe4c6] text-slate-800'
                       }`}
                     >
                       {cantidad}
@@ -168,29 +148,18 @@ export const StartScreen: React.FC<StartScreenProps> = ({
               })}
             </div>
 
-            {/* Info del formato real de la liga seleccionada + Buscador */}
-            <div className="retro-card-sm mb-6 flex flex-col gap-3 bg-[#efe4c6] p-3.5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
-              <div>
-                <div className="font-display text-sm font-black uppercase text-[#0f2143]">
-                  {configLiga.nombre} — {configLiga.formatoResumen}
-                </div>
-                <p className="mt-0.5 text-xs font-semibold text-slate-700">
-                  {configLiga.formatoAscensos}
-                </p>
-              </div>
-
-              <div className="relative w-full shrink-0 sm:w-64">
-                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500" />
-                <input
-                  type="text"
-                  value={busqueda}
-                  onChange={(e) => setBusqueda(e.target.value)}
-                  placeholder="Buscar club..."
-                  className="w-full border-2 border-[#0b1528] bg-white py-2 pr-3 pl-9 font-display text-sm font-bold text-[#0b1528] focus:bg-amber-50 focus:outline-none"
-                />
-              </div>
+            {/* Buscador limpio solo para buscar club */}
+            <div className="relative w-full">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#0f2143]" />
+              <input
+                type="text"
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                placeholder="Buscar club"
+                className="w-full border-3 border-[#0b1528] bg-white py-2 pr-3 pl-9 font-display text-sm font-bold text-[#0b1528] shadow-[3px_3px_0px_#0b1528] placeholder:text-slate-500 focus:bg-amber-50 focus:outline-none"
+              />
             </div>
-          </>
+          </div>
         )}
 
         {/* Grilla de Clubes */}

@@ -236,7 +236,11 @@ export type TipoEventoAleatorio =
   | 'PUERTAS_CERRADAS'
   | 'CAMPANA_SOCIOS'
   | 'PIBE_INFERIORES'
-  | 'BANDERAZO';
+  | 'BANDERAZO'
+  | 'MOLESTIA_ENTRADA_CALOR'
+  | 'ARBITRO_POLEMICO'
+  | 'BRUJA_TRIBUNA'
+  | 'AUTO_QUEMADO';
 
 export interface ModificadoresFechaEvento {
   bonusGeneral: number;
@@ -266,6 +270,9 @@ export interface EventoAleatorio {
   jugadorAfectadoNombre?: string;
   jugadorAfectadoPosicion?: Posicion;
   juvenilPropuesto?: JugadorData;
+  imagenUrl?: string;
+  imagenEtiqueta?: string;
+  imagenPie?: string;
   opciones?: OpcionEventoAleatorio[];
 }
 
@@ -310,6 +317,28 @@ export interface EstadoPostTemporada {
   historial: ResultadoCruceEliminatorio[];
 }
 
+export type RondaCopaArgentina =
+  | '32AVOS'
+  | '16AVOS'
+  | 'OCTAVOS'
+  | 'CUARTOS'
+  | 'SEMIS'
+  | 'FINAL'
+  | 'TERMINADA';
+
+export interface EstadoCopaArgentina {
+  temporada: number;
+  rondaActual: RondaCopaArgentina;
+  etiquetaRonda: string;
+  crucesActuales: CruceEliminatorio[];
+  cruceUsuario: CruceEliminatorio | null;
+  usuarioEliminado: boolean;
+  campeonId?: string;
+  campeonNombre?: string;
+  historial: ResultadoCruceEliminatorio[];
+  rondasJugadas: number;
+}
+
 export interface ResumenFinTemporada {
   temporada: number;
   esCierreApertura?: boolean;
@@ -323,6 +352,8 @@ export interface ResumenFinTemporada {
   campeonPrimera: string;
   campeonAperturaPrimera?: string;
   campeonClausuraPrimera?: string;
+  campeonCopaArgentina?: string;
+  usuarioGanoCopaArgentina?: boolean;
   descendidosPrimera: { id: string; nombre: string }[];
   ascendidosBNacional: { id: string; nombre: string }[];
   descendidosBNacional: { id: string; nombre: string; destino: 'B_METRO' | 'FEDERAL_A' }[];
@@ -344,6 +375,7 @@ export interface RegistroTemporadaDT {
   categoria: Categoria;
   posicionFinal: number;
   campeon: boolean;
+  copaArgentina?: boolean;
   ascendio: boolean;
   descendio: boolean;
   despedido: boolean;

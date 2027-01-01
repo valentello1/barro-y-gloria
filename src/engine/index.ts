@@ -1,6 +1,7 @@
 export * from './audio';
 export * from './calendar';
 export * from './contracts';
+export * from './copaArgentina';
 export * from './events';
 export * from './fixture';
 export * from './formations';

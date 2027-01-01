@@ -1,4 +1,5 @@
-import { Club, Jugador, type Categoria, type ClubData, type JugadorData, type ObjetivoClub, type PatronEscudo, type Posicion, type ZonaLiga } from '../models';
+import { Club, Jugador, type Categoria, type ClubData, type JugadorData, type ObjetivoClub, type PatronEscudo, type Posicion } from '../models';
+import { asignarZonasYClasicosTodasCategorias } from '../engine/leagueConfig';
 import apiSnapshotRaw from './apiSnapshot.json';
 
 /**
@@ -510,150 +511,10 @@ export const DATABASE_SNAPSHOT: DatabaseSnapshot = {
   }),
 };
 
-// Clásicos de Primera División para ubicarlos siempre en zonas opuestas (A vs B)
-const CLASICOS_PRIMERA: [string, string][] = [
-  ['river', 'boca'],
-  ['racing', 'independiente'],
-  ['san-lorenzo', 'huracan'],
-  ['estudiantes', 'gimnasia-lp'],
-  ['rosario-central', 'newells'],
-  ['talleres', 'belgrano'],
-  ['lanus', 'banfield'],
-  ['independ-rivadavia', 'gimnasia-mza'],
-  ['velez', 'platense'],
-  ['instituto-cordoba', 'estudiantes-de-rio-cuarto'],
-  ['tigre', 'defensa'],
-  ['argentinos', 'barracas'],
-  ['union', 'atletico-tuc'],
-  ['sarmiento', 'aldosivi'],
-  ['central-cordoba-de-santiago', 'riestra'],
-];
-
-// Clásicos del Ascenso (si ambos clubes están en la misma categoría, se marcan como rivales clásicos)
-const CLASICOS_ASCENSO: [string, string][] = [
-  ['chacarita', 'atlanta'],
-  ['nueva-chicago', 'all-boys'],
-  ['almirante-brown', 'deportivo-moron'],
-  ['quilmes', 'temperley'],
-  ['ferro', 'almagro'],
-  ['san-martin-s-j', 'godoy-cruz'],
-  ['san-martin-tuc', 'gimnasia-y-tiro'],
-  ['atletico-mitre', 'club-atletico-guemes'],
-  ['defensores-de-belgrano', 'ca-estudiantes'],
-  ['los-andes', 'san-miguel'],
-  ['colon', 'patronato'],
-  ['racing-cordoba', 'deportivo-maipu'],
-  ['deportivo-madryn', 'tristan-suarez'],
-  ['brown-de-adrogue', 'arsenal-sarandi'],
-  ['talleres-remedios', 'dock-sud'],
-  ['deportivo-laferrere', 'deportivo-merlo'],
-  ['excursionistas', 'comunicaciones'],
-  ['villa-dalmine', 'flandria'],
-  ['argentino-quilmes', 'villa-san-carlos'],
-];
-
 function asignarZonasYClasicos(clubes: ClubData[]): ClubData[] {
-  const porCategoria: Record<Categoria, ClubData[]> = {
-    PRIMERA: [],
-    B_NACIONAL: [],
-    B_METRO: [],
-    FEDERAL_A: [],
-  };
-  for (const c of clubes) {
-    porCategoria[c.categoria]?.push({ ...c });
-  }
-
-  // 1. PRIMERA: 2 Zonas (A y B) separando clásicos
-  const primera = porCategoria.PRIMERA;
-  const mapaPrimera = new Map(primera.map((c) => [c.id, c]));
-  const asignadosP = new Set<string>();
-  let countA = 0;
-  let countB = 0;
-
-  for (const [idA, idB] of CLASICOS_PRIMERA) {
-    const cA = mapaPrimera.get(idA);
-    const cB = mapaPrimera.get(idB);
-    if (cA && cB) {
-      cA.zona = 'A';
-      cB.zona = 'B';
-      cA.rivalClasicoId = cB.id;
-      cB.rivalClasicoId = cA.id;
-      asignadosP.add(cA.id);
-      asignadosP.add(cB.id);
-      countA++;
-      countB++;
-    }
-  }
-  for (const c of primera) {
-    if (asignadosP.has(c.id)) continue;
-    if (countA <= countB) {
-      c.zona = 'A';
-      countA++;
-    } else {
-      c.zona = 'B';
-      countB++;
-    }
-  }
-
-  // 2. B_NACIONAL: 2 Zonas (A y B) equilibradas (poniendo clásicos en la misma zona para que se crucen!)
-  const mapaBN = new Map(porCategoria.B_NACIONAL.map((c) => [c.id, c]));
-  const asignadosBN = new Set<string>();
-  let bnA = 0;
-  let bnB = 0;
-  for (const [idA, idB] of CLASICOS_ASCENSO) {
-    const cA = mapaBN.get(idA);
-    const cB = mapaBN.get(idB);
-    if (cA && cB) {
-      const z: ZonaLiga = bnA <= bnB ? 'A' : 'B';
-      cA.zona = z;
-      cB.zona = z;
-      cA.rivalClasicoId = cB.id;
-      cB.rivalClasicoId = cA.id;
-      asignadosBN.add(cA.id);
-      asignadosBN.add(cB.id);
-      if (z === 'A') bnA += 2;
-      else bnB += 2;
-    }
-  }
-  for (const c of porCategoria.B_NACIONAL) {
-    if (asignadosBN.has(c.id)) continue;
-    if (bnA <= bnB) {
-      c.zona = 'A';
-      bnA++;
-    } else {
-      c.zona = 'B';
-      bnB++;
-    }
-  }
-
-  // 3. B_METRO: Zona única + asignación de rivales clásicos
-  const mapaBM = new Map(porCategoria.B_METRO.map((c) => [c.id, c]));
-  for (const [idA, idB] of CLASICOS_ASCENSO) {
-    const cA = mapaBM.get(idA);
-    const cB = mapaBM.get(idB);
-    if (cA && cB) {
-      cA.rivalClasicoId = cB.id;
-      cB.rivalClasicoId = cA.id;
-    }
-  }
-  porCategoria.B_METRO.forEach((c) => {
-    c.zona = 'UNICA';
-  });
-
-  // 4. FEDERAL_A: 4 Zonas regionales (1, 2, 3, 4)
-  const zonasFed: ZonaLiga[] = ['1', '2', '3', '4'];
-  porCategoria.FEDERAL_A.forEach((c, idx) => {
-    if (!c.zona || !zonasFed.includes(c.zona)) {
-      c.zona = zonasFed[idx % 4];
-    }
-  });
-
-  return [
-    ...porCategoria.PRIMERA,
-    ...porCategoria.B_NACIONAL,
-    ...porCategoria.B_METRO,
-    ...porCategoria.FEDERAL_A,
-  ];
+  const copia = clubes.map((c) => ({ ...c }));
+  asignarZonasYClasicosTodasCategorias(copia);
+  return copia;
 }
 
 /**

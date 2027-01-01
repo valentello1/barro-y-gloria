@@ -31,7 +31,9 @@ export const CareerEndModal: React.FC<CareerEndModalProps> = ({
     };
   }, []);
 
-  const titulos = historial.filter((h) => h.campeon).length;
+  const titulos =
+    historial.filter((h) => h.campeon).length +
+    historial.filter((h) => h.copaArgentina).length;
   const ascensos = historial.filter((h) => h.ascendio).length;
   const descensos = historial.filter((h) => h.descendio).length;
   const despidos = historial.filter((h) => h.despedido).length;
@@ -168,6 +170,11 @@ export const CareerEndModal: React.FC<CareerEndModalProps> = ({
                     {reg.campeon && (
                       <span className="border border-[#0b1528] bg-amber-400 px-1.5 py-0.2 font-display text-[9px] font-black uppercase text-[#0b1528]">
                         🏆 CAMPEÓN
+                      </span>
+                    )}
+                    {reg.copaArgentina && (
+                      <span className="border border-[#0b1528] bg-sky-400 px-1.5 py-0.2 font-display text-[9px] font-black uppercase text-[#0b1528]">
+                        🏆 COPA ARG.
                       </span>
                     )}
                     {reg.ascendio && (

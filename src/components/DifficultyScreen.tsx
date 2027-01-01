@@ -137,7 +137,7 @@ export const DifficultyScreen: React.FC<DifficultyScreenProps> = ({
                   onClick={() => onElegirModo('OFERTAS_ASCENSO')}
                   className="retro-btn animate-sim-pulse mt-auto w-full cursor-pointer bg-amber-400 py-3 font-display text-sm font-black uppercase tracking-wider text-[#0b1528]"
                 >
-                  VER MIS 5 OFERTAS DEL ASCENSO
+                  VER OFERTAS DEL ASCENSO
                 </button>
               </div>
             </article>

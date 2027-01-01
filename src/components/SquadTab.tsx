@@ -96,55 +96,52 @@ export const SquadTab: React.FC<SquadTabProps> = ({
   const lesionadosCount = club.plantel.filter((j) => j.estaLesionado).length;
 
   return (
-    <div className="animate-fade-up space-y-4 sm:space-y-5">
-      {/* Tarjetas resumen del plantel */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-        <div className="retro-card-sm flex items-center gap-3 p-3.5 sm:p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-[#0b1528] bg-sky-300">
+    <div className="animate-fade-up space-y-3.5 sm:space-y-5">
+      {/* Tarjetas resumen del plantel (3 columnas compactas en móvil, amplias en desktop) */}
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-4">
+        <div className="retro-card-sm flex flex-col justify-between p-2 sm:flex-row sm:items-center sm:gap-3 sm:p-4">
+          <div className="hidden h-10 w-10 shrink-0 items-center justify-center border-2 border-[#0b1528] bg-sky-300 sm:flex">
             <Users className="h-5 w-5" />
           </div>
-          <div>
-            <div className="font-display text-[11px] font-bold uppercase text-slate-600">
-              Plantel Profesional
+          <div className="min-w-0">
+            <div className="truncate font-display text-[9px] font-black uppercase text-slate-600 sm:text-[11px]">
+              Plantel
             </div>
-            <div className="font-score text-2xl leading-none font-bold">
-              {club.plantel.length} Jugadores{' '}
-              <span className="text-base text-rose-600">({lesionadosCount} les.)</span>
+            <div className="font-score text-xl leading-none font-bold sm:text-2xl">
+              {club.plantel.length}{' '}
+              <span className="text-xs text-rose-600 sm:text-base">({lesionadosCount} les.)</span>
             </div>
           </div>
         </div>
 
-        <div className="retro-card-sm flex items-center gap-3 p-3.5 sm:p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-[#0b1528] bg-amber-300">
+        <div className="retro-card-sm flex flex-col justify-between p-2 sm:flex-row sm:items-center sm:gap-3 sm:p-4">
+          <div className="hidden h-10 w-10 shrink-0 items-center justify-center border-2 border-[#0b1528] bg-amber-300 sm:flex">
             <Wallet className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <div className="truncate font-display text-[11px] font-bold uppercase text-slate-600">
-              Salarial (Tope {formatearPlata(club.presupuestoSalarial)})
+            <div className="truncate font-display text-[9px] font-black uppercase text-slate-600 sm:text-[11px]">
+              Salarial Libre
             </div>
-            <div className="font-score text-xl leading-none font-bold text-[#0b1528] sm:text-2xl">
-              {formatearPlata(club.masaSalarialSemanal)}{' '}
-              <span
-                className={`text-base ${
-                  club.presupuestoSalarialDisponible >= 0 ? 'text-emerald-700' : 'text-rose-600'
-                }`}
-              >
-                (Libre: {formatearPlata(club.presupuestoSalarialDisponible)})
-              </span>
+            <div
+              className={`truncate font-score text-xl leading-none font-bold sm:text-2xl ${
+                club.presupuestoSalarialDisponible >= 0 ? 'text-emerald-700' : 'text-rose-600'
+              }`}
+            >
+              {formatearPlataCorta(club.presupuestoSalarialDisponible)}/s
             </div>
           </div>
         </div>
 
-        <div className="retro-card-sm flex items-center gap-3 p-3.5 sm:p-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-[#0b1528] bg-emerald-300">
+        <div className="retro-card-sm flex flex-col justify-between p-2 sm:flex-row sm:items-center sm:gap-3 sm:p-4">
+          <div className="hidden h-10 w-10 shrink-0 items-center justify-center border-2 border-[#0b1528] bg-emerald-300 sm:flex">
             <Wallet className="h-5 w-5" />
           </div>
-          <div>
-            <div className="font-display text-[11px] font-bold uppercase text-slate-600">
-              Cotización del Plantel
+          <div className="min-w-0">
+            <div className="truncate font-display text-[9px] font-black uppercase text-slate-600 sm:text-[11px]">
+              Cotización
             </div>
-            <div className="font-score text-2xl leading-none font-bold text-emerald-800">
-              {formatearPlata(valorTotalPlantel)}
+            <div className="truncate font-score text-xl leading-none font-bold text-emerald-800 sm:text-2xl">
+              {formatearPlataCorta(valorTotalPlantel)}
             </div>
           </div>
         </div>
@@ -207,24 +204,24 @@ export const SquadTab: React.FC<SquadTabProps> = ({
         )}
       </section>
 
-      {/* Nómina Oficial (sin scroll horizontal en móvil + tabla limpia en desktop) */}
+      {/* Nómina Oficial (tarjetas ordenadas en móvil + tabla limpia en desktop) */}
       <section className="retro-card overflow-hidden">
-        <div className="bg-navy-retro flex flex-wrap items-center justify-between gap-2.5 border-b-3 border-[#0b1528] px-3.5 py-3 text-white sm:px-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-display text-sm font-black uppercase tracking-wider text-amber-300 sm:text-base">
+        <div className="bg-navy-retro flex flex-col gap-2 border-b-3 border-[#0b1528] px-3 py-2.5 text-white sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3">
+          <div className="flex items-center justify-between gap-2 sm:justify-start">
+            <h2 className="truncate font-display text-sm font-black uppercase tracking-wider text-amber-300 sm:text-base">
               Nómina Oficial — {club.nombre}
             </h2>
-            <span className="border border-amber-300 bg-orange-600 px-1.5 py-0.5 font-display text-[10px] font-black uppercase text-white">
+            <span className="shrink-0 border border-amber-300 bg-orange-600 px-2 py-0.5 font-display text-[10px] font-black uppercase text-white">
               {transferiblesCount}/3 en venta
             </span>
           </div>
-          <div className="flex flex-wrap gap-1">
+          <div className="grid grid-cols-5 gap-1 sm:flex sm:flex-wrap">
             {FILTROS.map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => setFiltro(f)}
-                className={`cursor-pointer border-2 border-[#0b1528] px-2 py-0.5 font-display text-[11px] font-bold uppercase transition-colors sm:px-2.5 sm:py-1 sm:text-xs ${
+                className={`cursor-pointer border-2 border-[#0b1528] px-1.5 py-1 text-center font-display text-[10px] font-black uppercase transition-colors sm:px-2.5 sm:text-xs ${
                   filtro === f
                     ? 'bg-amber-400 text-[#0b1528]'
                     : 'bg-[#1c3b73] text-sky-100 hover:bg-[#274f96]'
@@ -236,8 +233,8 @@ export const SquadTab: React.FC<SquadTabProps> = ({
           </div>
         </div>
 
-        {/* VISTA CELULAR: Tarjetas compactas sin scroll lateral */}
-        <div className="divide-y-2 divide-[#0b1528]/15 md:hidden">
+        {/* VISTA CELULAR: Tarjetas organizadas en 2 bloques claros (Identidad/Físico arriba + Contrato/Plata/Vender abajo) */}
+        <div className="space-y-2 bg-[#e8dcc0] p-2 md:hidden">
           {jugadores.map((j) => {
             const fisico = estiloEstadoFisico(j.estadoFisico);
             const contrato = formatearContratoRestante(
@@ -248,104 +245,134 @@ export const SquadTab: React.FC<SquadTabProps> = ({
             return (
               <div
                 key={j.id}
-                className={`px-3 py-2.5 ${j.estaLesionado ? 'bg-rose-100/80' : 'bg-[#f6eed8]'}`}
+                className={`overflow-hidden border-2 border-[#0b1528] shadow-[2px_2px_0px_#0b1528] ${
+                  j.estaLesionado
+                    ? 'bg-rose-50'
+                    : j.esTransferible
+                      ? 'bg-orange-50'
+                      : 'bg-[#fffdf7]'
+                }`}
               >
-                {/* Fila 1: Posición, Nombre, Contrato, Edad, Valoración */}
-                <div className="flex items-center justify-between gap-2">
+                {/* Bloque superior: Posición, Nombre/Edad, Físico y Valoración */}
+                <div className="flex items-center justify-between gap-2 px-2.5 py-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <span
-                      className={`w-9 shrink-0 border-2 py-0.5 text-center font-display text-[10px] font-bold ${badgePosicion(
+                      className={`w-9 shrink-0 border-2 py-0.5 text-center font-display text-[10px] font-black ${badgePosicion(
                         j.posicion
                       )}`}
                     >
                       {j.posicion}
                     </span>
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1">
-                        <span className="truncate font-display text-sm font-black leading-tight text-[#0b1528]">
-                          {j.nombre}
-                        </span>
-                        <span
-                          className={`border border-[#0b1528] px-1 font-display text-[8px] font-black uppercase ${
-                            j.esPrestamo
-                              ? 'bg-sky-300 text-[#0b1528]'
-                              : contrato.porVencer
-                                ? 'bg-rose-200 text-rose-950'
-                                : 'bg-white text-slate-700'
-                          }`}
-                        >
-                          {contrato.texto}
-                        </span>
+                      <div className="truncate font-display text-sm font-black leading-tight text-[#0b1528]">
+                        {j.nombre}
+                      </div>
+                      <div className="mt-0.5 flex items-center gap-1.5 text-[10px] font-bold text-slate-600">
+                        <span>{j.edad} años</span>
+                        <span>•</span>
+                        {j.estaSancionado ? (
+                          <span className="inline-flex items-center gap-0.5 bg-amber-300 px-1 text-[#0b1528]">
+                            <Ban className="h-2.5 w-2.5" /> Sanc. {j.semanasSancionado}s
+                          </span>
+                        ) : j.estaLesionado ? (
+                          <span className="inline-flex items-center gap-0.5 bg-rose-600 px-1 text-white">
+                            <Cross className="h-2.5 w-2.5" /> Les. {j.semanasLesionado}s
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1">
+                            <span className="inline-block h-2 w-10 overflow-hidden border border-[#0b1528] bg-zinc-200 align-middle">
+                              <span
+                                className={`block h-full ${fisico.claseBarra}`}
+                                style={{ width: `${j.energia}%` }}
+                              />
+                            </span>
+                            <span
+                              className={
+                                j.estadoFisico === 'ENTRE_ALGODONES'
+                                  ? 'text-rose-700'
+                                  : 'text-slate-700'
+                              }
+                            >
+                              {j.estadoFisico === 'ENTRE_ALGODONES' && (
+                                <AlertTriangle className="mr-0.5 inline h-2.5 w-2.5" />
+                              )}
+                              {j.energia}%
+                            </span>
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="text-[11px] font-bold text-slate-600">{j.edad} años</span>
-                    <span className="min-w-[38px] border-2 border-[#0b1528] bg-amber-300 px-1.5 py-0.5 text-center font-score text-lg leading-none font-bold text-[#0b1528]">
-                      {j.valoracion.toFixed(1)}
-                    </span>
-                  </div>
+                  <span className="min-w-[40px] shrink-0 border-2 border-[#0b1528] bg-amber-300 px-1.5 py-1 text-center font-score text-xl leading-none font-bold text-[#0b1528]">
+                    {j.valoracion.toFixed(1)}
+                  </span>
                 </div>
 
-                {/* Fila 2: Estado físico/médico + Valor y Salario compactos */}
-                <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px]">
-                  <div className="flex items-center gap-1.5">
-                    {j.estaSancionado ? (
-                      <span className="inline-flex items-center gap-1 border border-[#0b1528] bg-amber-400 px-1.5 py-0.5 font-display text-[10px] font-black uppercase text-[#0b1528]">
-                        <Ban className="h-2.5 w-2.5" />
-                        Sanc. {j.semanasSancionado}s
-                      </span>
-                    ) : j.estaLesionado ? (
-                      <span className="inline-flex items-center gap-1 border border-[#0b1528] bg-rose-600 px-1.5 py-0.5 font-display text-[10px] font-bold uppercase text-white">
-                        <Cross className="h-2.5 w-2.5" />
-                        Les. {j.semanasLesionado}s
-                      </span>
-                    ) : (
-                      <>
-                        <div className="h-2.5 w-12 overflow-hidden border border-[#0b1528] bg-zinc-200">
-                          <div
-                            className={`h-full ${fisico.claseBarra}`}
-                            style={{ width: `${j.energia}%` }}
-                          />
-                        </div>
-                        <span
-                          className={`inline-flex items-center gap-0.5 border px-1 py-0.2 font-display text-[10px] font-bold uppercase ${fisico.claseBadge}`}
-                        >
-                          {j.estadoFisico === 'ENTRE_ALGODONES' && (
-                            <AlertTriangle className="h-2.5 w-2.5" />
-                          )}
-                          {j.energia}%
-                        </span>
-                      </>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2 font-score text-base leading-none font-bold">
-                    <span className="text-slate-800">{formatearPlataCorta(j.valorMercado)}</span>
-                    <span className="text-rose-700">{formatearPlataCorta(j.salarioSemanal)}/s</span>
-                    {!j.esPrestamo && (
-                      <button
-                        type="button"
-                        disabled={!j.esTransferible && transferiblesCount >= 3}
-                        onClick={() => {
-                          soundEngine.playClick();
-                          onToggleTransferible(j.id);
-                        }}
-                        title="Podés marcar hasta 3 jugadores como transferibles a la vez"
-                        className={`inline-flex items-center gap-0.5 border border-[#0b1528] px-1.5 py-0.5 font-display text-[9px] font-black uppercase ${
-                          j.esTransferible
-                            ? 'cursor-pointer bg-orange-500 text-white'
-                            : transferiblesCount >= 3
-                              ? 'cursor-not-allowed bg-slate-200 text-slate-400'
-                              : 'cursor-pointer bg-white text-slate-700 hover:bg-amber-200'
+                {/* Bloque inferior: Contrato, Valor, Sueldo y Botón Vender bien separados */}
+                <div className="flex items-center justify-between gap-2 border-t-2 border-[#0b1528]/15 bg-[#efe4c6] px-2.5 py-1.5">
+                  <div className="grid flex-1 grid-cols-3 gap-1.5 text-left">
+                    <div>
+                      <div className="font-display text-[8px] font-black uppercase leading-none text-slate-600">
+                        Contrato
+                      </div>
+                      <div
+                        className={`mt-0.5 inline-block px-1 py-0.2 font-display text-[10px] font-black leading-tight ${
+                          j.esPrestamo
+                            ? 'bg-sky-300 text-[#0b1528]'
+                            : contrato.porVencer
+                              ? 'bg-rose-200 text-rose-950'
+                              : 'text-[#0b1528]'
                         }`}
                       >
-                        <Tag className="h-2.5 w-2.5" />
-                        {j.esTransferible ? 'En venta' : 'Vender'}
-                      </button>
-                    )}
+                        {contrato.texto}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="font-display text-[8px] font-black uppercase leading-none text-slate-600">
+                        Valor
+                      </div>
+                      <div className="mt-0.5 font-score text-base leading-none font-bold text-[#0b1528]">
+                        {formatearPlataCorta(j.valorMercado)}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="font-display text-[8px] font-black uppercase leading-none text-slate-600">
+                        Sueldo
+                      </div>
+                      <div className="mt-0.5 font-score text-base leading-none font-bold text-rose-700">
+                        {formatearPlataCorta(j.salarioSemanal)}/s
+                      </div>
+                    </div>
                   </div>
+
+                  {!j.esPrestamo ? (
+                    <button
+                      type="button"
+                      disabled={!j.esTransferible && transferiblesCount >= 3}
+                      onClick={() => {
+                        soundEngine.playClick();
+                        onToggleTransferible(j.id);
+                      }}
+                      title="Podés marcar hasta 3 jugadores como transferibles a la vez"
+                      className={`inline-flex shrink-0 items-center gap-1 border-2 border-[#0b1528] px-2.5 py-1.5 font-display text-[10px] font-black uppercase ${
+                        j.esTransferible
+                          ? 'cursor-pointer bg-orange-500 text-white shadow-[2px_2px_0px_#0b1528]'
+                          : transferiblesCount >= 3
+                            ? 'cursor-not-allowed bg-slate-200 text-slate-400'
+                            : 'cursor-pointer bg-white text-[#0b1528] hover:bg-amber-200'
+                      }`}
+                    >
+                      <Tag className="h-3 w-3" />
+                      {j.esTransferible ? 'En venta' : 'Vender'}
+                    </button>
+                  ) : (
+                    <span className="shrink-0 border border-[#0b1528] bg-sky-200 px-2 py-1 font-display text-[9px] font-black uppercase text-[#0f2143]">
+                      Préstamo
+                    </span>
+                  )}
                 </div>
               </div>
             );

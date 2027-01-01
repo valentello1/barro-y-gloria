@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   CloudRain,
@@ -19,6 +20,14 @@ export const RandomEventModal: React.FC<RandomEventModalProps> = ({
   evento,
   onResolver,
 }) => {
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
   const estilosHeader = {
     VESTUARIO: {
       bg: 'bg-rose-600 text-white',
@@ -56,13 +65,13 @@ export const RandomEventModal: React.FC<RandomEventModalProps> = ({
         }
       : null;
 
-  return (
+  const content = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-[2px] sm:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-3 backdrop-blur-[2px] sm:p-6"
       role="dialog"
       aria-modal="true"
     >
-      <div className="newspaper-bg animate-newspaper relative max-h-[92vh] w-full max-w-lg overflow-y-auto border-4 border-[#0b1528] shadow-[10px_10px_0px_#0b1528]">
+      <div className="newspaper-bg animate-newspaper relative max-h-[94dvh] w-full max-w-lg overflow-y-auto border-4 border-[#0b1528] shadow-[10px_10px_0px_#0b1528]">
         {/* Barra superior compacta */}
         <div className="bg-navy-retro flex items-center justify-between border-b-4 border-[#0b1528] px-4 py-2.5 text-white">
           <div className="flex items-center gap-2">
@@ -116,10 +125,32 @@ export const RandomEventModal: React.FC<RandomEventModalProps> = ({
             </div>
           )}
 
+          {/* Imagen destacada si el evento tiene protagonista especial (ej. Chiqui Tapia) */}
+          {evento.imagenUrl && (
+            <div className="bg-navy-retro flex items-center gap-4 border-3 border-[#0b1528] p-3.5 text-white shadow-[4px_4px_0px_#facc15] sm:p-4">
+              <img
+                src={evento.imagenUrl}
+                alt={evento.imagenPie ?? evento.titulo}
+                className="h-28 w-28 shrink-0 border-3 border-amber-300 object-cover shadow-[3px_3px_0px_#0b1528] sm:h-32 sm:w-32"
+                style={{ imageRendering: 'pixelated' }}
+              />
+              <div className="min-w-0">
+                <span className="inline-block border border-amber-300 bg-[#0b1528] px-2 py-0.5 font-arcade text-[8px] uppercase text-amber-300">
+                  {evento.imagenEtiqueta ?? 'AFA • CALLE VIAMONTE'}
+                </span>
+                <p className="mt-2 font-display text-sm font-black italic leading-snug text-sky-100 sm:text-base">
+                  {evento.imagenPie ?? 'Atentos desde la sede central'}
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Descripción breve */}
-          <p className="border-2 border-[#0b1528] bg-[#f6eed8] px-3.5 py-3 text-sm font-bold leading-snug text-[#0b1528]">
-            {evento.descripcion}
-          </p>
+          {evento.descripcion && (
+            <p className="border-2 border-[#0b1528] bg-[#f6eed8] px-3.5 py-3 text-sm font-bold leading-snug text-[#0b1528]">
+              {evento.descripcion}
+            </p>
+          )}
 
           {/* Efecto concreto */}
           <div className="border-2 border-dashed border-[#0b1528] bg-amber-200/80 px-3 py-2 text-xs font-black uppercase tracking-wide text-[#0f2143]">
@@ -169,4 +200,6 @@ export const RandomEventModal: React.FC<RandomEventModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 };

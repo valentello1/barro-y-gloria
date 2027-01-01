@@ -27,7 +27,10 @@ export const SeasonSummaryModal: React.FC<SeasonSummaryModalProps> = ({
   }, []);
 
   const esApertura = Boolean(resumen.esCierreApertura);
-  const hayFestejoGrande = resumen.usuarioAscendio || resumen.usuarioSalioCampeon;
+  const hayFestejoGrande =
+    resumen.usuarioAscendio ||
+    resumen.usuarioSalioCampeon ||
+    Boolean(resumen.usuarioGanoCopaArgentina);
 
   let titular = esApertura
     ? `FIN DEL TORNEO APERTURA ${resumen.temporada}`
@@ -87,7 +90,15 @@ export const SeasonSummaryModal: React.FC<SeasonSummaryModalProps> = ({
           <p className="mt-1 font-display text-xs font-bold uppercase sm:text-sm">
             {hayFestejoGrande
               ? '¡VUELTA OLÍMPICA, PAPELITOS Y FIESTA ETERNA EN LA TRIBUNA!'
-              : `${resumen.clubUsuarioNombre} terminó ${resumen.posicionFinalUsuario}° en fase regular de ${nombreCategoria(resumen.categoriaUsuario)}`}
+              : resumen.usuarioDescendio &&
+                  (resumen.categoriaUsuario === 'B_METRO' ||
+                    resumen.categoriaUsuario === 'FEDERAL_A')
+                ? `${resumen.clubUsuarioNombre} terminó último y descendió a ${
+                    resumen.categoriaUsuario === 'B_METRO'
+                      ? 'Primera C'
+                      : 'Torneo Regional Amateur'
+                  } • Fin de ciclo`
+                : `${resumen.clubUsuarioNombre} terminó ${resumen.posicionFinalUsuario}° en fase regular de ${nombreCategoria(resumen.categoriaUsuario)}`}
           </p>
         </div>
 
@@ -126,6 +137,17 @@ export const SeasonSummaryModal: React.FC<SeasonSummaryModalProps> = ({
           ) : (
             <>
               {/* BLOQUE PROTAGONISTA: CAMPEONES Y ASCENSOS BIEN GRANDES */}
+              {resumen.campeonCopaArgentina && (
+                <div className="border-3 border-[#0b1528] bg-sky-300 px-4 py-3 text-center shadow-[4px_4px_0px_#0b1528]">
+                  <div className="font-display text-[10px] font-black uppercase tracking-wider text-[#0f2143]">
+                    🏆 CAMPEÓN COPA ARGENTINA {resumen.temporada}
+                  </div>
+                  <div className="font-display text-xl font-black uppercase text-[#0b1528] sm:text-2xl">
+                    {resumen.campeonCopaArgentina}
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {/* Primera División */}
                 <div className="border-3 border-[#0b1528] bg-[#fffdf7] p-3.5 shadow-[4px_4px_0px_#0b1528]">

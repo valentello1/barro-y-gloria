@@ -504,15 +504,6 @@ export function evaluarDespidoDT(params: {
     };
   }
 
-  if (derrotasConsecutivas >= 4 && posicion >= 10) {
-    return {
-      titulo: 'LA DIRIGENCIA TE BAJÓ EL PULGAR',
-      detalle: `Cuatro derrotas seguidas y el equipo hundido en el puesto ${posicion}°. La dirigencia de ${clubUsuario.nombre} resolvió dar un golpe de timón.`,
-      derrotasConsecutivas,
-      posicionFinal: posicion,
-    };
-  }
-
   if (pj >= 8) {
     const umbralMalo =
       clubUsuario.objetivo === 'ASCENSO'

@@ -1,9 +1,10 @@
-import React from 'react';
-import { AlertTriangle, Banknote, Flag, Megaphone, Shield, Trophy, Wallet } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { AlertTriangle, Megaphone, Trophy } from 'lucide-react';
 import { Club } from '../models';
 import { etiquetaZona, nombreCategoria } from '../engine';
 import { ClubCrest } from './ClubCrest';
-import { etiquetaObjetivo, formatearPlata, textoContraste } from './uiHelpers';
+import { etiquetaObjetivo, textoContraste } from './uiHelpers';
 
 interface ClubIntroModalProps {
   nombreDT: string;
@@ -19,36 +20,36 @@ function generarArenga(nombreDT: string, club: Club): {
   if (club.categoria === 'PRIMERA' && club.popularidad >= 90) {
     return {
       titulo: `¡BIENVENIDO A UN GIGANTE, ${nombreDT.toUpperCase()}!`,
-      mensaje: `Te ponés el buzo de ${club.nombre}, donde empatar ya te pone en tapa de los diarios. La hinchada va a copar el estadio cada fin de semana esperando ver al equipo pelear bien arriba desde la primera fecha.`,
+      mensaje: `Te ponés el buzo de ${club.nombre}, donde empatar ya te pone en tapa. La hinchada exige pelear bien arriba desde la primera fecha.`,
     };
   }
 
   if (club.categoria === 'PRIMERA') {
     return {
       titulo: `¡EL VESTUARIO ES TUYO, ${nombreDT.toUpperCase()}!`,
-      mensaje: `Llegaste a ${club.nombre} en la máxima categoría del fútbol argentino. Cada fecha es una batalla contra los grandes y los clásicos paralizan el barrio. A armar el equipo en el mercado y hacerse fuerte de local.`,
+      mensaje: `Llegaste a ${club.nombre} en Primera. Cada fecha es una batalla y los clásicos paralizan el barrio. A hacerse fuerte de local.`,
     };
   }
 
   if (club.popularidad >= 68) {
     return {
-      titulo: `¡VINISTE AL CLUB MÁS POPULAR DE LA ZONA, ${nombreDT.toUpperCase()}!`,
-      mensaje: `La gente de ${club.nombre} es una locura: llena la popular, te banca en las malas y te exige dejar todo en la cancha. En el ascenso no se gana con la camiseta, se gana con piernas, táctica y cabeza fría.`,
+      titulo: `¡EL CLUB MÁS POPULAR DE LA ZONA, ${nombreDT.toUpperCase()}!`,
+      mensaje: `La gente de ${club.nombre} llena la popular y te exige dejar todo. En el ascenso se gana con piernas, táctica y cabeza fría.`,
     };
   }
 
   if (club.objetivo === 'PERMANENCIA') {
     return {
       titulo: `¡AGARRASTE UN FIERRO CALIENTE, ${nombreDT.toUpperCase()}!`,
-      mensaje: `En ${club.nombre} no sobran los billetes, pero sobra corazón. Vas a tener que buscar préstamos inteligentes, cuidar cada peso y hacer de tu cancha una fortaleza para mantener la categoría.`,
+      mensaje: `En ${club.nombre} no sobran los billetes, pero sobra corazón. Buscá préstamos inteligentes y hacé de tu cancha una fortaleza.`,
     };
   }
 
   return {
-    titulo: `¡BIENVENIDO AL VERDADERO BARRO, ${nombreDT.toUpperCase()}!`,
-    mensaje: `Firmaste con ${club.nombre} para dirigir en ${nombreCategoria(
+    titulo: `¡BIENVENIDO AL BARRO, ${nombreDT.toUpperCase()}!`,
+    mensaje: `Firmaste con ${club.nombre} en ${nombreCategoria(
       club.categoria
-    )}. Viajes largos en micro, partidos ásperos y tribunas pegadas a la línea de cal: si hacés una buena campaña, la hinchada no te olvida más.`,
+    )}. Viajes en micro y partidos ásperos: si hacés una buena campaña, la hinchada no te olvida más.`,
   };
 }
 
@@ -58,155 +59,116 @@ export const ClubIntroModal: React.FC<ClubIntroModalProps> = ({
   club,
   onComenzar,
 }) => {
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
   const arenga = generarArenga(nombreDT, club);
   const objetivo = etiquetaObjetivo(club.objetivo, club.categoria);
   const textoBanner = textoContraste(club.colorPrimario);
-  const textoObjetivoFinal = objetivo.texto;
 
-  return (
+  const content = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-3 backdrop-blur-[2px] sm:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-2.5 backdrop-blur-[2px] sm:p-5"
       role="dialog"
       aria-modal="true"
     >
-      <div className="newspaper-bg animate-newspaper relative max-h-[92vh] w-full max-w-2xl overflow-y-auto border-4 border-[#0b1528] shadow-[10px_10px_0px_#0b1528]">
-        {/* Tira animada de tribuna */}
-        <div className="trapo-ascenso h-3 w-full border-b-3 border-[#0b1528]" />
-
-        {/* Cabecera con los colores del club */}
+      <div className="newspaper-bg animate-newspaper relative max-h-[95dvh] w-full max-w-lg overflow-y-auto border-4 border-[#0b1528] shadow-[8px_8px_0px_#0b1528]">
+        {/* Cabecera compacta con los colores del club y el escudo */}
         <div
-          className="relative flex flex-col items-center gap-3 border-b-4 border-[#0b1528] px-5 py-5 text-center sm:flex-row sm:text-left"
+          className="relative flex items-center gap-3 border-b-4 border-[#0b1528] px-4 py-3.5 sm:px-5 sm:py-4"
           style={{
             backgroundColor: club.colorPrimario,
             color: textoBanner,
           }}
         >
           <div
-            className="absolute right-0 bottom-0 left-0 h-2"
+            className="absolute right-0 bottom-0 left-0 h-1.5"
             style={{ backgroundColor: club.colorSecundario }}
           />
-          <ClubCrest
-            sigla={club.sigla}
-            colorPrimario={club.colorPrimario}
-            colorSecundario={club.colorSecundario}
-            patron={club.patronEscudo}
-            escudoUrl={club.escudoUrl}
-            size={72}
-            className="animate-crest-float"
-          />
-          <div>
-            <span className="inline-flex items-center gap-1.5 border-2 border-[#0b1528] bg-[#0f2143] px-2.5 py-0.5 font-arcade text-[8px] text-amber-300">
+          <div className="shrink-0">
+            <ClubCrest
+              sigla={club.sigla}
+              colorPrimario={club.colorPrimario}
+              colorSecundario={club.colorSecundario}
+              patron={club.patronEscudo}
+              escudoUrl={club.escudoUrl}
+              size={58}
+              className="animate-crest-float"
+            />
+          </div>
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-1 border-2 border-[#0b1528] bg-[#0f2143] px-2 py-0.5 font-arcade text-[7px] text-amber-300 sm:text-[8px]">
               <Megaphone className="h-3 w-3" />
-              PRESENTACIÓN OFICIAL DEL DT
+              PRESENTACIÓN DEL DT
             </span>
-            <h2 className="mt-1.5 font-display text-2xl font-black uppercase leading-tight sm:text-3xl">
+            <h2 className="mt-1 truncate font-display text-xl font-black uppercase leading-tight sm:text-2xl">
               {club.nombre}
             </h2>
-            <p className="font-display text-xs font-bold uppercase opacity-95 sm:text-sm">
+            <p className="truncate font-display text-[11px] font-bold uppercase opacity-95 sm:text-xs">
               {nombreCategoria(club.categoria)}
-              {club.zona !== 'UNICA' ? ` • ${etiquetaZona(club.zona)}` : ''} • Temporada 2026
+              {club.zona !== 'UNICA' ? ` • ${etiquetaZona(club.zona)}` : ''}
             </p>
           </div>
         </div>
 
-        {/* Cuerpo: Arenga + Objetivo + Situación inicial */}
-        <div className="space-y-4 p-4 sm:p-6">
-          {/* Arenga argentina */}
-          <div className="flex items-start gap-3 border-3 border-[#0b1528] bg-[#f6eed8] p-4 shadow-[4px_4px_0px_#0b1528]">
+        {/* Cuerpo compacto: Bienvenida + Objetivo + Advertencia */}
+        <div className="space-y-3 p-3.5 sm:p-5">
+          {/* Bienvenida / Arenga */}
+          <div className="flex items-start gap-2.5 border-3 border-[#0b1528] bg-[#f6eed8] p-3 shadow-[3px_3px_0px_#0b1528]">
             {fotoDT && (
               <img
                 src={fotoDT}
                 alt={nombreDT}
-                className="h-16 w-16 shrink-0 border-3 border-[#0b1528] object-cover shadow-[2px_2px_0px_#0b1528]"
+                className="h-12 w-12 shrink-0 border-2 border-[#0b1528] object-cover sm:h-14 sm:w-14"
                 style={{ imageRendering: 'pixelated' }}
               />
             )}
-            <div>
-              <h3 className="font-display text-base font-black uppercase text-[#0f2143] sm:text-lg">
+            <div className="min-w-0">
+              <h3 className="font-display text-sm font-black uppercase leading-tight text-[#0f2143] sm:text-base">
                 {arenga.titulo}
               </h3>
-              <p className="mt-1.5 text-sm leading-relaxed font-semibold text-slate-800">
+              <p className="mt-1 text-xs leading-snug font-semibold text-slate-800 sm:text-sm">
                 &ldquo;{arenga.mensaje}&rdquo;
               </p>
             </div>
           </div>
 
-          {/* Objetivo oficial de la dirigencia */}
-          <div className="bg-navy-retro border-3 border-[#0b1528] p-4 text-white shadow-[4px_4px_0px_#facc15]">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center border-2 border-[#0b1528] bg-amber-400 text-[#0b1528]">
-                  <Trophy className="h-5 w-5" />
-                </div>
-                <div>
-                  <div className="font-arcade text-[8px] uppercase text-sky-300">
-                    OBJETIVO DE LA DIRIGENCIA
-                  </div>
-                  <div className="font-display text-xl font-black uppercase text-amber-300 sm:text-2xl">
-                    {textoObjetivoFinal}
-                  </div>
-                </div>
+          {/* Objetivo de la temporada */}
+          <div className="bg-navy-retro flex items-center justify-between gap-2 border-3 border-[#0b1528] px-3.5 py-2.5 text-white shadow-[3px_3px_0px_#facc15]">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[#0b1528] bg-amber-400 text-[#0b1528]">
+                <Trophy className="h-5 w-5" />
               </div>
-              <span className="inline-flex items-center gap-1 border-2 border-amber-300 bg-[#1c3b73] px-2.5 py-1 font-display text-xs font-bold uppercase text-amber-200">
-                <Shield className="h-3.5 w-3.5" />
-                Meta 2026
-              </span>
-            </div>
-          </div>
-
-          {/* Presupuestos y arranque de mercado */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <div className="flex items-center gap-2.5 border-2 border-[#0b1528] bg-emerald-100 p-3">
-              <Wallet className="h-5 w-5 shrink-0 text-emerald-700" />
               <div>
-                <div className="font-display text-[10px] font-bold uppercase text-emerald-900">
-                  Presupuesto de Fichajes
+                <div className="font-arcade text-[7px] uppercase text-sky-300 sm:text-[8px]">
+                  OBJETIVO DE LA TEMPORADA
                 </div>
-                <div className="font-score text-2xl leading-none font-bold text-[#0b1528]">
-                  {formatearPlata(club.presupuestoFichajes)}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2.5 border-2 border-[#0b1528] bg-sky-100 p-3">
-              <Banknote className="h-5 w-5 shrink-0 text-sky-700" />
-              <div>
-                <div className="font-display text-[10px] font-bold uppercase text-sky-900">
-                  Salarial Semanal Libre
-                </div>
-                <div className="font-score text-2xl leading-none font-bold text-[#0b1528]">
-                  {formatearPlata(club.presupuestoSalarialDisponible)}/sem
+                <div className="font-display text-lg font-black uppercase leading-tight text-amber-300 sm:text-xl">
+                  {objetivo.texto}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <div className="flex items-center gap-2 border-2 border-dashed border-[#0b1528] bg-amber-100 px-3.5 py-2.5 text-xs font-bold text-[#0f2143]">
-              <Flag className="h-4 w-4 shrink-0 text-rose-600" />
-              <span>
-                Arrancás con <strong>5 semanas de Mercado de Pases abierto</strong> antes de la Fecha
-                1. Mandá tus ojeadores y revisá ofertas antes de que ruede la pelota.
-              </span>
-            </div>
-
-            <div className="border-3 border-[#0b1528] bg-rose-600 p-4 text-white shadow-[4px_4px_0px_#0b1528]">
-              <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center border-2 border-[#0b1528] bg-amber-300 text-[#0b1528]">
-                  <AlertTriangle className="h-6 w-6" />
-                </div>
-                <div>
-                  <div className="font-arcade text-[9px] uppercase text-amber-300">
-                    ADVERTENCIA DEL CUERPO MÉDICO
-                  </div>
-                  <p className="mt-1 font-display text-base font-black uppercase leading-snug text-white sm:text-lg">
-                    ¡ARMÁ UN PLANTEL LARGO PARA EVITAR LESIONES!
-                  </p>
-                  <p className="mt-0.5 text-xs font-semibold text-rose-50 sm:text-sm">
-                    El torneo es largo y áspero. Aprovechá el mercado para sumar préstamos o
-                    refuerzos, poder rotar titulares y no quedarte con el equipo fundido.
-                  </p>
-                </div>
+          {/* Advertencia de plantel largo */}
+          <div className="border-3 border-[#0b1528] bg-rose-600 p-3 text-white shadow-[3px_3px_0px_#0b1528]">
+            <div className="flex items-start gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[#0b1528] bg-amber-300 text-[#0b1528]">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="font-display text-sm font-black uppercase leading-tight text-amber-200 sm:text-base">
+                  ¡ARMÁ UN PLANTEL LARGO PARA EVITAR LESIONES!
+                </p>
+                <p className="mt-0.5 text-[11px] leading-snug font-semibold text-rose-50 sm:text-xs">
+                  El torneo es largo y exigente. Sumá refuerzos o préstamos para rotar titulares y
+                  no quedarte con el equipo fundido.
+                </p>
               </div>
             </div>
           </div>
@@ -214,7 +176,7 @@ export const ClubIntroModal: React.FC<ClubIntroModalProps> = ({
           <button
             type="button"
             onClick={onComenzar}
-            className="retro-btn animate-sim-pulse w-full cursor-pointer bg-amber-400 py-3.5 font-display text-base font-black uppercase tracking-wider text-[#0b1528] sm:text-lg"
+            className="retro-btn animate-sim-pulse w-full cursor-pointer bg-amber-400 py-3 font-display text-sm font-black uppercase tracking-wider text-[#0b1528] sm:text-base"
           >
             ¡A TRABAJAR! ENTRAR AL VESTUARIO
           </button>
@@ -222,4 +184,6 @@ export const ClubIntroModal: React.FC<ClubIntroModalProps> = ({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 };

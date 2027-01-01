@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, Flag, Megaphone, Shield, Ticket, User, Users } from 'lucide-react';
+import { ArrowRight, Check, Play, Trophy, User, Users } from 'lucide-react';
 import { TECNICOS_REALES } from '../data/tecnicos';
+import { soundEngine } from '../engine';
 
 export interface DatosDT {
   nombre: string;
@@ -25,6 +26,9 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   dtInicial,
   onContinuar,
 }) => {
+  const [mostrarPortada, setMostrarPortada] = useState<boolean>(
+    !dtInicial?.nombre?.trim()
+  );
   const hayTecnicosReales = TECNICOS_REALES.length > 0;
   const [modo, setModo] = useState<'REAL' | 'PROPIO'>(
     dtInicial?.fotoUrl ? 'REAL' : hayTecnicosReales ? 'REAL' : 'PROPIO'
@@ -56,6 +60,73 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
     onContinuar({ nombre: limpio, fotoUrl: undefined });
   };
 
+  if (mostrarPortada) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center px-3 py-6 sm:px-4">
+        <div className="w-full max-w-xl">
+          <div className="trapo-ascenso h-4 w-full border-3 border-b-0 border-[#0b1528]" />
+
+          <div className="retro-card animate-newspaper bg-navy-retro relative overflow-hidden px-5 py-8 text-center text-white sm:px-10 sm:py-11">
+            {/* Reflectores suaves de cancha nocturna */}
+            <div
+              className="pointer-events-none absolute -top-16 -left-16 h-52 w-52 rounded-full opacity-25 blur-2xl"
+              style={{ background: 'radial-gradient(circle, #facc15 0%, transparent 70%)' }}
+            />
+            <div
+              className="pointer-events-none absolute -top-16 -right-16 h-52 w-52 rounded-full opacity-25 blur-2xl"
+              style={{ background: 'radial-gradient(circle, #38bdf8 0%, transparent 70%)' }}
+            />
+
+            <div className="relative z-10 flex flex-col items-center">
+              {/* Emblema animado */}
+              <div className="animate-trophy-bounce mb-4 flex h-16 w-16 items-center justify-center border-3 border-[#0b1528] bg-amber-400 text-[#0b1528] shadow-[4px_4px_0px_#dc2626] sm:h-20 sm:w-20">
+                <Trophy className="h-9 w-9 sm:h-11 sm:w-11" />
+              </div>
+
+              <span className="mb-3 inline-block border-2 border-amber-300 bg-[#0b1528] px-3 py-1 font-arcade text-[8px] uppercase tracking-widest text-sky-300 sm:text-[9px]">
+                SIMULADOR DE DT • FÚTBOL ARGENTINO
+              </span>
+
+              <h1 className="animate-title-live font-arcade text-3xl leading-snug tracking-tight text-amber-300 sm:text-5xl">
+                BARRO Y GLORIA
+              </h1>
+
+              <p className="mt-4 max-w-md font-display text-sm font-bold leading-relaxed text-sky-100 sm:text-base">
+                De la cancha embarrada y los viajes en micro a dar la vuelta olímpica en Primera.
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2 font-display text-[11px] font-black uppercase text-[#0b1528] sm:text-xs">
+                <span className="border-2 border-[#0b1528] bg-amber-300 px-2.5 py-1">
+                  125 Clubes Reales
+                </span>
+                <span className="border-2 border-[#0b1528] bg-sky-300 px-2.5 py-1">
+                  4 Divisiones
+                </span>
+                <span className="border-2 border-[#0b1528] bg-emerald-300 px-2.5 py-1">
+                  Copa Argentina
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playSilbato();
+                  setMostrarPortada(false);
+                }}
+                className="retro-btn animate-sim-pulse mt-7 flex w-full max-w-xs cursor-pointer items-center justify-center gap-2.5 bg-amber-400 px-6 py-3.5 font-display text-base font-black uppercase tracking-wider text-[#0b1528] sm:py-4 sm:text-lg"
+              >
+                <Play className="h-5 w-5 fill-[#0b1528]" />
+                ENTRAR AL JUEGO
+              </button>
+            </div>
+          </div>
+
+          <div className="trapo-ascenso h-3 w-full border-3 border-t-0 border-[#0b1528]" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-3 py-6 sm:px-4 sm:py-8">
       <div className="w-full max-w-3xl">
@@ -64,55 +135,19 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 
         <div className="retro-card animate-fade-up overflow-hidden">
           {/* Cabecera azul oscuro estilo cartel de estadio del ascenso */}
-          <div className="bg-navy-retro relative border-b-4 border-[#0b1528] px-5 py-6 text-center text-white sm:px-8 sm:py-7">
-            <div className="mb-3 inline-flex items-center gap-2 border-2 border-[#0b1528] bg-sky-400 px-3 py-1 font-arcade text-[9px] text-[#0b1528] shadow-[3px_3px_0px_#facc15]">
-              <Ticket className="h-3.5 w-3.5" />
-              SÁBADOS 15:30 HS • FÚTBOL DEL ASCENSO ARGENTINO
-            </div>
-
-            <h1 className="font-arcade text-3xl leading-snug tracking-tight text-amber-300 drop-shadow-[4px_4px_0px_#dc2626] sm:text-5xl">
+          <div className="bg-navy-retro relative border-b-4 border-[#0b1528] px-4 py-5 text-center text-white sm:px-8 sm:py-6">
+            <h1 className="animate-title-live font-arcade text-3xl leading-snug tracking-tight text-amber-300 sm:text-5xl">
               BARRO Y GLORIA
             </h1>
 
-            <p className="mx-auto mt-3 max-w-lg font-display text-sm font-bold uppercase tracking-wider text-sky-100 sm:text-base">
+            <p className="mx-auto mt-2.5 max-w-lg font-display text-xs font-bold uppercase tracking-wider text-sky-100 sm:mt-3 sm:text-base">
               Tribunas de tablón, viajes largos en micro, piernas raspadas y la obsesión de subir a
               Primera.
             </p>
           </div>
 
-          {/* Cuerpo: Bienvenida + Elección de DT Real o DT Propio */}
-          <div className="p-4 sm:p-7">
-            {/* 3 guiños de la mística del ascenso */}
-            <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
-              <div className="border-2 border-[#0b1528] bg-amber-100 p-2.5 text-center sm:p-3">
-                <Flag className="mx-auto mb-1 h-4 w-4 text-sky-700 sm:h-5 sm:w-5" />
-                <div className="font-display text-[10px] font-black uppercase sm:text-xs">
-                  4 Categorías
-                </div>
-                <p className="mt-0.5 hidden text-[11px] font-medium text-slate-700 sm:block">
-                  Primera, B Nacional, B Metro y Federal A.
-                </p>
-              </div>
-              <div className="border-2 border-[#0b1528] bg-emerald-100 p-2.5 text-center sm:p-3">
-                <Shield className="mx-auto mb-1 h-4 w-4 text-emerald-800 sm:h-5 sm:w-5" />
-                <div className="font-display text-[10px] font-black uppercase sm:text-xs">
-                  Pizarrón Real
-                </div>
-                <p className="mt-0.5 hidden text-[11px] font-medium text-slate-700 sm:block">
-                  6 esquemas, scouting, compras y préstamos.
-                </p>
-              </div>
-              <div className="border-2 border-[#0b1528] bg-rose-100 p-2.5 text-center sm:p-3">
-                <Megaphone className="mx-auto mb-1 h-4 w-4 text-rose-700 sm:h-5 sm:w-5" />
-                <div className="font-display text-[10px] font-black uppercase sm:text-xs">
-                  Puro Ascenso
-                </div>
-                <p className="mt-0.5 hidden text-[11px] font-medium text-slate-700 sm:block">
-                  Eventos, vestuario, operativos y billete corto.
-                </p>
-              </div>
-            </div>
-
+          {/* Cuerpo: Elección de DT Real o DT Propio */}
+          <div className="p-4 sm:p-6">
             {/* Selector de modo: DT Real vs Crear tu DT */}
             {hayTecnicosReales && (
               <div className="mb-4 grid grid-cols-2 gap-2.5">

@@ -28,6 +28,7 @@ import {
   type BoletinMercadoSemanal,
   type ConfigTactica,
   type EncargoScoutingFiltros,
+  type EstadoCopaArgentina,
   type EstadoPostTemporada,
   type EventoAleatorio,
   type ModificadoresFechaEvento,
@@ -41,6 +42,7 @@ import {
   type ResumenFinTemporada,
 } from '../models';
 import {
+  PREMIOS_COPA_ARGENTINA,
   SEMANAS_MERCADO_INICIAL,
   calcularTabla,
   etiquetaZona,
@@ -93,6 +95,8 @@ interface DashboardProps {
   fechaMitadTemporada: number | null;
   tactica: ConfigTactica;
   estadoPostTemporada: EstadoPostTemporada | null;
+  copaArgentina: EstadoCopaArgentina | null;
+  tocaPartidoCopaArgentina: boolean;
   resumenFinTemporada: ResumenFinTemporada | null;
   mostrarRenovaciones: boolean;
   juvenilesSubidosAviso: JuvenilSubidoInfo[];
@@ -124,6 +128,7 @@ interface DashboardProps {
   onSimularFecha: () => void;
   onAdelantarFechasBNacional: (cantidad?: number) => void;
   onJugarRondaPostTemporada: () => void;
+  onJugarRondaCopaArgentina: () => void;
   onCerrarTemporada: () => void;
   onSiguienteTemporada: () => void;
   onConfirmarRenovaciones: (renovados: Record<string, { salarioSemanal: number; aniosContrato: number }>) => void;
@@ -167,6 +172,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   fechaMitadTemporada,
   tactica,
   estadoPostTemporada,
+  copaArgentina,
+  tocaPartidoCopaArgentina,
   resumenFinTemporada,
   mostrarRenovaciones,
   juvenilesSubidosAviso,
@@ -198,6 +205,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onSimularFecha,
   onAdelantarFechasBNacional,
   onJugarRondaPostTemporada,
+  onJugarRondaCopaArgentina,
   onCerrarTemporada,
   onSiguienteTemporada,
   onConfirmarRenovaciones,
@@ -562,114 +570,116 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </button>
           </div>
         </div>
-      </header>
 
-      {/* Navegación por pestañas en azul oscuro retro */}
-      <nav className="bg-navy-retro border-b-3 border-[#0b1528]">
-        <div className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-2.5 py-1.5 sm:flex-wrap sm:gap-2 sm:px-4 sm:py-2.5 md:px-6">
-          <button
-            type="button"
-            onClick={() => cambiarTab('TACTICA')}
-            className={`retro-btn flex shrink-0 cursor-pointer items-center gap-1 px-2.5 py-1.5 font-display text-[11px] font-bold uppercase sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm ${
-              tab === 'TACTICA'
-                ? 'bg-amber-400 text-[#0b1528]'
-                : 'bg-[#1c3b73] text-sky-100 hover:bg-[#254d94]'
-            }`}
-          >
-            <ClipboardList className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            Táctica y 11
-          </button>
-
-          <button
-            type="button"
-            onClick={() => cambiarTab('PLANTEL')}
-            className={`retro-btn flex shrink-0 cursor-pointer items-center gap-1 px-2.5 py-1.5 font-display text-[11px] font-bold uppercase sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm ${
-              tab === 'PLANTEL'
-                ? 'bg-amber-400 text-[#0b1528]'
-                : 'bg-[#1c3b73] text-sky-100 hover:bg-[#254d94]'
-            }`}
-          >
-            <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            Plantel
-          </button>
-
-          <button
-            type="button"
-            onClick={() => cambiarTab('TABLA')}
-            className={`retro-btn flex shrink-0 cursor-pointer items-center gap-1 px-2.5 py-1.5 font-display text-[11px] font-bold uppercase sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm ${
-              tab === 'TABLA'
-                ? 'bg-amber-400 text-[#0b1528]'
-                : 'bg-[#1c3b73] text-sky-100 hover:bg-[#254d94]'
-            }`}
-          >
-            <Trophy className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            Tabla y Fixture
-          </button>
-
-          <button
-            type="button"
-            onClick={() => cambiarTab('SCOUTING')}
-            className={`retro-btn flex shrink-0 cursor-pointer items-center gap-1 px-2.5 py-1.5 font-display text-[11px] font-bold uppercase sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm ${
-              tab === 'SCOUTING'
-                ? 'bg-amber-400 text-[#0b1528]'
-                : enVentanaMercado
-                  ? 'animate-scouting-glow text-[#0b1528]'
+        {/* Navegación por pestañas integrada al header fijo (5 columnas sin scroll horizontal en móvil) */}
+        <nav className="bg-navy-retro border-t-2 border-zinc-950">
+          <div className="mx-auto grid max-w-7xl grid-cols-5 gap-1 px-1.5 py-1.5 sm:flex sm:flex-wrap sm:items-center sm:gap-2 sm:px-4 sm:py-2 md:px-6">
+            <button
+              type="button"
+              onClick={() => cambiarTab('TACTICA')}
+              className={`flex cursor-pointer flex-col items-center justify-center gap-0.5 border-2 border-[#0b1528] px-1 py-1.5 font-display text-[9px] font-black uppercase leading-none transition-colors sm:retro-btn sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm ${
+                tab === 'TACTICA'
+                  ? 'bg-amber-400 text-[#0b1528]'
                   : 'bg-[#1c3b73] text-sky-100 hover:bg-[#254d94]'
-            }`}
-          >
-            <Search className="h-4 w-4" />
-            Scouting
-            {enVentanaMercado && reportesScouting.length > 0 && (
-              <span className="border border-[#0b1528] bg-[#0f2143] px-1.5 py-0.2 font-arcade text-[8px] text-amber-300">
-                {reportesScouting.length}
-              </span>
-            )}
-          </button>
+              }`}
+            >
+              <ClipboardList className="h-4 w-4 shrink-0" />
+              <span className="truncate sm:hidden">Táctica</span>
+              <span className="hidden sm:inline">Táctica y 11</span>
+            </button>
 
-          <button
-            type="button"
-            disabled={!hayOfertas}
-            onClick={() => cambiarTab('OFERTAS')}
-            title={
-              hayOfertas
-                ? 'Revisar ofertas recibidas por tus jugadores'
-                : 'Se habilita cuando llegan ofertas por tus jugadores'
-            }
-            className={
-              !hayOfertas
-                ? 'flex shrink-0 cursor-not-allowed items-center gap-1.5 border-2 border-dashed border-sky-300/35 bg-[#0b1528]/60 px-3 py-2 font-display text-xs font-bold uppercase text-sky-200/50'
-                : `retro-btn flex shrink-0 cursor-pointer items-center gap-1.5 px-3 py-2 font-display text-xs font-bold uppercase sm:text-sm ${
-                    tab === 'OFERTAS'
-                      ? 'bg-amber-400 text-[#0b1528]'
-                      : ofertasPendientes > 0
-                        ? 'bg-emerald-400 text-[#0b1528] hover:bg-emerald-300'
-                        : 'bg-[#1c3b73] text-sky-100 hover:bg-[#254d94]'
-                  }`
-            }
-          >
-            <Wallet className="h-4 w-4" />
-            Ofertas
-            {ofertasPendientes > 0 && (
-              <span className="animate-badge-pulse border border-[#0b1528] bg-rose-600 px-1.5 py-0.2 font-arcade text-[8px] text-white">
-                {ofertasPendientes}
-              </span>
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={() => cambiarTab('PLANTEL')}
+              className={`flex cursor-pointer flex-col items-center justify-center gap-0.5 border-2 border-[#0b1528] px-1 py-1.5 font-display text-[9px] font-black uppercase leading-none transition-colors sm:retro-btn sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm ${
+                tab === 'PLANTEL'
+                  ? 'bg-amber-400 text-[#0b1528]'
+                  : 'bg-[#1c3b73] text-sky-100 hover:bg-[#254d94]'
+              }`}
+            >
+              <Users className="h-4 w-4 shrink-0" />
+              <span className="truncate">Plantel</span>
+            </button>
 
-          {/* Ofertas de Clubes deshabilitada hasta Fase 2 */}
-          <button
-            type="button"
-            disabled
-            className="flex shrink-0 cursor-not-allowed items-center gap-1.5 border-2 border-dashed border-sky-300/35 bg-[#0b1528]/60 px-3 py-2 font-display text-xs font-bold uppercase text-sky-200/50"
-          >
-            <Briefcase className="h-3.5 w-3.5" />
-            Ofertas de Clubes
-            <span className="inline-flex items-center gap-0.5 bg-[#163061] px-1.5 py-0.5 text-[9px] text-sky-200">
-              <Lock className="h-2.5 w-2.5" /> Fase 2
-            </span>
-          </button>
-        </div>
-      </nav>
+            <button
+              type="button"
+              onClick={() => cambiarTab('TABLA')}
+              className={`flex cursor-pointer flex-col items-center justify-center gap-0.5 border-2 border-[#0b1528] px-1 py-1.5 font-display text-[9px] font-black uppercase leading-none transition-colors sm:retro-btn sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm ${
+                tab === 'TABLA'
+                  ? 'bg-amber-400 text-[#0b1528]'
+                  : 'bg-[#1c3b73] text-sky-100 hover:bg-[#254d94]'
+              }`}
+            >
+              <Trophy className="h-4 w-4 shrink-0" />
+              <span className="truncate sm:hidden">Tabla</span>
+              <span className="hidden sm:inline">Tabla y Fixture</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => cambiarTab('SCOUTING')}
+              className={`relative flex cursor-pointer flex-col items-center justify-center gap-0.5 border-2 border-[#0b1528] px-1 py-1.5 font-display text-[9px] font-black uppercase leading-none transition-colors sm:retro-btn sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm ${
+                tab === 'SCOUTING'
+                  ? 'bg-amber-400 text-[#0b1528]'
+                  : enVentanaMercado
+                    ? 'animate-scouting-glow text-[#0b1528]'
+                    : 'bg-[#1c3b73] text-sky-100 hover:bg-[#254d94]'
+              }`}
+            >
+              <Search className="h-4 w-4 shrink-0" />
+              <span className="truncate">Scouting</span>
+              {enVentanaMercado && reportesScouting.length > 0 && (
+                <span className="absolute -top-1.5 -right-1 border border-[#0b1528] bg-[#0f2143] px-1 py-0.2 font-arcade text-[7px] text-amber-300 sm:static sm:px-1.5 sm:text-[8px]">
+                  {reportesScouting.length}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
+              disabled={!hayOfertas}
+              onClick={() => cambiarTab('OFERTAS')}
+              title={
+                hayOfertas
+                  ? 'Revisar ofertas recibidas por tus jugadores'
+                  : 'Se habilita cuando llegan ofertas por tus jugadores'
+              }
+              className={
+                !hayOfertas
+                  ? 'flex cursor-not-allowed flex-col items-center justify-center gap-0.5 border-2 border-dashed border-sky-300/35 bg-[#0b1528]/60 px-1 py-1.5 font-display text-[9px] font-bold uppercase leading-none text-sky-200/50 sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-xs'
+                  : `relative flex cursor-pointer flex-col items-center justify-center gap-0.5 border-2 border-[#0b1528] px-1 py-1.5 font-display text-[9px] font-black uppercase leading-none transition-colors sm:retro-btn sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2 sm:text-sm ${
+                      tab === 'OFERTAS'
+                        ? 'bg-amber-400 text-[#0b1528]'
+                        : ofertasPendientes > 0
+                          ? 'bg-emerald-400 text-[#0b1528] hover:bg-emerald-300'
+                          : 'bg-[#1c3b73] text-sky-100 hover:bg-[#254d94]'
+                    }`
+              }
+            >
+              <Wallet className="h-4 w-4 shrink-0" />
+              <span className="truncate">Ofertas</span>
+              {ofertasPendientes > 0 && (
+                <span className="animate-badge-pulse absolute -top-1.5 -right-1 border border-[#0b1528] bg-rose-600 px-1 py-0.2 font-arcade text-[7px] text-white sm:static sm:px-1.5 sm:text-[8px]">
+                  {ofertasPendientes}
+                </span>
+              )}
+            </button>
+
+            {/* Ofertas de Clubes deshabilitada hasta Fase 2 (solo desktop para no achicar las 5 pestañas en móvil) */}
+            <button
+              type="button"
+              disabled
+              className="hidden shrink-0 cursor-not-allowed items-center gap-1.5 border-2 border-dashed border-sky-300/35 bg-[#0b1528]/60 px-3 py-2 font-display text-xs font-bold uppercase text-sky-200/50 sm:flex"
+            >
+              <Briefcase className="h-3.5 w-3.5" />
+              Ofertas de Clubes
+              <span className="inline-flex items-center gap-0.5 bg-[#163061] px-1.5 py-0.5 text-[9px] text-sky-200">
+                <Lock className="h-2.5 w-2.5" /> Fase 2
+              </span>
+            </button>
+          </div>
+        </nav>
+      </header>
 
       {/* Contenido Principal */}
       <main className="mx-auto max-w-7xl px-2.5 pt-3 sm:px-4 sm:pt-5 md:px-6">
@@ -718,12 +728,28 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         ? 'Receso de mitad de torneo: ¡Mercado de Invierno abierto!'
                         : 'Pretemporada: ¡Aprovechá la ventana de pases!'}
                     </h2>
-                    <p className="mx-auto mt-0.5 max-w-2xl text-[11px] font-bold text-[#0f2143] sm:mt-1 sm:text-sm">
-                      Revisá <strong>Scouting</strong> y <strong>Ofertas</strong> antes de avanzar.{' '}
-                      <span className="hidden underline decoration-2 sm:inline">
-                        ¡Recordá cambiar las indicaciones de tus ojeadores para buscar distintos puestos!
-                      </span>
-                    </p>
+                    {(() => {
+                      const restantes = Math.max(1, totalSemanasMercado - semanaMercadoActual + 1);
+                      return (
+                        <p className="mx-auto mt-0.5 max-w-2xl text-[11px] font-bold text-[#0f2143] sm:mt-1 sm:text-sm">
+                          {restantes === 1 ? (
+                            <>
+                              <strong>¡Última semana de mercado!</strong> Cerrá refuerzos y revisá{' '}
+                              <strong>Ofertas</strong> antes de que cierre la ventana.
+                            </>
+                          ) : (
+                            <>
+                              Tenés{' '}
+                              <strong className="underline decoration-2">
+                                {restantes} semanas
+                              </strong>{' '}
+                              para aprovechar el mercado de pases: revisá <strong>Scouting</strong>{' '}
+                              y <strong>Ofertas</strong> antes de avanzar.
+                            </>
+                          )}
+                        </p>
+                      );
+                    })()}
                   </div>
 
                   {/* Botones de Scouting + Ofertas en 2 columnas en móvil */}
@@ -782,7 +808,85 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </div>
               </div>
             </section>
-          ) : !temporadaTerminada && !rival ? (
+          ) : tocaPartidoCopaArgentina && copaArgentina?.cruceUsuario ? (() => {
+            const cruceCopa = copaArgentina.cruceUsuario;
+            const locCopa = clubes.find((c) => c.id === cruceCopa.localId);
+            const visCopa = clubes.find((c) => c.id === cruceCopa.visitanteId);
+            const premioCopa =
+              copaArgentina.rondaActual !== 'TERMINADA'
+                ? PREMIOS_COPA_ARGENTINA[copaArgentina.rondaActual]
+                : 0;
+            return (
+              <section className="mb-3.5 sm:mb-6">
+                <div className="trapo-ascenso h-2.5 w-full border-3 border-b-0 border-[#0b1528]" />
+                <div className="retro-card flex flex-col items-center justify-between gap-3 bg-gradient-to-r from-[#0f2143] via-[#133267] to-[#0f2143] px-3.5 py-3 text-white sm:gap-4 sm:px-6 sm:py-4 lg:flex-row">
+                  <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+                    <span className="inline-flex items-center gap-1.5 border-2 border-amber-300 bg-sky-500 px-2.5 py-0.5 font-arcade text-[8px] text-[#0b1528] sm:text-[9px]">
+                      🏆 COPA ARGENTINA • {copaArgentina.etiquetaRonda.toUpperCase()}
+                    </span>
+                    <div className="mt-1.5 font-display text-xs font-black uppercase text-amber-300 sm:text-sm">
+                      Partido único en cancha neutral (si empatan hay penales)
+                    </div>
+                    {premioCopa > 0 && (
+                      <div className="mt-1 inline-flex items-center gap-1 border border-emerald-400 bg-[#0b1528] px-2 py-0.5 font-display text-[11px] font-black text-emerald-300">
+                        💰 Premio por avanzar: +{formatearPlata(premioCopa)} a Fichajes
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-5">
+                    {locCopa && visCopa && (
+                      <div className="flex items-center gap-3 border-2 border-amber-300/60 bg-[#0b1528]/85 px-4 py-2">
+                        <div className="flex items-center gap-2">
+                          <ClubCrest
+                            sigla={locCopa.sigla}
+                            colorPrimario={locCopa.colorPrimario}
+                            colorSecundario={locCopa.colorSecundario}
+                            patron={locCopa.patronEscudo}
+                            escudoUrl={locCopa.escudoUrl}
+                            size={36}
+                            className="animate-crest-float"
+                          />
+                          <span className="font-display text-xs font-black uppercase sm:text-sm">
+                            {locCopa.sigla}
+                          </span>
+                        </div>
+                        <span className="animate-badge-pulse font-arcade text-xs text-amber-300">
+                          VS
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-display text-xs font-black uppercase sm:text-sm">
+                            {visCopa.sigla}
+                          </span>
+                          <ClubCrest
+                            sigla={visCopa.sigla}
+                            colorPrimario={visCopa.colorPrimario}
+                            colorSecundario={visCopa.colorSecundario}
+                            patron={visCopa.patronEscudo}
+                            escudoUrl={visCopa.escudoUrl}
+                            size={36}
+                            className="animate-crest-float"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={hayLesionadoTitular}
+                      onClick={onJugarRondaCopaArgentina}
+                      className={`retro-btn flex w-full cursor-pointer items-center justify-center gap-2 bg-sky-400 px-5 py-3 font-display text-sm font-black uppercase tracking-wider text-[#0b1528] sm:w-auto sm:px-7 sm:py-3.5 sm:text-base ${
+                        hayLesionadoTitular ? '' : 'animate-sim-pulse'
+                      }`}
+                    >
+                      <Trophy className="h-5 w-5" />
+                      JUGAR {copaArgentina.etiquetaRonda.toUpperCase()}
+                    </button>
+                  </div>
+                </div>
+              </section>
+            );
+          })() : !temporadaTerminada && !rival ? (
             /* Fecha Libre en zonas de cantidad impar (ej. 15 en Primera o 17 en B Nacional) */
             <section className="mb-6">
               <div className="trapo-ascenso h-2.5 w-full border-3 border-b-0 border-[#0b1528]" />
@@ -1300,6 +1404,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               semanaActual={Math.max(1, fechaTorneo)}
               totalFechas={totalFechas}
               estadoPostTemporada={estadoPostTemporada}
+              copaArgentina={copaArgentina}
             />
           )}
 
@@ -1350,9 +1455,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
       {boletinMercadoActual && (
         <MarketBulletinModal
           boletin={boletinMercadoActual}
-          puedeVender={puedeVender}
-          onAceptarOferta={onAceptarOferta}
-          onRechazarOferta={onRechazarOferta}
+          totalSemanasMercado={totalSemanasMercado}
+          totalOfertasDisponibles={ofertasRecibidas.length}
+          onIrAScouting={() => {
+            onCerrarBoletinMercado();
+            cambiarTab('SCOUTING');
+          }}
+          onIrAOfertas={() => {
+            onCerrarBoletinMercado();
+            cambiarTab('OFERTAS');
+          }}
           onCerrar={onCerrarBoletinMercado}
         />
       )}

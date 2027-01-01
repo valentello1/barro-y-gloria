@@ -7,6 +7,14 @@ import {
   type Posicion,
   type TipoEventoAleatorio,
 } from '../models';
+import { FOTO_AUTO_QUEMADO, FOTO_CHIQUI_TAPIA } from '../data/tecnicos';
+
+// Clubes exentos del evento del árbitro polémico 😉
+const CLUBES_EXENTOS_ARBITRO_POLEMICO = new Set([
+  'barracas',
+  'riestra',
+  'rosario-central',
+]);
 
 export const MODIFICADORES_NEUTROS: ModificadoresFechaEvento = {
   bonusGeneral: 0,
@@ -64,6 +72,10 @@ export function generarEventoAleatorioSemanal(params: {
   juvenilesOfrecidosTemporada?: number;
   conteoEventosTemporada?: Partial<Record<TipoEventoAleatorio, number>>;
   ultimoTipoEvento?: TipoEventoAleatorio | null;
+  chiquiEnContra?: boolean;
+  ultimaSemanaArbitro?: number | null;
+  derrotasConsecutivas?: number;
+  malPosicionado?: boolean;
 }): EventoAleatorio | null {
   const {
     clubUsuario,
@@ -74,18 +86,26 @@ export function generarEventoAleatorioSemanal(params: {
     juvenilesOfrecidosTemporada = 0,
     conteoEventosTemporada = {},
     ultimoTipoEvento = null,
+    chiquiEnContra = false,
+    ultimaSemanaArbitro = null,
+    derrotasConsecutivas = 0,
+    malPosicionado = false,
   } = params;
 
+  const veces = (t: TipoEventoAleatorio) => conteoEventosTemporada[t] ?? 0;
+
+  // Evento especial poco frecuente: 4 derrotas seguidas + mal posicionado en la tabla
+  const dispararAutoQuemado =
+    derrotasConsecutivas === 4 && malPosicionado && veces('AUTO_QUEMADO') < 1;
+
   // Garantía: si pasaron 2 fechas seguidas sin evento, dispara seguro; si no, 46% (65% en clásico)
-  const forzar = semanasSinEvento >= 2;
+  const forzar = semanasSinEvento >= 2 || dispararAutoQuemado;
   const prob = esClasicoProximo ? 0.65 : 0.46;
   if (!forzar && Math.random() > prob) return null;
 
   const sanos = clubUsuario.plantel.filter((j) => !j.noDisponible);
   const jugadorRandom =
     sanos.length > 0 ? sanos[Math.floor(Math.random() * sanos.length)] : undefined;
-
-  const veces = (t: TipoEventoAleatorio) => conteoEventosTemporada[t] ?? 0;
 
   const candidatos: TipoEventoAleatorio[] = ['ASADO', 'DILUVIO_BARRO'];
 
@@ -106,6 +126,33 @@ export function generarEventoAleatorioSemanal(params: {
 
   if (jugadorRandom) {
     candidatos.push('BOLICHE', 'CRUCE_ENTRENAMIENTO');
+    if (veces('MOLESTIA_ENTRADA_CALOR') < 2) {
+      candidatos.push('MOLESTIA_ENTRADA_CALOR');
+    }
+  }
+
+  // Árbitro polémico (nunca para Barracas Central, Deportivo Riestra ni Rosario Central)
+  // Tope: 4 normal / 6 con Chiqui en contra, siempre al menos 3 fechas seguidas sin repetirse
+  const arbitroEnCooldown =
+    ultimaSemanaArbitro !== null && semanaCalendario - ultimaSemanaArbitro <= 3;
+  if (!CLUBES_EXENTOS_ARBITRO_POLEMICO.has(clubUsuario.id) && !arbitroEnCooldown) {
+    const topeArbitro = chiquiEnContra ? 6 : 4;
+    if (veces('ARBITRO_POLEMICO') < topeArbitro) {
+      candidatos.push('ARBITRO_POLEMICO', 'ARBITRO_POLEMICO');
+      // Si ya te pusiste en contra al Chiqui Tapia, pesa más en el sorteo
+      if (chiquiEnContra) {
+        candidatos.push('ARBITRO_POLEMICO', 'ARBITRO_POLEMICO');
+      }
+    }
+  }
+
+  // La bruja de la tribuna: solo ascenso, 1 vez garantizada y máximo 2 por temporada
+  const forzarBruja =
+    clubUsuario.categoria !== 'PRIMERA' &&
+    veces('BRUJA_TRIBUNA') === 0 &&
+    semanaCalendario >= 14;
+  if (clubUsuario.categoria !== 'PRIMERA' && veces('BRUJA_TRIBUNA') < 2) {
+    candidatos.push('BRUJA_TRIBUNA');
   }
 
   if (clubUsuario.presupuestoFichajes < 0 && veces('HUELGA_PREMIOS') < 2) {
@@ -125,7 +172,11 @@ export function generarEventoAleatorioSemanal(params: {
   const sinRepetir = candidatos.filter((t) => t !== ultimoTipoEvento);
   const poolFinal = sinRepetir.length > 0 ? sinRepetir : candidatos;
 
-  const tipo = poolFinal[Math.floor(Math.random() * poolFinal.length)];
+  const tipo = dispararAutoQuemado
+    ? 'AUTO_QUEMADO'
+    : forzarBruja
+      ? 'BRUJA_TRIBUNA'
+      : poolFinal[Math.floor(Math.random() * poolFinal.length)];
   const id = `ev_${tipo}_${semanaCalendario}_${Math.floor(Math.random() * 1000)}`;
 
   switch (tipo) {
@@ -167,7 +218,7 @@ export function generarEventoAleatorioSemanal(params: {
         titulo: 'ASADO EN EL PREDIO',
         subtitulo: 'GRAN CLIMA EN EL VESTUARIO',
         descripcion: 'El capitán armó un asado grupal tras el entrenamiento.',
-        detalleEfecto: 'Todo el plantel: +10% energía y +0.2 general esta fecha.',
+        detalleEfecto: 'Todo el plantel suma +10% energía y un plus de rendimiento esta fecha.',
       };
 
     case 'CRUCE_ENTRENAMIENTO': {
@@ -208,7 +259,7 @@ export function generarEventoAleatorioSemanal(params: {
         titulo: 'HUELGA POR PREMIOS',
         subtitulo: 'CAJA EN ROJO',
         descripcion: 'Por el presupuesto negativo, el plantel no entrenó un día.',
-        detalleEfecto: 'Penalización: -0.3 al rendimiento general esta fecha.',
+        detalleEfecto: 'El plantel llega desconcentrado y baja su rendimiento esta fecha.',
       };
 
     case 'DILUVIO_BARRO':
@@ -298,8 +349,129 @@ export function generarEventoAleatorioSemanal(params: {
         titulo: '¡BANDERAZO DE LA HINCHADA!',
         subtitulo: 'LOCURA EN LA PREVIA',
         descripcion: 'La gente copó el predio con bombos y trapos antes del partido.',
-        detalleEfecto: '+0.35 general esta fecha (+15% público si jugás de local).',
+        detalleEfecto: 'Gran envión de rendimiento esta fecha (+15% público si jugás de local).',
       };
+
+    case 'MOLESTIA_ENTRADA_CALOR': {
+      const j = jugadorRandom!;
+      return {
+        id,
+        tipo,
+        categoriaVisual: 'VESTUARIO',
+        titulo: '¡MOLESTIA EN LA PRÁCTICA!',
+        subtitulo: 'SOBRECARGA MUSCULAR',
+        descripcion:
+          'Sintió un pinchazo en el isquiotibial durante el último entrenamiento antes del partido.',
+        detalleEfecto: 'Elegí si lo arriesgás o lo cuidás:',
+        jugadorAfectadoId: j.id,
+        jugadorAfectadoNombre: j.nombre,
+        jugadorAfectadoPosicion: j.posicion,
+        opciones: [
+          {
+            id: 'INFILTRAR',
+            label: 'Infiltrarlo y que juegue',
+            descripcion: 'Llega a jugar esta fecha, pero pierde -22% energía y corre riesgo de lesionarse 2 fechas.',
+            estilo: 'PELIGRO',
+          },
+          {
+            id: 'CUIDAR',
+            label: 'Cuidarlo 1 fecha',
+            descripcion: 'Queda afuera este partido para recuperarse sin riesgo de desgarro.',
+            estilo: 'PRIMARIO',
+          },
+        ],
+      };
+    }
+
+    case 'ARBITRO_POLEMICO': {
+      const multa =
+        clubUsuario.categoria === 'PRIMERA'
+          ? 12_000
+          : clubUsuario.categoria === 'B_NACIONAL'
+            ? 2_500
+            : 1_500;
+      return {
+        id,
+        tipo,
+        categoriaVisual: 'ECONOMIA',
+        titulo: '¡ÁRBITRO POLÉMICO DESIGNADO!',
+        subtitulo: chiquiEnContra
+          ? 'OTRA VEZ EN LA MIRA DE LA AFA'
+          : 'REVOLUCIÓN EN LA PREVIA',
+        descripcion: '',
+        detalleEfecto: '¿Salís a meter presión o te llamás a silencio?',
+        imagenUrl: FOTO_CHIQUI_TAPIA,
+        imagenPie: chiquiEnContra
+          ? 'Chiqui Tapia • "Seguí hablando en conferencia, campeón..."'
+          : 'Desde la AFA siguen de cerca tus declaraciones',
+        opciones: [
+          {
+            id: 'CRITICAR_PRENSA',
+            label: 'Criticar en conferencia',
+            descripcion: `Multa $${multa.toLocaleString('es-AR')} • ⚠️ Podés ponerte en contra al Chiqui Tapia.`,
+            estilo: 'PELIGRO',
+          },
+          {
+            id: 'CALLARSE',
+            label: 'Llamarse a silencio',
+            descripcion: 'Sin multa • El equipo juega condicionado por el arbitraje esta fecha.',
+            estilo: 'NEUTRO',
+          },
+        ],
+      };
+    }
+
+    case 'BRUJA_TRIBUNA': {
+      const costo = clubUsuario.categoria === 'B_NACIONAL' ? 3_000 : 1_500;
+      const signo = clubUsuario.presupuestoFichajes < 0 ? '-' : '';
+      const presuStr = `${signo}$${Math.abs(clubUsuario.presupuestoFichajes).toLocaleString('es-AR')} USD`;
+      return {
+        id,
+        tipo,
+        categoriaVisual: 'MISTICA',
+        titulo: '🔮 LA BRUJA DE LA TRIBUNA',
+        subtitulo: 'CÁBALA PURA DEL ASCENSO',
+        descripcion:
+          'Una curandera del barrio se acercó al predio y ofrece "limpiar los arcos de mala suerte" durante las próximas 3 fechas.',
+        detalleEfecto: `Presupuesto actual de Fichajes: ${presuStr}`,
+        opciones: [
+          {
+            id: 'PAGAR_BRUJA',
+            label: `Pagarle ($${costo.toLocaleString('es-AR')})`,
+            descripcion:
+              'Limpia los arcos: el plantel suma +5% energía y un plus de rendimiento durante 3 fechas.',
+            estilo: 'PRIMARIO',
+          },
+          {
+            id: 'ECHAR_BRUJA',
+            label: 'Echarla del predio',
+            descripcion: 'No gastás un peso y el equipo sigue como siempre.',
+            estilo: 'NEUTRO',
+          },
+        ],
+      };
+    }
+
+    case 'AUTO_QUEMADO': {
+      const j = jugadorRandom ?? clubUsuario.plantel[0];
+      return {
+        id,
+        tipo,
+        categoriaVisual: 'VESTUARIO',
+        titulo: '🔥 ¡LA BARRA QUEMÓ UN AUTO!',
+        subtitulo: '4 DERROTAS AL HILO • CLIMA CALIENTE',
+        descripcion: '',
+        detalleEfecto:
+          'Motivación por susto: el plantel juega a tope (gran impulso de nivel) durante las próximas 3 fechas.',
+        jugadorAfectadoId: j?.id,
+        jugadorAfectadoNombre: j?.nombre,
+        jugadorAfectadoPosicion: j?.posicion,
+        imagenUrl: FOTO_AUTO_QUEMADO,
+        imagenEtiqueta: 'ÚLTIMO MOMENTO • ESTACIONAMIENTO',
+        imagenPie:
+          'Le prendieron fuego el auto tras la 4ª derrota. En el vestuario juran correr el doble para que no vuelva a pasar.',
+      };
+    }
   }
 }
 
@@ -314,10 +486,16 @@ export function aplicarEventoAleatorio(params: {
 }): {
   clubActualizado: Club;
   modificadores: ModificadoresFechaEvento;
+  activarChiquiEnContra?: boolean;
+  fechasBrujaActivadas?: number;
+  fechasAutoQuemadoActivadas?: number;
 } {
   const { evento, opcionId, clubUsuario } = params;
   const club = clubUsuario.clonar();
   const mod: ModificadoresFechaEvento = { ...MODIFICADORES_NEUTROS };
+  let activarChiquiEnContra = false;
+  let fechasBrujaActivadas = 0;
+  let fechasAutoQuemadoActivadas = 0;
 
   switch (evento.tipo) {
     case 'BOLICHE': {
@@ -340,7 +518,7 @@ export function aplicarEventoAleatorio(params: {
         if (!j.noDisponible) j.ajustarEnergia(10);
       });
       mod.bonusGeneral = 0.2;
-      mod.etiquetaActiva = '🥩 Asado grupal (+0.2)';
+      mod.etiquetaActiva = '🥩 Asado grupal (plus de nivel)';
       break;
 
     case 'CRUCE_ENTRENAMIENTO': {
@@ -357,7 +535,7 @@ export function aplicarEventoAleatorio(params: {
 
     case 'HUELGA_PREMIOS':
       mod.bonusGeneral = -0.3;
-      mod.etiquetaActiva = '⚠ Huelga de premios (-0.3)';
+      mod.etiquetaActiva = '⚠ Huelga (baja el rendimiento)';
       break;
 
     case 'DILUVIO_BARRO':
@@ -399,9 +577,71 @@ export function aplicarEventoAleatorio(params: {
     case 'BANDERAZO':
       mod.bonusGeneral = 0.35;
       mod.bonusConcurrencia = 0.15;
-      mod.etiquetaActiva = '🔥 Banderazo (+0.35)';
+      mod.etiquetaActiva = '🔥 Banderazo (gran impulso)';
+      break;
+
+    case 'MOLESTIA_ENTRADA_CALOR': {
+      const j = evento.jugadorAfectadoId
+        ? club.obtenerJugador(evento.jugadorAfectadoId)
+        : undefined;
+      if (j) {
+        if (opcionId === 'CUIDAR') {
+          j.semanasLesionado = Math.max(1, j.semanasLesionado);
+        } else {
+          // Infiltrarlo: pierde energía y tiene 40% de riesgo de lesionarse 2 semanas
+          j.ajustarEnergia(-22);
+          if (Math.random() < 0.4) {
+            j.semanasLesionado = Math.max(2, j.semanasLesionado);
+          }
+        }
+      }
+      break;
+    }
+
+    case 'ARBITRO_POLEMICO': {
+      const multa =
+        club.categoria === 'PRIMERA'
+          ? 12_000
+          : club.categoria === 'B_NACIONAL'
+            ? 2_500
+            : 1_500;
+      if (opcionId === 'CRITICAR_PRENSA') {
+        club.presupuestoFichajes -= multa;
+        activarChiquiEnContra = true;
+        mod.etiquetaActiva = '🎙️ Presión en conferencia (AFA atenta)';
+      } else {
+        mod.bonusGeneral = -0.25;
+        mod.etiquetaActiva = '⚖️ Árbitro áspero (condicionados)';
+      }
+      break;
+    }
+
+    case 'BRUJA_TRIBUNA': {
+      const costo = club.categoria === 'B_NACIONAL' ? 3_000 : 1_500;
+      if (opcionId === 'PAGAR_BRUJA') {
+        club.presupuestoFichajes -= costo;
+        club.plantel.forEach((j) => {
+          if (!j.noDisponible) j.ajustarEnergia(5);
+        });
+        fechasBrujaActivadas = 3;
+        mod.bonusGeneral = 0.25;
+        mod.etiquetaActiva = '🔮 Hechizo de la bruja (plus de nivel • 3 fechas)';
+      }
+      break;
+    }
+
+    case 'AUTO_QUEMADO':
+      fechasAutoQuemadoActivadas = 3;
+      mod.bonusGeneral = 0.35;
+      mod.etiquetaActiva = '🔥 Plantel alertado (juegan a tope • 3 fechas)';
       break;
   }
 
-  return { clubActualizado: club, modificadores: mod };
+  return {
+    clubActualizado: club,
+    modificadores: mod,
+    activarChiquiEnContra,
+    fechasBrujaActivadas,
+    fechasAutoQuemadoActivadas,
+  };
 }

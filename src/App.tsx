@@ -3,6 +3,11 @@ import { Dashboard, DifficultyScreen, StartScreen, WelcomeScreen } from './compo
 import type { ModoDificultad } from './components/DifficultyScreen';
 import type { ConsecuenciaClasico } from './components/ClasicoResultadoModal';
 import type { ResumenBloqueFechas } from './components/FastForwardSummaryModal';
+import {
+  ClubOffersModal,
+  type OfertaClubFinTemporada,
+} from './components/ClubOffersModal';
+import { TovigginoFinalModal } from './components/TovigginoFinalModal';
 import type { DatosDT } from './components/WelcomeScreen';
 import { cargarClubesIniciales } from './data/database';
 import {
@@ -11,15 +16,18 @@ import {
   SEMANAS_MERCADO_INICIAL,
   SEMANAS_MERCADO_INVIERNO,
   aplicarEventoAleatorio,
+  avanzarRondaCopaArgentina,
   avanzarRondaPostTemporada,
   calcularTabla,
   cerrarTemporadaCompleta,
+  completarCopaArgentinaSiPendiente,
   crearEncargosIniciales,
   evaluarDespidoDT,
   generarBoletinMercado,
   generarEventoAleatorioSemanal,
   generarFixtureCategoria,
   generarFixtureCompleto,
+  iniciarCopaArgentina,
   iniciarPostTemporada,
   obtenerTotalFechasCategoria,
   prepararSiguienteTemporada,
@@ -27,6 +35,7 @@ import {
   seleccionarMejorOnce,
   simularFechaCompleta,
   soundEngine,
+  tocaRondaCopaEnFecha,
   type JuvenilSubidoInfo,
 } from './engine';
 import {
@@ -36,6 +45,7 @@ import {
   type BoletinMercadoSemanal,
   type ConfigTactica,
   type EncargoScoutingFiltros,
+  type EstadoCopaArgentina,
   type EstadoPostTemporada,
   type EventoAleatorio,
   type ModificadoresFechaEvento,
@@ -115,9 +125,15 @@ export function App() {
   const [tactica, setTactica] = useState<ConfigTactica | null>(null);
   const [estadoPostTemporada, setEstadoPostTemporada] =
     useState<EstadoPostTemporada | null>(null);
+  const [copaArgentina, setCopaArgentina] = useState<EstadoCopaArgentina | null>(null);
   const [resumenFinTemporada, setResumenFinTemporada] =
     useState<ResumenFinTemporada | null>(null);
   const [mostrarRenovaciones, setMostrarRenovaciones] = useState<boolean>(false);
+  const [ofertasFinTemporada, setOfertasFinTemporada] = useState<{
+    categoriaProximaActual: Club['categoria'];
+    motivoResumen: string;
+    ofertas: OfertaClubFinTemporada[];
+  } | null>(null);
   const [juvenilesSubidosAviso, setJuvenilesSubidosAviso] = useState<JuvenilSubidoInfo[]>([]);
   const [historialCarrera, setHistorialCarrera] = useState<RegistroTemporadaDT[]>([]);
   const [statsCarrera, setStatsCarrera] = useState<{ g: number; e: number; p: number }>({
@@ -146,6 +162,12 @@ export function App() {
     Partial<Record<TipoEventoAleatorio, number>>
   >({});
   const [ultimoTipoEvento, setUltimoTipoEvento] = useState<TipoEventoAleatorio | null>(null);
+  const [chiquiEnContra, setChiquiEnContra] = useState<boolean>(false);
+  const [ultimaSemanaArbitro, setUltimaSemanaArbitro] = useState<number | null>(null);
+  const [fechasBrujaRestantes, setFechasBrujaRestantes] = useState<number>(0);
+  const [fechasAutoQuemadoRestantes, setFechasAutoQuemadoRestantes] = useState<number>(0);
+  const [mostrarOfertaToviggino, setMostrarOfertaToviggino] = useState<boolean>(false);
+  const [tovigginoParaCopa, setTovigginoParaCopa] = useState<boolean>(false);
 
   // Estado del mercado de pases y sistema de scouting
   const [boletinMercadoActual, setBoletinMercadoActual] =
@@ -234,6 +256,10 @@ export function App() {
       setEventoAleatorioActual(null);
       setModificadoresEvento(MODIFICADORES_NEUTROS);
       setSemanasSinEvento(0);
+      setChiquiEnContra(false);
+      setUltimaSemanaArbitro(null);
+      setFechasBrujaRestantes(0);
+    setFechasAutoQuemadoRestantes(0);
       setOfertasRecibidas([]);
       setEncargosFiltros(crearEncargosIniciales(clubElegido.categoria));
       setPedidosIndividuales([]);
@@ -261,6 +287,7 @@ export function App() {
     setTemporadaActual(2026);
     setSemanaCalendario(1);
     setEstadoPostTemporada(null);
+    setCopaArgentina(iniciarCopaArgentina(clubesNuevos, clubId, 2026));
     setResumenFinTemporada(null);
     setUltimoResumen(null);
     setDerrotasConsecutivas(0);
@@ -274,6 +301,10 @@ export function App() {
     setJuvenilesOfrecidosTemporada(0);
     setConteoEventosTemporada({});
     setUltimoTipoEvento(null);
+    setChiquiEnContra(false);
+    setUltimaSemanaArbitro(null);
+    setFechasBrujaRestantes(0);
+    setFechasAutoQuemadoRestantes(0);
     // Empieza en Semana 1 sin jugadores ojeados ni ofertas aún: el DT configura su scouting primero
     setReportesScouting([]);
     setOfertasRecibidas([]);
@@ -428,9 +459,14 @@ export function App() {
         semanaCalendario: siguienteSemana,
         semanasSinEvento: 1,
         juvenilesOfrecidosTemporada,
+        chiquiEnContra,
+        ultimaSemanaArbitro,
       });
       setEventoAleatorioActual(eventoDebut);
       setSemanasSinEvento(eventoDebut ? 0 : 1);
+      if (eventoDebut?.tipo === 'ARBITRO_POLEMICO') {
+        setUltimaSemanaArbitro(siguienteSemana);
+      }
       if (eventoDebut?.tipo === 'PIBE_INFERIORES') {
         setJuvenilesOfrecidosTemporada((c) => c + 1);
       }
@@ -602,7 +638,7 @@ export function App() {
           modPostClasico = {
             ...MODIFICADORES_NEUTROS,
             bonusGeneral: 0.25,
-            etiquetaActiva: '🔥 ENVIÓN DEL CLÁSICO (+0.25)',
+            etiquetaActiva: '🔥 Envión del clásico (plus de nivel)',
           };
         } else {
           // Derrota en clásico: golpe anímico (-12% energía, piso 45%), presión de la tribuna y -2 popularidad
@@ -615,7 +651,7 @@ export function App() {
           modPostClasico = {
             ...MODIFICADORES_NEUTROS,
             bonusGeneral: -0.2,
-            etiquetaActiva: '😡 PRESIÓN POST-CLÁSICO (-0.2)',
+            etiquetaActiva: '😡 Presión post-clásico (baja el rendimiento)',
           };
         }
 
@@ -652,6 +688,20 @@ export function App() {
     setClubes(resultado.clubesActualizados);
     setPartidos(resultado.partidosActualizados);
     setUltimoResumen(resultado.resumenUsuario);
+
+    // Si el usuario ya quedó eliminado de la Copa Argentina y toca ronda en esta fecha, la avanzamos en segundo plano
+    if (
+      copaArgentina &&
+      copaArgentina.usuarioEliminado &&
+      tocaRondaCopaEnFecha(copaArgentina, clubUsuarioActualizado.categoria, fechaTorneo)
+    ) {
+      const resCopaBg = avanzarRondaCopaArgentina({
+        copa: copaArgentina,
+        clubes: resultado.clubesActualizados,
+        clubUsuarioId,
+      });
+      setCopaArgentina(resCopaBg.nuevaCopa);
+    }
     setDerrotasConsecutivas(nuevaRachaDerrotas);
     setPartidosSinGanar(nuevaRachaSinGanar);
     // El segundo entrenador aconseja a los 3 partidos sin ganar (y cada 2 si sigue la mala racha)
@@ -665,7 +715,34 @@ export function App() {
     setSemanaCalendario(siguienteSemana);
     setFechaTorneo(proximaFecha);
     setPedidosIndividuales([]);
-    setModificadoresEvento(modPostClasico);
+    // Mantener la mística de la bruja y/o motivación tras apriete activas durante sus 3 fechas
+    const brujaPost = Math.max(0, fechasBrujaRestantes - 1);
+    const autoPost = Math.max(0, fechasAutoQuemadoRestantes - 1);
+    setFechasBrujaRestantes(brujaPost);
+    setFechasAutoQuemadoRestantes(autoPost);
+
+    let bonusPersistente = modPostClasico.bonusGeneral;
+    const etiquetasPersistentes: string[] = [];
+    if (modPostClasico.etiquetaActiva) etiquetasPersistentes.push(modPostClasico.etiquetaActiva);
+    if (brujaPost > 0) {
+      bonusPersistente += 0.25;
+      etiquetasPersistentes.push(
+        `🔮 Hechizo de la bruja (plus de nivel • ${brujaPost} ${brujaPost === 1 ? 'fecha' : 'fechas'})`
+      );
+    }
+    if (autoPost > 0) {
+      bonusPersistente += 0.35;
+      etiquetasPersistentes.push(
+        `🔥 Plantel alertado (juegan a tope • ${autoPost} ${autoPost === 1 ? 'fecha' : 'fechas'})`
+      );
+    }
+    const modParaProxima: ModificadoresFechaEvento = {
+      ...modPostClasico,
+      bonusGeneral: bonusPersistente,
+      etiquetaActiva:
+        etiquetasPersistentes.length > 0 ? etiquetasPersistentes.join(' • ') : undefined,
+    };
+    setModificadoresEvento(modParaProxima);
     setConsecuenciaClasico(nuevaConsecuenciaClasico);
 
     // ¿Se abre el Mercado de Pases de Invierno (mitad de temporada en el Ascenso)?
@@ -689,6 +766,9 @@ export function App() {
           p.categoria === clubUsuarioActualizado.categoria &&
           (p.localId === clubUsuarioId || p.visitanteId === clubUsuarioId)
       );
+      const posActualUser = tablaActualizada.findIndex((f) => f.clubId === clubUsuarioId) + 1;
+      const malPosicionado =
+        posActualUser > 0 && posActualUser > Math.ceil(tablaActualizada.length / 2);
       const evento = generarEventoAleatorioSemanal({
         clubUsuario: clubUsuarioActualizado,
         esLocalProximo: proximoPartido?.localId === clubUsuarioId,
@@ -698,11 +778,18 @@ export function App() {
         juvenilesOfrecidosTemporada,
         conteoEventosTemporada,
         ultimoTipoEvento,
+        chiquiEnContra,
+        ultimaSemanaArbitro,
+        derrotasConsecutivas: nuevaRachaDerrotas,
+        malPosicionado,
       });
       setEventoAleatorioActual(evento);
       setSemanasSinEvento(evento ? 0 : semanasSinEvento + 1);
       if (evento) {
         setUltimoTipoEvento(evento.tipo);
+        if (evento.tipo === 'ARBITRO_POLEMICO') {
+          setUltimaSemanaArbitro(siguienteSemana);
+        }
         setConteoEventosTemporada((prev) => ({
           ...prev,
           [evento.tipo]: (prev[evento.tipo] ?? 0) + 1,
@@ -937,17 +1024,115 @@ export function App() {
     });
   };
 
-  const handleJugarRondaPostTemporada = () => {
+  const ejecutarRondaPostTemporada = (bonusFinalUsuario = 0, descontarCosto = 0) => {
     if (!estadoPostTemporada || !clubUsuarioId || !tactica) return;
+    const clubesBase =
+      descontarCosto > 0
+        ? clubes.map((c) => {
+            const clon = c.clonar();
+            if (clon.id === clubUsuarioId) {
+              clon.presupuestoFichajes -= descontarCosto;
+            }
+            return clon;
+          })
+        : clubes;
+
     const { nuevoEstado, clubesActualizados, resumenUsuario } = avanzarRondaPostTemporada({
       estado: estadoPostTemporada,
-      clubes,
+      clubes: clubesBase,
       clubUsuarioId,
       tacticaUsuario: tactica,
+      bonusFinalUsuario,
     });
     setClubes(clubesActualizados);
     setEstadoPostTemporada(nuevoEstado);
     setUltimoResumen(resumenUsuario);
+  };
+
+  const handleJugarRondaPostTemporada = () => {
+    if (!estadoPostTemporada || !clubUsuarioId || !tactica) return;
+    const cruceUser = estadoPostTemporada.cruceUsuario;
+    const etiquetaUpper = cruceUser?.etiqueta?.toUpperCase() ?? '';
+    const esFinalDirecta1Ascenso =
+      etiquetaUpper.includes('1° ASCENSO') ||
+      (etiquetaUpper.startsWith('FINAL') && !etiquetaUpper.includes('SEMI'));
+    const esFinalUsuario = Boolean(
+      cruceUser && (estadoPostTemporada.fase === 'FINAL' || esFinalDirecta1Ascenso)
+    );
+    if (esFinalUsuario) {
+      soundEngine.playEvento();
+      setTovigginoParaCopa(false);
+      setMostrarOfertaToviggino(true);
+      return;
+    }
+    ejecutarRondaPostTemporada(0, 0);
+  };
+
+  const ejecutarRondaCopaArgentina = (bonusFinalUsuario = 0, descontarCosto = 0) => {
+    if (!copaArgentina || !clubUsuarioId || !tactica) return;
+    const clubesBase =
+      descontarCosto > 0
+        ? clubes.map((c) => {
+            const clon = c.clonar();
+            if (clon.id === clubUsuarioId) {
+              clon.presupuestoFichajes -= descontarCosto;
+            }
+            return clon;
+          })
+        : clubes;
+
+    const { nuevaCopa, clubesActualizados, resumenUsuario, usuarioSalioCampeonCopa } =
+      avanzarRondaCopaArgentina({
+        copa: copaArgentina,
+        clubes: clubesBase,
+        clubUsuarioId,
+        tacticaUsuario: tactica,
+        bonusFinalUsuario,
+      });
+
+    setCopaArgentina(nuevaCopa);
+    setClubes(clubesActualizados);
+    if (usuarioSalioCampeonCopa) {
+      soundEngine.playAscenso();
+    }
+    if (resumenUsuario) {
+      setUltimoResumen(resumenUsuario);
+    }
+  };
+
+  const handleJugarRondaCopaArgentina = () => {
+    if (!copaArgentina || !clubUsuarioId || !tactica) return;
+    if (copaArgentina.rondaActual === 'FINAL' && copaArgentina.cruceUsuario) {
+      soundEngine.playEvento();
+      setTovigginoParaCopa(true);
+      setMostrarOfertaToviggino(true);
+      return;
+    }
+    soundEngine.playSilbato();
+    ejecutarRondaCopaArgentina(0, 0);
+  };
+
+  const costoTovigginoFinal = (cat: Club['categoria']): number => {
+    if (cat === 'PRIMERA') return 700_000;
+    if (cat === 'B_NACIONAL') return 150_000;
+    return 70_000;
+  };
+
+  const handleDecidirToviggino = (ponerPlata: boolean) => {
+    setMostrarOfertaToviggino(false);
+    if (!clubUsuarioId) return;
+    const clubUser = clubes.find((c) => c.id === clubUsuarioId);
+    if (!clubUser) return;
+    const costo = costoTovigginoFinal(clubUser.categoria);
+    soundEngine.playSilbato();
+    const aplicaBonus = ponerPlata && clubUser.presupuestoFichajes >= costo;
+    if (tovigginoParaCopa) {
+      setTovigginoParaCopa(false);
+      ejecutarRondaCopaArgentina(aplicaBonus ? 0.55 : 0, aplicaBonus ? costo : 0);
+      return;
+    }
+    if (!estadoPostTemporada) return;
+    ejecutarRondaPostTemporada(aplicaBonus ? 0.55 : 0, aplicaBonus ? costo : 0);
   };
 
   const handleCerrarTemporada = () => {
@@ -965,6 +1150,15 @@ export function App() {
     if (esCierreApertura) {
       setCampeonAperturaGuardado(resumen.campeonPrimera);
     }
+    const copaFinalizada = !esCierreApertura
+      ? completarCopaArgentinaSiPendiente(copaArgentina, clubes, clubUsuarioId)
+      : copaArgentina;
+    if (!esCierreApertura && copaFinalizada) {
+      setCopaArgentina(copaFinalizada);
+    }
+    const ganoCopa = Boolean(
+      !esCierreApertura && copaFinalizada && copaFinalizada.campeonId === clubUsuarioId
+    );
     const etiquetaTorneo =
       clubUser?.categoria === 'PRIMERA'
         ? esCierreApertura
@@ -983,13 +1177,19 @@ export function App() {
           categoria: clubUser.categoria,
           posicionFinal: resumen.posicionFinalUsuario,
           campeon: resumen.usuarioSalioCampeon,
+          copaArgentina: ganoCopa,
           ascendio: !esCierreApertura && resumen.usuarioAscendio,
           descendio: !esCierreApertura && resumen.usuarioDescendio,
           despedido: false,
         },
       ]);
     }
-    setResumenFinTemporada({ ...resumen, esCierreApertura });
+    setResumenFinTemporada({
+      ...resumen,
+      esCierreApertura,
+      campeonCopaArgentina: !esCierreApertura ? copaFinalizada?.campeonNombre : undefined,
+      usuarioGanoCopaArgentina: ganoCopa,
+    });
   };
 
   const handleSiguienteTemporada = () => {
@@ -1048,7 +1248,179 @@ export function App() {
       return;
     }
 
-    // Fin de año real: primero abrimos la Mesa de Renovaciones de Contratos si hay contratos que vencen
+    // Si terminó último en B Metro o Federal A -> descenso simbólico a Primera C / Regional y despido automático
+    if (
+      resumenFinTemporada.usuarioDescendio &&
+      (resumenFinTemporada.categoriaUsuario === 'B_METRO' ||
+        resumenFinTemporada.categoriaUsuario === 'FEDERAL_A')
+    ) {
+      const destinoDescenso =
+        resumenFinTemporada.categoriaUsuario === 'B_METRO'
+          ? 'Primera C'
+          : 'Torneo Regional Amateur';
+      setHistorialCarrera((prev) =>
+        prev.length === 0
+          ? prev
+          : prev.map((reg, i) => (i === prev.length - 1 ? { ...reg, despedido: true } : reg))
+      );
+      setResumenFinTemporada(null);
+      setMotivoDespido({
+        titulo: `DESCENSO A ${destinoDescenso.toUpperCase()}`,
+        detalle: `Terminaste último en ${
+          resumenFinTemporada.categoriaUsuario === 'B_METRO' ? 'B Metropolitana' : 'Federal A'
+        } y el club descendió a ${destinoDescenso}. La dirigencia rescindió tu contrato y deberás buscar un nuevo club del ascenso.`,
+        derrotasConsecutivas,
+        posicionFinal: resumenFinTemporada.posicionFinalUsuario,
+      });
+      return;
+    }
+
+    // Fin de año real: primero llegan OFERTAS DE OTROS CLUBES según rendimiento (antes de renovar plantel)
+    const clubUser = clubes.find((c) => c.id === clubUsuarioId);
+    if (clubUser) {
+      const subenAPrimera = new Set(resumenFinTemporada.ascendidosBNacional.map((x) => x.id));
+      const bajanABNacional = new Set(resumenFinTemporada.descendidosPrimera.map((x) => x.id));
+      const subenABNacional = new Set([
+        ...resumenFinTemporada.ascendidosBMetro.map((x) => x.id),
+        ...resumenFinTemporada.ascendidosFederalA.map((x) => x.id),
+      ]);
+      const bajanABMetro = new Set(
+        resumenFinTemporada.descendidosBNacional
+          .filter((x) => x.destino === 'B_METRO')
+          .map((x) => x.id)
+      );
+      const bajanAFederalA = new Set(
+        resumenFinTemporada.descendidosBNacional
+          .filter((x) => x.destino === 'FEDERAL_A')
+          .map((x) => x.id)
+      );
+
+      const categoriaProximaDe = (c: Club): Club['categoria'] => {
+        if (subenAPrimera.has(c.id)) return 'PRIMERA';
+        if (bajanABNacional.has(c.id)) return 'B_NACIONAL';
+        if (subenABNacional.has(c.id)) return 'B_NACIONAL';
+        if (bajanABMetro.has(c.id)) return 'B_METRO';
+        if (bajanAFederalA.has(c.id)) return 'FEDERAL_A';
+        return c.categoria;
+      };
+
+      const categoriaProximaActual = categoriaProximaDe(clubUser);
+
+      // ¿Jugó una Final por el Ascenso aunque no haya logrado ascender?
+      const jugoFinalAscenso =
+        resumenFinTemporada.categoriaUsuario !== 'PRIMERA' &&
+        !resumenFinTemporada.usuarioAscendio &&
+        (resumenFinTemporada.posicionFinalUsuario === 1 ||
+          resumenFinTemporada.historialPostUsuario.some(
+            (h) =>
+              h.ronda.toUpperCase().includes('FINAL') &&
+              (h.localId === clubUsuarioId || h.visitanteId === clubUsuarioId)
+          ));
+
+      let categoriasObjetivo: Club['categoria'][] = [categoriaProximaActual];
+      let motivoResumen = `Tu campaña en ${clubUser.nombre} despertó interés en ${
+        categoriaProximaActual === 'PRIMERA'
+          ? 'Primera División'
+          : categoriaProximaActual === 'B_NACIONAL'
+            ? 'Primera Nacional'
+            : categoriaProximaActual === 'B_METRO'
+              ? 'B Metropolitana'
+              : 'Federal A'
+      }`;
+
+      if (resumenFinTemporada.usuarioAscendio) {
+        categoriasObjetivo = [categoriaProximaActual];
+        motivoResumen = `¡Tras lograr el ascenso, te buscan clubes de ${
+          categoriaProximaActual === 'PRIMERA' ? 'Primera División' : 'Primera Nacional'
+        }!`;
+      } else if (jugoFinalAscenso) {
+        const catSuperior: Club['categoria'] =
+          resumenFinTemporada.categoriaUsuario === 'B_NACIONAL' ? 'PRIMERA' : 'B_NACIONAL';
+        categoriasObjetivo = [catSuperior];
+        motivoResumen = `¡Llegar a la final por el ascenso te abrió puertas en ${
+          catSuperior === 'PRIMERA' ? 'Primera División' : 'Primera Nacional'
+        }!`;
+      } else if (resumenFinTemporada.usuarioSalioCampeon) {
+        categoriasObjetivo = ['PRIMERA'];
+        motivoResumen = '¡Saliste campeón! Clubes importantes de Primera quieren contratarte.';
+      }
+
+      // Criterio realista de prestigio para ofertas de clubes:
+      // Los gigantes de Primera solo te llaman si ya estás en Primera y saliste campeón o peleaste bien arriba (Top 4)
+      const GIGANTES_PRIMERA = new Set([
+        'river',
+        'boca',
+        'racing',
+        'independiente',
+        'san-lorenzo',
+        'velez',
+        'estudiantes',
+        'talleres',
+      ]);
+      const puedeRecibirGigantesPrimera =
+        resumenFinTemporada.categoriaUsuario === 'PRIMERA' &&
+        (resumenFinTemporada.usuarioSalioCampeon ||
+          resumenFinTemporada.usuarioGanoCopaArgentina ||
+          resumenFinTemporada.posicionFinalUsuario <= 4);
+
+      const candidatosRaw = clubes
+        .filter((c) => c.id !== clubUsuarioId)
+        .map((c) => ({ club: c, catProx: categoriaProximaDe(c) }))
+        .filter((x) => categoriasObjetivo.includes(x.catProx));
+
+      const candidatosFiltrados = candidatosRaw.filter(({ club, catProx }) => {
+        if (catProx === 'PRIMERA' && !puedeRecibirGigantesPrimera) {
+          if (GIGANTES_PRIMERA.has(club.id) || club.valoracionGeneral >= 7.75) {
+            return false;
+          }
+        }
+        // Si venís de B Metro/Federal A solo por jugar la final (sin ascender), evitá los 3 cucos de la B Nacional
+        if (
+          catProx === 'B_NACIONAL' &&
+          jugoFinalAscenso &&
+          !resumenFinTemporada.usuarioAscendio &&
+          club.valoracionGeneral >= 6.7
+        ) {
+          return false;
+        }
+        return true;
+      });
+
+      const candidatos = candidatosFiltrados.length >= 2 ? candidatosFiltrados : candidatosRaw;
+
+      // Ordenar aleatoriamente (con ligera preferencia por clubes más grandes si salió campeón)
+      const mezclados = [...candidatos].sort((a, b) => {
+        if (resumenFinTemporada.usuarioSalioCampeon) {
+          return b.club.valoracionGeneral - a.club.valoracionGeneral + (Math.random() - 0.5) * 1.5;
+        }
+        return Math.random() - 0.5;
+      });
+
+      const ofertas: OfertaClubFinTemporada[] = mezclados.slice(0, 4).map(({ club, catProx }) => ({
+        club,
+        categoriaProxima: catProx,
+        motivo: resumenFinTemporada.usuarioAscendio
+          ? `Quieren replicar tu campaña de ascenso en ${club.nombre}.`
+          : jugoFinalAscenso
+            ? `Te vieron jugar la final y te ofrecen dar el salto de categoría.`
+            : resumenFinTemporada.usuarioSalioCampeon
+              ? `Buscan un DT campeón para pelear todo la próxima temporada.`
+              : `Te ofrecen un nuevo proyecto deportivo para la temporada ${temporadaActual + 1}.`,
+      }));
+
+      setOfertasFinTemporada({
+        categoriaProximaActual,
+        motivoResumen,
+        ofertas,
+      });
+      return;
+    }
+
+    continuarARenovacionesClubActual();
+  };
+
+  const continuarARenovacionesClubActual = () => {
+    setOfertasFinTemporada(null);
     const clubUser = clubes.find((c) => c.id === clubUsuarioId);
     const hayContratosPorVencer = Boolean(
       clubUser?.plantel.some((j) => !j.esPrestamo && j.aniosContrato <= 1)
@@ -1057,14 +1429,20 @@ export function App() {
       setMostrarRenovaciones(true);
       return;
     }
-
     ejecutarCambioDeAnio({});
   };
 
+  const handleAceptarOfertaOtroClubFinTemporada = (nuevoClubId: string) => {
+    setOfertasFinTemporada(null);
+    ejecutarCambioDeAnio(undefined, nuevoClubId);
+  };
+
   const ejecutarCambioDeAnio = (
-    renovacionesUsuario: Record<string, { salarioSemanal: number; aniosContrato: number }>
+    renovacionesUsuario?: Record<string, { salarioSemanal: number; aniosContrato: number }>,
+    nuevoClubId?: string
   ) => {
     if (!clubUsuarioId || !resumenFinTemporada || !tactica) return;
+    const clubDestinoId = nuevoClubId ?? clubUsuarioId;
 
     const {
       clubesNuevos,
@@ -1074,14 +1452,20 @@ export function App() {
     } = prepararSiguienteTemporada({
       clubes,
       resumen: resumenFinTemporada,
-      clubUsuarioId,
-      renovacionesUsuario,
+      clubUsuarioId: clubDestinoId,
+      renovacionesUsuario: nuevoClubId ? undefined : renovacionesUsuario,
     });
-    const clubUserNuevo = clubesNuevos.find((c) => c.id === clubUsuarioId)!;
+    const clubUserNuevo = clubesNuevos.find((c) => c.id === clubDestinoId)!;
 
+    if (nuevoClubId) {
+      setClubUsuarioId(nuevoClubId);
+    }
     setClubes(clubesNuevos);
     setPartidos(partidosNuevos);
-    setTemporadaActual((t) => t + 1);
+    const nuevaTemporadaNum = temporadaActual + 1;
+    setTemporadaActual(nuevaTemporadaNum);
+    setCopaArgentina(iniciarCopaArgentina(clubesNuevos, clubDestinoId, nuevaTemporadaNum));
+    setJuvenilesSubidosAviso(nuevoClubId ? [] : juvenilesSubidosUsuario);
     setSemestrePrimera('APERTURA');
     setCampeonAperturaGuardado(undefined);
     setOffsetFechaClausura(0);
@@ -1093,7 +1477,7 @@ export function App() {
     setEstadoPostTemporada(null);
     setResumenFinTemporada(null);
     setMostrarRenovaciones(false);
-    setJuvenilesSubidosAviso(juvenilesSubidosUsuario);
+    setOfertasFinTemporada(null);
     setUltimoResumen(null);
     setDerrotasConsecutivas(0);
     setPartidosSinGanar(0);
@@ -1104,6 +1488,10 @@ export function App() {
     setJuvenilesOfrecidosTemporada(0);
     setConteoEventosTemporada({});
     setUltimoTipoEvento(null);
+    setChiquiEnContra(false);
+    setUltimaSemanaArbitro(null);
+    setFechasBrujaRestantes(0);
+    setFechasAutoQuemadoRestantes(0);
     setOfertasRecibidas([]);
     setPedidosIndividuales([]);
     setEncargosFiltros(crearEncargosIniciales(clubUserNuevo.categoria));
@@ -1126,19 +1514,50 @@ export function App() {
       return;
     }
 
-    const { clubActualizado, modificadores } = aplicarEventoAleatorio({
+    const {
+      clubActualizado,
+      modificadores,
+      activarChiquiEnContra,
+      fechasBrujaActivadas,
+      fechasAutoQuemadoActivadas,
+    } = aplicarEventoAleatorio({
       evento: eventoAleatorioActual,
       opcionId,
       clubUsuario,
     });
 
     setClubes((prev) => prev.map((c) => (c.id === clubUsuarioId ? clubActualizado : c)));
-    setModificadoresEvento(modificadores);
+    let bonusExtra = 0;
+    const etiquetasExtra: string[] = [];
+    if (modificadores.etiquetaActiva) etiquetasExtra.push(modificadores.etiquetaActiva);
+
+    if (fechasBrujaActivadas && fechasBrujaActivadas > 0) {
+      setFechasBrujaRestantes(fechasBrujaActivadas);
+    } else if (fechasBrujaRestantes > 0) {
+      bonusExtra += 0.25;
+      etiquetasExtra.push(`🔮 Bruja (${fechasBrujaRestantes}f)`);
+    }
+
+    if (fechasAutoQuemadoActivadas && fechasAutoQuemadoActivadas > 0) {
+      setFechasAutoQuemadoRestantes(fechasAutoQuemadoActivadas);
+    } else if (fechasAutoQuemadoRestantes > 0) {
+      bonusExtra += 0.35;
+      etiquetasExtra.push(`🔥 Plantel alertado (${fechasAutoQuemadoRestantes}f)`);
+    }
+
+    setModificadoresEvento({
+      ...modificadores,
+      bonusGeneral: modificadores.bonusGeneral + bonusExtra,
+      etiquetaActiva: etiquetasExtra.length > 0 ? etiquetasExtra.join(' • ') : undefined,
+    });
+    if (activarChiquiEnContra) {
+      setChiquiEnContra(true);
+    }
     setEventoAleatorioActual(null);
   };
 
   const handleNuevaCarreraTrasDespido = () => {
-    const esFinDeTemporada = !motivoDespido && fechaTorneo > totalFechasUsuario;
+    const esFinDeTemporada = fechaTorneo > totalFechasUsuario;
     const clubQueMeEcho = clubes.find((c) => c.id === clubUsuarioId);
     setClubUsuarioId(null);
     setUltimoResumen(null);
@@ -1149,6 +1568,10 @@ export function App() {
     setEventoAleatorioActual(null);
     setModificadoresEvento(MODIFICADORES_NEUTROS);
     setSemanasSinEvento(0);
+    setChiquiEnContra(false);
+    setUltimaSemanaArbitro(null);
+    setFechasBrujaRestantes(0);
+    setFechasAutoQuemadoRestantes(0);
     setBoletinMercadoActual(null);
     setOfertasRecibidas([]);
     setPedidosIndividuales([]);
@@ -1252,6 +1675,10 @@ export function App() {
     setOfertasRecibidas([]);
     setPedidosIndividuales([]);
     setContinuarTemporadaEnCurso(false);
+    setChiquiEnContra(false);
+    setUltimaSemanaArbitro(null);
+    setFechasBrujaRestantes(0);
+    setFechasAutoQuemadoRestantes(0);
     setPantalla('BIENVENIDA');
   };
 
@@ -1288,11 +1715,36 @@ export function App() {
     );
   }
 
+  const clubUserActual = clubes.find((c) => c.id === clubUsuarioId);
+  const tocaPartidoCopa = Boolean(
+    clubUserActual &&
+      !enVentanaMercado &&
+      !estadoPostTemporada &&
+      copaArgentina &&
+      !copaArgentina.usuarioEliminado &&
+      copaArgentina.cruceUsuario &&
+      tocaRondaCopaEnFecha(copaArgentina, clubUserActual.categoria, fechaTorneo)
+  );
+  const cruceFinalToviggino = tovigginoParaCopa
+    ? copaArgentina?.cruceUsuario ?? null
+    : estadoPostTemporada?.cruceUsuario ?? null;
+  const rivalFinalToviggino =
+    mostrarOfertaToviggino && cruceFinalToviggino
+      ? clubes.find(
+          (c) =>
+            c.id ===
+            (cruceFinalToviggino.localId === clubUsuarioId
+              ? cruceFinalToviggino.visitanteId
+              : cruceFinalToviggino.localId)
+        )
+      : null;
+
   return (
-    <Dashboard
-      nombreDT={nombreDT}
-      fotoDT={fotoDT}
-      clubes={clubes}
+    <>
+      <Dashboard
+        nombreDT={nombreDT}
+        fotoDT={fotoDT}
+        clubes={clubes}
       clubUsuarioId={clubUsuarioId}
       partidos={partidos}
       temporadaActual={temporadaActual}
@@ -1308,7 +1760,9 @@ export function App() {
       fechaMitadTemporada={fechaMitadTemporada}
       tactica={tactica}
       estadoPostTemporada={estadoPostTemporada}
-      resumenFinTemporada={resumenFinTemporada}
+      copaArgentina={copaArgentina}
+      tocaPartidoCopaArgentina={tocaPartidoCopa}
+      resumenFinTemporada={ofertasFinTemporada ? null : resumenFinTemporada}
       mostrarRenovaciones={mostrarRenovaciones}
       juvenilesSubidosAviso={juvenilesSubidosAviso}
       mostrarFinCarrera={mostrarFinCarrera}
@@ -1339,6 +1793,7 @@ export function App() {
       onSimularFecha={handleSimularFecha}
       onAdelantarFechasBNacional={handleAdelantarFechasBNacional}
       onJugarRondaPostTemporada={handleJugarRondaPostTemporada}
+      onJugarRondaCopaArgentina={handleJugarRondaCopaArgentina}
       onCerrarTemporada={handleCerrarTemporada}
       onSiguienteTemporada={handleSiguienteTemporada}
       onConfirmarRenovaciones={ejecutarCambioDeAnio}
@@ -1357,6 +1812,35 @@ export function App() {
       onNuevaCarreraTrasDespido={handleNuevaCarreraTrasDespido}
       onReiniciarCarreraCompleta={handleReiniciarCarreraCompleta}
     />
+
+      {ofertasFinTemporada && clubUserActual && (
+        <ClubOffersModal
+          nombreDT={nombreDT}
+          temporadaQueTermina={temporadaActual}
+          clubActual={clubUserActual}
+          categoriaProximaActual={ofertasFinTemporada.categoriaProximaActual}
+          motivoResumen={ofertasFinTemporada.motivoResumen}
+          ofertasOtrosClubes={ofertasFinTemporada.ofertas}
+          onRenovarClubActual={continuarARenovacionesClubActual}
+          onAceptarOtroClub={handleAceptarOfertaOtroClubFinTemporada}
+        />
+      )}
+
+      {mostrarOfertaToviggino && clubUserActual && cruceFinalToviggino && (
+        <TovigginoFinalModal
+          categoria={clubUserActual.categoria}
+          etiquetaFinal={
+            tovigginoParaCopa
+              ? 'FINAL COPA ARGENTINA'
+              : cruceFinalToviggino.etiqueta ?? estadoPostTemporada?.etiquetaFase ?? 'FINAL'
+          }
+          rivalNombre={rivalFinalToviggino?.nombre ?? 'Rival'}
+          presupuestoActual={clubUserActual.presupuestoFichajes}
+          costoSoborno={costoTovigginoFinal(clubUserActual.categoria)}
+          onDecidir={handleDecidirToviggino}
+        />
+      )}
+    </>
   );
 }
 

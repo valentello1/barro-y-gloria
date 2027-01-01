@@ -8,7 +8,6 @@ import {
   EyeOff,
   Filter,
   Handshake,
-  Lightbulb,
   Lock,
   Search,
   Wallet,
@@ -59,20 +58,61 @@ interface MarketTabProps {
   }) => void;
 }
 
-const POSICIONES_FILTRO: { id: 'CUALQUIERA' | Posicion; label: string }[] = [
-  { id: 'CUALQUIERA', label: 'Todas' },
-  { id: 'ARQ', label: 'ARQ' },
-  { id: 'DEF', label: 'DEF' },
-  { id: 'MED', label: 'MED' },
-  { id: 'DEL', label: 'DEL' },
+const POSICIONES_FILTRO: {
+  id: 'CUALQUIERA' | Posicion;
+  label: string;
+  sub: string;
+  inactiva: string;
+  activa: string;
+}[] = [
+  {
+    id: 'CUALQUIERA',
+    label: 'Todas',
+    sub: 'Mix',
+    inactiva: 'bg-slate-100 text-slate-700 hover:bg-slate-200',
+    activa: 'bg-[#0f2143] text-amber-300 shadow-[2px_2px_0px_#0b1528]',
+  },
+  {
+    id: 'ARQ',
+    label: 'ARQ',
+    sub: 'Arco',
+    inactiva: 'bg-amber-100 text-amber-950 hover:bg-amber-200',
+    activa: 'bg-amber-400 text-[#0b1528] shadow-[2px_2px_0px_#0b1528]',
+  },
+  {
+    id: 'DEF',
+    label: 'DEF',
+    sub: 'Defensa',
+    inactiva: 'bg-sky-100 text-sky-950 hover:bg-sky-200',
+    activa: 'bg-sky-600 text-white shadow-[2px_2px_0px_#0b1528]',
+  },
+  {
+    id: 'MED',
+    label: 'MED',
+    sub: 'Medio',
+    inactiva: 'bg-emerald-100 text-emerald-950 hover:bg-emerald-200',
+    activa: 'bg-emerald-600 text-white shadow-[2px_2px_0px_#0b1528]',
+  },
+  {
+    id: 'DEL',
+    label: 'DEL',
+    sub: 'Ataque',
+    inactiva: 'bg-rose-100 text-rose-950 hover:bg-rose-200',
+    activa: 'bg-rose-600 text-white shadow-[2px_2px_0px_#0b1528]',
+  },
 ];
 
-const RANGOS_VAL: { id: RangoValoracionScouting; label: string; desc: string }[] = [
-  { id: 'CUALQUIERA', label: 'Cualquiera', desc: 'Todo el radar' },
-  { id: '5.0-5.7', label: '5.0 a 5.7', desc: 'Apuestas' },
-  { id: '5.8-6.4', label: '5.8 a 6.4', desc: 'Titular B' },
-  { id: '6.5-7.2', label: '6.5 a 7.2', desc: 'Figura B' },
-  { id: '7.3+', label: '7.3+', desc: 'Primera' },
+const RANGOS_VAL: {
+  id: RangoValoracionScouting;
+  label: string;
+  desc: string;
+  acento: string;
+}[] = [
+  { id: 'CUALQUIERA', label: 'Cualquiera', desc: 'Todo el radar', acento: 'bg-slate-400' },
+  { id: '5.0-5.7', label: '5.0 – 5.7', desc: 'Apuestas', acento: 'bg-amber-400' },
+  { id: '5.8-6.4', label: '5.8 – 6.4', desc: 'Titular B', acento: 'bg-sky-500' },
+  { id: '6.5-7.2', label: '6.5 – 7.2', desc: 'Figura B', acento: 'bg-emerald-500' },
+  { id: '7.3+', label: '7.3+', desc: 'Nivel Primera', acento: 'bg-purple-500' },
 ];
 
 export const MarketTab: React.FC<MarketTabProps> = ({
@@ -303,78 +343,93 @@ export const MarketTab: React.FC<MarketTabProps> = ({
   }
 
   return (
-    <div className="animate-fade-up space-y-6">
-      {/* Recordatorio constante para cambiar indicaciones del scouting */}
-      {enVentanaMercado && (
-        <div className="retro-card-sm flex items-center gap-3 bg-[#163061] p-3.5 text-white">
-          <div className="animate-badge-pulse flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[#0b1528] bg-amber-400 text-[#0b1528]">
-            <Lightbulb className="h-5 w-5" />
-          </div>
-          <p className="text-xs font-bold text-sky-100 sm:text-sm">
-            <strong className="text-amber-300">RECORDATORIO DEL CUERPO TÉCNICO:</strong> Acordate de
-            revisar y cambiar las indicaciones de tus{' '}
-            <strong>{maxEncargos} ojeadores</strong> cada semana según el puesto que necesites
-            reforzar.
-          </p>
-        </div>
-      )}
-
+    <div className="animate-fade-up space-y-4 sm:space-y-6">
       {/* Selector de modo de scouting */}
       <section className="retro-card overflow-hidden">
-        <div className="bg-navy-retro flex flex-wrap items-center justify-between gap-2 border-b-3 border-[#0b1528] px-4 py-3 text-white">
+        <div className="bg-navy-retro flex items-center justify-between gap-2 border-b-3 border-[#0b1528] px-3.5 py-2.5 text-white sm:px-4 sm:py-3">
           <div className="flex items-center gap-2">
-            <Search className="h-5 w-5 text-amber-300" />
-            <h2 className="font-display text-base font-black uppercase tracking-wider text-amber-300 sm:text-lg">
-              Red de Ojeadores ({maxEncargos} encargos en{' '}
-              {nombreCategoria(clubUsuario.categoria)})
+            <Search className="h-4 w-4 shrink-0 text-amber-300 sm:h-5 sm:w-5" />
+            <h2 className="font-display text-sm font-black uppercase tracking-wider text-amber-300 sm:text-lg">
+              Red de Ojeadores • {nombreCategoria(clubUsuario.categoria)}
             </h2>
           </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setModoScouting('FILTROS')}
-              className={`cursor-pointer border-2 border-[#0b1528] px-3 py-1.5 font-display text-xs font-bold uppercase ${
+          <span className="shrink-0 border border-amber-300 bg-[#0b1528] px-2 py-0.5 font-display text-[10px] font-black uppercase text-amber-300">
+            {maxEncargos} {maxEncargos === 1 ? 'Ojeador' : 'Ojeadores'}
+          </span>
+        </div>
+
+        {/* Botones visuales grandes para elegir el modo de búsqueda */}
+        <div className="grid grid-cols-2 gap-2 border-b-3 border-[#0b1528] bg-[#efe4c6] p-2.5 sm:gap-3 sm:p-3.5">
+          <button
+            type="button"
+            onClick={() => setModoScouting('FILTROS')}
+            className={`flex cursor-pointer flex-col items-center justify-center gap-1 border-3 border-[#0b1528] px-2.5 py-2.5 text-center transition-all sm:flex-row sm:gap-3 sm:px-4 sm:py-3 sm:text-left ${
+              modoScouting === 'FILTROS'
+                ? 'bg-amber-400 text-[#0b1528] shadow-[4px_4px_0px_#0b1528]'
+                : 'bg-[#fffdf7] text-slate-700 hover:bg-amber-100'
+            }`}
+          >
+            <div
+              className={`flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[#0b1528] ${
                 modoScouting === 'FILTROS'
-                  ? 'bg-amber-400 text-[#0b1528]'
-                  : 'bg-[#1c3b73] text-sky-100 hover:bg-[#244a8f]'
+                  ? 'bg-[#0f2143] text-amber-300'
+                  : 'bg-amber-200 text-[#0b1528]'
               }`}
             >
-              <span className="inline-flex items-center gap-1.5">
-                <Filter className="h-3.5 w-3.5" />
-                Encargos por Filtros ({encargosFiltros.filter((e) => e.activo).length}/{maxEncargos})
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setModoScouting('EQUIPO')}
-              className={`cursor-pointer border-2 border-[#0b1528] px-3 py-1.5 font-display text-xs font-bold uppercase ${
+              <Filter className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="font-display text-xs font-black uppercase leading-tight sm:text-sm">
+                Por Filtros
+              </div>
+              <div className="mt-0.5 text-[10px] font-bold opacity-85 sm:text-xs">
+                Activos: {encargosFiltros.filter((e) => e.activo).length}/{maxEncargos}
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setModoScouting('EQUIPO')}
+            className={`flex cursor-pointer flex-col items-center justify-center gap-1 border-3 border-[#0b1528] px-2.5 py-2.5 text-center transition-all sm:flex-row sm:gap-3 sm:px-4 sm:py-3 sm:text-left ${
+              modoScouting === 'EQUIPO'
+                ? 'bg-sky-400 text-[#0b1528] shadow-[4px_4px_0px_#0b1528]'
+                : 'bg-[#fffdf7] text-slate-700 hover:bg-sky-100'
+            }`}
+          >
+            <div
+              className={`flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[#0b1528] ${
                 modoScouting === 'EQUIPO'
-                  ? 'bg-sky-400 text-[#0b1528]'
-                  : 'bg-[#1c3b73] text-sky-100 hover:bg-[#244a8f]'
+                  ? 'bg-[#0f2143] text-sky-300'
+                  : 'bg-sky-200 text-[#0b1528]'
               }`}
             >
-              <span className="inline-flex items-center gap-1.5">
-                <Building2 className="h-3.5 w-3.5" />
-                Buscar por Equipo ({pedidosIndividuales.length}/{MAX_SCOUTING_INDIVIDUAL_SEMANAL})
-              </span>
-            </button>
-          </div>
+              <Building2 className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="font-display text-xs font-black uppercase leading-tight sm:text-sm">
+                Por Equipo
+              </div>
+              <div className="mt-0.5 text-[10px] font-bold opacity-85 sm:text-xs">
+                Pedidos: {pedidosIndividuales.length}/{MAX_SCOUTING_INDIVIDUAL_SEMANAL}
+              </div>
+            </div>
+          </button>
         </div>
 
         {modoScouting === 'FILTROS' ? (
-          <div className="space-y-4 p-4 sm:p-5">
-            <p className="text-xs font-semibold text-slate-800 sm:text-sm">
-              En tu categoría podés mantener hasta <strong>{maxEncargos} búsquedas simultáneas</strong>{' '}
-              (Primera: 3 • B Nacional: 2 • Resto: 1). Cada ojeador activo trae{' '}
-              <strong>3 a 4 jugadores nuevos</strong> por semana que coincidan con sus filtros.
+          <div className="space-y-3 p-3 sm:space-y-4 sm:p-5">
+            <p className="text-[11px] font-semibold text-slate-700 sm:text-sm">
+              Cada ojeador activo trae <strong>3 a 4 jugadores nuevos</strong> por semana según la
+              posición y nivel que elijas.
             </p>
 
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
               {encargosFiltros.map((encargo, idx) => (
                 <div
                   key={encargo.id}
-                  className={`border-3 border-[#0b1528] p-4 shadow-[4px_4px_0px_#0b1528] ${
-                    encargo.activo ? 'bg-sky-100' : 'bg-[#efe4c6]'
+                  className={`border-3 border-[#0b1528] p-3 shadow-[4px_4px_0px_#0b1528] sm:p-4 ${
+                    encargo.activo ? 'bg-[#fffdf7]' : 'bg-[#efe4c6] opacity-90'
                   }`}
                 >
                   <div className="mb-3 flex items-center justify-between gap-2 border-b-2 border-[#0b1528] pb-2">
@@ -382,9 +437,13 @@ export const MarketTab: React.FC<MarketTabProps> = ({
                       <span className="bg-navy-retro px-2 py-0.5 font-arcade text-[9px] text-amber-300">
                         OJEADOR #{idx + 1}
                       </span>
-                      {encargo.activo && (
-                        <span className="animate-badge-pulse border border-[#0b1528] bg-emerald-400 px-2 py-0.5 font-display text-[10px] font-black uppercase text-[#0b1528]">
-                          BUSCANDO
+                      {encargo.activo ? (
+                        <span className="border border-[#0b1528] bg-emerald-400 px-2 py-0.5 font-display text-[10px] font-black uppercase text-[#0b1528]">
+                          ● BUSCANDO
+                        </span>
+                      ) : (
+                        <span className="border border-[#0b1528] bg-slate-300 px-2 py-0.5 font-display text-[10px] font-bold uppercase text-slate-700">
+                          PAUSADO
                         </span>
                       )}
                     </div>
@@ -396,7 +455,7 @@ export const MarketTab: React.FC<MarketTabProps> = ({
                           activo: !encargo.activo,
                         })
                       }
-                      className={`retro-btn cursor-pointer px-3 py-1 font-display text-[11px] font-black uppercase ${
+                      className={`retro-btn cursor-pointer px-2.5 py-1 font-display text-[10px] font-black uppercase ${
                         encargo.activo
                           ? 'bg-slate-200 text-slate-800'
                           : 'bg-emerald-400 text-[#0b1528]'
@@ -406,12 +465,14 @@ export const MarketTab: React.FC<MarketTabProps> = ({
                     </button>
                   </div>
 
-                  {/* Posición */}
-                  <div className="mb-3">
-                    <div className="mb-1.5 font-display text-[11px] font-black uppercase text-slate-700">
-                      Posición:
+                  {/* Posición con colores diferenciados por línea */}
+                  <div className="mb-3.5">
+                    <div className="mb-1.5 flex items-center justify-between">
+                      <span className="font-display text-[11px] font-black uppercase tracking-wide text-[#0f2143]">
+                        1. Posición a buscar
+                      </span>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="grid grid-cols-5 gap-1.5">
                       {POSICIONES_FILTRO.map((p) => {
                         const activa = encargo.posicion === p.id;
                         return (
@@ -425,23 +486,26 @@ export const MarketTab: React.FC<MarketTabProps> = ({
                                 activo: true,
                               })
                             }
-                            className={`cursor-pointer border-2 border-[#0b1528] px-2.5 py-1 font-display text-xs font-black uppercase ${
-                              activa
-                                ? 'bg-[#0f2143] text-amber-300'
-                                : 'bg-[#f6eed8] text-[#0b1528] hover:bg-amber-200'
+                            className={`flex cursor-pointer flex-col items-center justify-center border-2 border-[#0b1528] px-1 py-1.5 transition-all ${
+                              activa ? p.activa : p.inactiva
                             }`}
                           >
-                            {p.label}
+                            <span className="font-display text-xs font-black uppercase leading-none">
+                              {p.label}
+                            </span>
+                            <span className="mt-0.5 text-[9px] font-bold leading-none opacity-85">
+                              {p.sub}
+                            </span>
                           </button>
                         );
                       })}
                     </div>
                   </div>
 
-                  {/* Valoración */}
+                  {/* Valoración aproximada con banda de color por nivel */}
                   <div>
-                    <div className="mb-1.5 font-display text-[11px] font-black uppercase text-slate-700">
-                      Valoración aproximada:
+                    <div className="mb-1.5 font-display text-[11px] font-black uppercase tracking-wide text-[#0f2143]">
+                      2. Nivel / Valoración aproximada
                     </div>
                     <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                       {RANGOS_VAL.map((r) => {
@@ -457,16 +521,34 @@ export const MarketTab: React.FC<MarketTabProps> = ({
                                 activo: true,
                               })
                             }
-                            className={`cursor-pointer border-2 border-[#0b1528] px-2 py-1.5 text-left ${
+                            className={`relative flex cursor-pointer items-center justify-between gap-1 overflow-hidden border-2 border-[#0b1528] py-1.5 pr-2 pl-3 text-left transition-all ${
                               activo
-                                ? 'bg-amber-400 text-[#0b1528]'
+                                ? 'bg-[#0f2143] text-white shadow-[2px_2px_0px_#0b1528]'
                                 : 'bg-[#f6eed8] text-[#0b1528] hover:bg-amber-100'
                             }`}
                           >
-                            <div className="font-score text-lg leading-none font-bold">
-                              {r.label}
+                            <span
+                              className={`absolute top-0 bottom-0 left-0 w-1.5 ${r.acento}`}
+                            />
+                            <div className="min-w-0">
+                              <div
+                                className={`font-score text-lg leading-none font-bold ${
+                                  activo ? 'text-amber-300' : 'text-[#0b1528]'
+                                }`}
+                              >
+                                {r.label}
+                              </div>
+                              <div
+                                className={`mt-0.5 truncate text-[10px] font-bold ${
+                                  activo ? 'text-sky-200' : 'text-slate-600'
+                                }`}
+                              >
+                                {r.desc}
+                              </div>
                             </div>
-                            <div className="text-[10px] font-bold text-slate-700">{r.desc}</div>
+                            {activo && (
+                              <Check className="h-4 w-4 shrink-0 text-emerald-400" />
+                            )}
                           </button>
                         );
                       })}
