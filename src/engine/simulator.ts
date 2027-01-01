@@ -40,8 +40,9 @@ interface FuerzaEquipo {
 
 function valoracionEfectivaJugador(j: Jugador, fueraDePuesto: boolean): number {
   let val = j.valoracion;
-  if (j.noDisponible) val -= 2.5;
-  if (fueraDePuesto) val -= 0.65;
+  if (j.noDisponible) val -= 3.0;
+  // Fuera de su posición prácticamente no rinde (-65% de efectividad, hundiendo esa línea del equipo)
+  if (fueraDePuesto) val = val * 0.35;
   if (j.energia < 60) val -= 1.15;
   else if (j.energia < 80) val -= 0.45;
   return Math.max(1.0, val);
@@ -127,13 +128,16 @@ function calcularFuerzaEquipo(
 }
 
 function elegirGoleador(titulares: Jugador[]): Jugador {
+  // Los delanteros y los jugadores de mayor valoración concentran la gran mayoría de los goles
   const pesos = titulares.map((j) => {
     let base = 1;
-    if (j.posicion === 'DEL') base = 6.5;
-    else if (j.posicion === 'MED') base = 3.0;
-    else if (j.posicion === 'DEF') base = 0.9;
-    else base = 0.05;
-    return base * (0.6 + j.valoracion / 10);
+    if (j.posicion === 'DEL') base = 11.5;
+    else if (j.posicion === 'MED') base = 2.3;
+    else if (j.posicion === 'DEF') base = 0.55;
+    else base = 0.01;
+
+    const factorCalidad = Math.pow(Math.max(1, j.valoracion) / 5.0, 3.2);
+    return base * factorCalidad;
   });
 
   const total = pesos.reduce((a, b) => a + b, 0);
@@ -309,15 +313,29 @@ function procesarPostPartidoPlantel(
         }
       }
 
-      // 4. Progresión leve según edad y resultado
+      // 4. Progresión/regresión realista según edad y resultado (solo para quienes JUEGAN)
       let probSubir = 0;
       let probBajar = 0;
-      if (jugador.edad <= 23) {
-        probSubir = resultado === 'VICTORIA' ? 0.16 : resultado === 'EMPATE' ? 0.09 : 0.04;
-      } else if (jugador.edad <= 28) {
-        probSubir = resultado === 'VICTORIA' ? 0.07 : 0.02;
-      } else if (jugador.edad >= 33) {
-        probBajar = resultado === 'DERROTA' ? 0.11 : 0.05;
+
+      if (jugador.edad <= 21) {
+        // Juveniles que juegan de titular crecen rápido (+0.3 a +0.5 en un torneo)
+        probSubir = resultado === 'VICTORIA' ? 0.38 : resultado === 'EMPATE' ? 0.26 : 0.14;
+      } else if (jugador.edad <= 25) {
+        // Jóvenes en ascenso (ej. 22-25 años) crecen bien si tienen continuidad
+        probSubir = resultado === 'VICTORIA' ? 0.30 : resultado === 'EMPATE' ? 0.20 : 0.10;
+      } else if (jugador.edad <= 30) {
+        // Edad plena: leve suba si ganan, leve baja si pierden
+        probSubir = resultado === 'VICTORIA' ? 0.15 : resultado === 'EMPATE' ? 0.06 : 0;
+        probBajar = resultado === 'DERROTA' ? 0.05 : 0;
+      } else if (jugador.edad === 31) {
+        probSubir = resultado === 'VICTORIA' ? 0.08 : 0;
+        probBajar = resultado === 'DERROTA' ? 0.08 : 0.03;
+      } else if (jugador.edad <= 33) {
+        // Veteranos (+32): empiezan a bajar gradualmente
+        probBajar = resultado === 'DERROTA' ? 0.16 : resultado === 'EMPATE' ? 0.11 : 0.06;
+      } else {
+        // Muy veteranos (34+): desgaste notorio por edad
+        probBajar = resultado === 'DERROTA' ? 0.26 : resultado === 'EMPATE' ? 0.18 : 0.12;
       }
 
       const roll = Math.random();
@@ -341,8 +359,19 @@ function procesarPostPartidoPlantel(
         }
       }
     } else {
-      // Suplentes recuperan energía
-      jugador.ajustarEnergia(20);
+      // Un partido completo en el banco recupera al jugador al 100%
+      jugador.energia = 100;
+      // Quien no juega se mantiene (solo veteranos 34+ pueden bajar levemente por inactividad/edad)
+      if (jugador.edad >= 34 && Math.random() < 0.09) {
+        const delta = jugador.aplicarCambioValoracion(-0.1);
+        if (delta !== 0 && registrarEventos) {
+          progresiones.push({
+            jugadorNombre: jugador.nombre,
+            delta,
+            nuevaValoracion: jugador.valoracion,
+          });
+        }
+      }
     }
 
     // Bonus de enfoque Recuperación para todo el plantel
@@ -399,23 +428,18 @@ function calcularBalanceEconomico(
       operativoPolicial =
         Math.round((baseOperativo + espectadoresEstimados * varOperativo) / 100) * 100;
 
-      const precioEntrada =
-        club.categoria === 'PRIMERA'
-          ? 14
-          : club.categoria === 'B_NACIONAL'
-            ? 4.2
-            : club.categoria === 'B_METRO'
-              ? 3.5
-              : 3.0;
-
-      // Ingreso por entradas + cuota social/socios de partido (positivo de local salvo abajo, sin inflar la caja)
-      const brutoEntradas = espectadoresEstimados * precioEntrada;
-      const pisoPorCampana = peleandoDescenso
-        ? masaSalarial * 0.88
-        : (masaSalarial * 1.48 + operativoPolicial) * (1.08 - relPos * 0.22);
+      // Balance equilibrado: 1 fecha de local compensa sueldos + operativo + 1 viaje de visitante.
+      // Así, sin comprar ni vender, el club termina la temporada con un presupuesto similar al inicial
+      // (leve superávit si pelea arriba, leve déficit si pelea descenso).
+      const costoViajeRef = COSTO_VIAJE_POR_CATEGORIA[club.categoria];
+      const baseEquilibrio = masaSalarial * 2 + operativoPolicial + costoViajeRef;
+      const factorCampana = peleandoDescenso
+        ? 0.93
+        : Math.max(0.97, 1.05 - relPos * 0.08);
+      const factorTribuna = 0.98 + ocupacion * 0.05;
 
       recaudacionEntradas =
-        Math.round(Math.max(brutoEntradas, pisoPorCampana) / 100) * 100;
+        Math.round((baseEquilibrio * factorCampana * factorTribuna) / 100) * 100;
     }
   } else {
     costoViaje = COSTO_VIAJE_POR_CATEGORIA[club.categoria];

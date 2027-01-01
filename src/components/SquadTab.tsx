@@ -1,14 +1,45 @@
-import React, { useState } from 'react';
-import { AlertTriangle, Ban, Cross, Users, Wallet } from 'lucide-react';
-import { Club, type Posicion } from '../models';
+import React, { useMemo, useState } from 'react';
+import { AlertTriangle, Ban, Cross, Tag, Target, Users, Wallet } from 'lucide-react';
+import { Club, type Partido, type Posicion } from '../models';
+import { soundEngine } from '../engine';
 import { badgePosicion, estiloEstadoFisico, formatearPlata } from './uiHelpers';
 
 interface SquadTabProps {
   club: Club;
   titularesIds: string[];
+  partidos: Partido[];
+  semanaCalendario: number;
+  onToggleTransferible: (jugadorId: string) => void;
 }
 
 const FILTROS: ('TODOS' | Posicion)[] = ['TODOS', 'ARQ', 'DEF', 'MED', 'DEL'];
+
+function formatearContratoRestante(
+  aniosContrato: number,
+  semanaCalendario: number,
+  esPrestamo?: boolean
+): { texto: string; porVencer: boolean } {
+  const mesTranscurrido = Math.min(11, Math.floor((Math.max(1, semanaCalendario) - 1) / 4));
+  const meses = Math.max(1, aniosContrato * 12 - mesTranscurrido);
+  const porVencer = meses <= 4;
+
+  let texto: string;
+  if (meses < 12) {
+    texto = `${meses} ${meses === 1 ? 'mes' : 'meses'}`;
+  } else {
+    const a = Math.floor(meses / 12);
+    const m = meses % 12;
+    texto =
+      m === 0
+        ? `${a} ${a === 1 ? 'año' : 'años'}`
+        : `${a} ${a === 1 ? 'año' : 'años'} ${m}m`;
+  }
+
+  return {
+    texto: esPrestamo ? `Prést. (${texto})` : texto,
+    porVencer,
+  };
+}
 
 function formatearPlataCorta(monto: number): string {
   const abs = Math.abs(monto);
@@ -17,8 +48,39 @@ function formatearPlataCorta(monto: number): string {
   return `$${monto}`;
 }
 
-export const SquadTab: React.FC<SquadTabProps> = ({ club }) => {
+export const SquadTab: React.FC<SquadTabProps> = ({
+  club,
+  partidos,
+  semanaCalendario,
+  onToggleTransferible,
+}) => {
   const [filtro, setFiltro] = useState<'TODOS' | Posicion>('TODOS');
+  const transferiblesCount = club.plantel.filter((j) => j.esTransferible).length;
+
+  const topGoleadores = useMemo(() => {
+    const mapa = new Map<string, { id: string; nombre: string; posicion?: Posicion; goles: number }>();
+    for (const p of partidos) {
+      if (!p.jugado || !p.goleadores) continue;
+      for (const g of p.goleadores) {
+        if (g.clubId !== club.id) continue;
+        const existente = mapa.get(g.jugadorId);
+        if (existente) {
+          existente.goles += 1;
+        } else {
+          const jug = club.obtenerJugador(g.jugadorId);
+          mapa.set(g.jugadorId, {
+            id: g.jugadorId,
+            nombre: jug?.nombre ?? g.jugadorNombre,
+            posicion: jug?.posicion,
+            goles: 1,
+          });
+        }
+      }
+    }
+    return [...mapa.values()]
+      .sort((a, b) => b.goles - a.goles || a.nombre.localeCompare(b.nombre))
+      .slice(0, 5);
+  }, [partidos, club]);
 
   const ordenPos: Record<Posicion, number> = { ARQ: 0, DEF: 1, MED: 2, DEL: 3 };
   const jugadores = [...club.plantel]
@@ -88,12 +150,74 @@ export const SquadTab: React.FC<SquadTabProps> = ({ club }) => {
         </div>
       </div>
 
+      {/* Tabla de Goleadores del Equipo (Top 5) */}
+      <section className="retro-card overflow-hidden">
+        <div className="bg-navy-retro flex items-center justify-between border-b-3 border-[#0b1528] px-3.5 py-2 text-white sm:px-4 sm:py-2.5">
+          <h2 className="flex items-center gap-1.5 font-display text-xs font-black uppercase tracking-wider text-amber-300 sm:text-sm">
+            <Target className="h-4 w-4 text-emerald-400" />
+            Goleadores del Equipo (Top 5)
+          </h2>
+          <span className="border border-sky-400 bg-[#0b1528] px-2 py-0.5 font-display text-[9px] font-bold uppercase text-sky-200">
+            Temporada actual
+          </span>
+        </div>
+
+        {topGoleadores.length === 0 ? (
+          <div className="bg-[#f6eed8] px-3.5 py-2.5 text-xs font-semibold text-slate-600">
+            Todavía no hay goles convertidos en el torneo. Apenas mojen tus jugadores van a aparecer acá.
+          </div>
+        ) : (
+          <div className="divide-y-2 divide-[#0b1528]/15 bg-[#f6eed8]">
+            {topGoleadores.map((g, idx) => (
+              <div
+                key={g.id}
+                className={`flex items-center justify-between gap-2 px-3 py-1.5 sm:px-4 sm:py-2 ${
+                  idx === 0 ? 'bg-amber-100/80' : ''
+                }`}
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center border-2 border-[#0b1528] font-display text-xs font-black ${
+                      idx === 0
+                        ? 'bg-amber-400 text-[#0b1528]'
+                        : 'bg-[#0f2143] text-amber-300'
+                    }`}
+                  >
+                    {idx + 1}°
+                  </span>
+                  {g.posicion && (
+                    <span
+                      className={`shrink-0 border border-[#0b1528] px-1 py-0.2 font-display text-[9px] font-bold ${badgePosicion(
+                        g.posicion
+                      )}`}
+                    >
+                      {g.posicion}
+                    </span>
+                  )}
+                  <span className="truncate font-display text-xs font-black text-[#0b1528] sm:text-sm">
+                    {g.nombre}
+                  </span>
+                </div>
+                <span className="shrink-0 border-2 border-[#0b1528] bg-[#0f2143] px-2 py-0.5 font-score text-lg leading-none font-bold text-amber-300 sm:text-xl">
+                  ⚽ {g.goles}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Nómina Oficial (sin scroll horizontal en móvil + tabla limpia en desktop) */}
       <section className="retro-card overflow-hidden">
         <div className="bg-navy-retro flex flex-wrap items-center justify-between gap-2.5 border-b-3 border-[#0b1528] px-3.5 py-3 text-white sm:px-4">
-          <h2 className="font-display text-sm font-black uppercase tracking-wider text-amber-300 sm:text-base">
-            Nómina Oficial — {club.nombre}
-          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-display text-sm font-black uppercase tracking-wider text-amber-300 sm:text-base">
+              Nómina Oficial — {club.nombre}
+            </h2>
+            <span className="border border-amber-300 bg-orange-600 px-1.5 py-0.5 font-display text-[10px] font-black uppercase text-white">
+              {transferiblesCount}/3 en venta
+            </span>
+          </div>
           <div className="flex flex-wrap gap-1">
             {FILTROS.map((f) => (
               <button
@@ -116,12 +240,17 @@ export const SquadTab: React.FC<SquadTabProps> = ({ club }) => {
         <div className="divide-y-2 divide-[#0b1528]/15 md:hidden">
           {jugadores.map((j) => {
             const fisico = estiloEstadoFisico(j.estadoFisico);
+            const contrato = formatearContratoRestante(
+              j.aniosContrato,
+              semanaCalendario,
+              j.esPrestamo
+            );
             return (
               <div
                 key={j.id}
                 className={`px-3 py-2.5 ${j.estaLesionado ? 'bg-rose-100/80' : 'bg-[#f6eed8]'}`}
               >
-                {/* Fila 1: Posición, Nombre, Edad, Valoración */}
+                {/* Fila 1: Posición, Nombre, Contrato, Edad, Valoración */}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <span
@@ -136,17 +265,23 @@ export const SquadTab: React.FC<SquadTabProps> = ({ club }) => {
                         <span className="truncate font-display text-sm font-black leading-tight text-[#0b1528]">
                           {j.nombre}
                         </span>
-                        {j.esPrestamo && (
-                          <span className="border border-[#0b1528] bg-sky-300 px-1 font-display text-[8px] font-black uppercase text-[#0b1528]">
-                            PRÉST.
-                          </span>
-                        )}
+                        <span
+                          className={`border border-[#0b1528] px-1 font-display text-[8px] font-black uppercase ${
+                            j.esPrestamo
+                              ? 'bg-sky-300 text-[#0b1528]'
+                              : contrato.porVencer
+                                ? 'bg-rose-200 text-rose-950'
+                                : 'bg-white text-slate-700'
+                          }`}
+                        >
+                          {contrato.texto}
+                        </span>
                       </div>
                     </div>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className="text-[11px] font-bold text-slate-600">{j.edad}a</span>
+                    <span className="text-[11px] font-bold text-slate-600">{j.edad} años</span>
                     <span className="min-w-[38px] border-2 border-[#0b1528] bg-amber-300 px-1.5 py-0.5 text-center font-score text-lg leading-none font-bold text-[#0b1528]">
                       {j.valoracion.toFixed(1)}
                     </span>
@@ -186,9 +321,30 @@ export const SquadTab: React.FC<SquadTabProps> = ({ club }) => {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2.5 font-score text-base leading-none font-bold">
+                  <div className="flex items-center gap-2 font-score text-base leading-none font-bold">
                     <span className="text-slate-800">{formatearPlataCorta(j.valorMercado)}</span>
                     <span className="text-rose-700">{formatearPlataCorta(j.salarioSemanal)}/s</span>
+                    {!j.esPrestamo && (
+                      <button
+                        type="button"
+                        disabled={!j.esTransferible && transferiblesCount >= 3}
+                        onClick={() => {
+                          soundEngine.playClick();
+                          onToggleTransferible(j.id);
+                        }}
+                        title="Podés marcar hasta 3 jugadores como transferibles a la vez"
+                        className={`inline-flex items-center gap-0.5 border border-[#0b1528] px-1.5 py-0.5 font-display text-[9px] font-black uppercase ${
+                          j.esTransferible
+                            ? 'cursor-pointer bg-orange-500 text-white'
+                            : transferiblesCount >= 3
+                              ? 'cursor-not-allowed bg-slate-200 text-slate-400'
+                              : 'cursor-pointer bg-white text-slate-700 hover:bg-amber-200'
+                        }`}
+                      >
+                        <Tag className="h-2.5 w-2.5" />
+                        {j.esTransferible ? 'En venta' : 'Vender'}
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -205,14 +361,21 @@ export const SquadTab: React.FC<SquadTabProps> = ({ club }) => {
                 <th className="px-3 py-2.5">Jugador</th>
                 <th className="px-2 py-2.5 text-center">Edad</th>
                 <th className="px-2 py-2.5 text-center">Val.</th>
+                <th className="px-2 py-2.5 text-center">Contrato</th>
                 <th className="px-3 py-2.5">Estado Físico / Médico</th>
                 <th className="px-3 py-2.5 text-right">Valor Mercado</th>
                 <th className="px-3 py-2.5 text-right">Salario Sem.</th>
+                <th className="px-2 py-2.5 text-center">Mercado</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-300">
               {jugadores.map((j) => {
                 const fisico = estiloEstadoFisico(j.estadoFisico);
+                const contrato = formatearContratoRestante(
+                  j.aniosContrato,
+                  semanaCalendario,
+                  j.esPrestamo
+                );
 
                 return (
                   <tr
@@ -251,6 +414,19 @@ export const SquadTab: React.FC<SquadTabProps> = ({ club }) => {
                         {j.valoracion.toFixed(1)}
                       </span>
                     </td>
+                    <td className="px-2 py-2 text-center">
+                      <span
+                        className={`inline-block whitespace-nowrap border border-[#0b1528] px-1.5 py-0.5 font-display text-[11px] font-bold uppercase ${
+                          j.esPrestamo
+                            ? 'bg-sky-200 text-[#0b1528]'
+                            : contrato.porVencer
+                              ? 'bg-rose-200 text-rose-950'
+                              : 'bg-white text-slate-800'
+                        }`}
+                      >
+                        {contrato.texto}
+                      </span>
+                    </td>
                     <td className="px-3 py-2">
                       {j.estaSancionado ? (
                         <span className="inline-flex items-center gap-1.5 border-2 border-[#0b1528] bg-amber-400 px-2 py-0.5 font-display text-xs font-black uppercase text-[#0b1528]">
@@ -286,6 +462,31 @@ export const SquadTab: React.FC<SquadTabProps> = ({ club }) => {
                     </td>
                     <td className="px-3 py-2 text-right font-score text-lg font-bold text-rose-700">
                       {formatearPlata(j.salarioSemanal)}
+                    </td>
+                    <td className="px-2 py-2 text-center">
+                      {j.esPrestamo ? (
+                        <span className="text-[10px] font-bold uppercase text-slate-400">—</span>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={!j.esTransferible && transferiblesCount >= 3}
+                          onClick={() => {
+                            soundEngine.playClick();
+                            onToggleTransferible(j.id);
+                          }}
+                          title="Podés marcar hasta 3 jugadores como transferibles a la vez"
+                          className={`inline-flex items-center gap-1 border-2 border-[#0b1528] px-2 py-0.5 font-display text-[10px] font-black uppercase transition-colors ${
+                            j.esTransferible
+                              ? 'cursor-pointer bg-orange-500 text-white'
+                              : transferiblesCount >= 3
+                                ? 'cursor-not-allowed bg-slate-200 text-slate-400'
+                                : 'cursor-pointer bg-white text-slate-700 hover:bg-amber-200'
+                          }`}
+                        >
+                          <Tag className="h-3 w-3" />
+                          {j.esTransferible ? 'Transferible' : 'Vender'}
+                        </button>
+                      )}
                     </td>
                   </tr>
                 );

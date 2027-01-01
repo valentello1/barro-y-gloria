@@ -521,6 +521,35 @@ const CLASICOS_PRIMERA: [string, string][] = [
   ['lanus', 'banfield'],
   ['independ-rivadavia', 'gimnasia-mza'],
   ['velez', 'platense'],
+  ['instituto-cordoba', 'estudiantes-de-rio-cuarto'],
+  ['tigre', 'defensa'],
+  ['argentinos', 'barracas'],
+  ['union', 'atletico-tuc'],
+  ['sarmiento', 'aldosivi'],
+  ['central-cordoba-de-santiago', 'riestra'],
+];
+
+// Clásicos del Ascenso (si ambos clubes están en la misma categoría, se marcan como rivales clásicos)
+const CLASICOS_ASCENSO: [string, string][] = [
+  ['chacarita', 'atlanta'],
+  ['nueva-chicago', 'all-boys'],
+  ['almirante-brown', 'deportivo-moron'],
+  ['quilmes', 'temperley'],
+  ['ferro', 'almagro'],
+  ['san-martin-s-j', 'godoy-cruz'],
+  ['san-martin-tuc', 'gimnasia-y-tiro'],
+  ['atletico-mitre', 'club-atletico-guemes'],
+  ['defensores-de-belgrano', 'ca-estudiantes'],
+  ['los-andes', 'san-miguel'],
+  ['colon', 'patronato'],
+  ['racing-cordoba', 'deportivo-maipu'],
+  ['deportivo-madryn', 'tristan-suarez'],
+  ['brown-de-adrogue', 'arsenal-sarandi'],
+  ['talleres-remedios', 'dock-sud'],
+  ['deportivo-laferrere', 'deportivo-merlo'],
+  ['excursionistas', 'comunicaciones'],
+  ['villa-dalmine', 'flandria'],
+  ['argentino-quilmes', 'villa-san-carlos'],
 ];
 
 function asignarZonasYClasicos(clubes: ClubData[]): ClubData[] {
@@ -566,14 +595,47 @@ function asignarZonasYClasicos(clubes: ClubData[]): ClubData[] {
     }
   }
 
-  // 2. B_NACIONAL: 2 Zonas (A y B) equilibradas
-  porCategoria.B_NACIONAL.forEach((c, idx) => {
-    if (!c.zona || (c.zona !== 'A' && c.zona !== 'B')) {
-      c.zona = idx % 2 === 0 ? 'A' : 'B';
+  // 2. B_NACIONAL: 2 Zonas (A y B) equilibradas (poniendo clásicos en la misma zona para que se crucen!)
+  const mapaBN = new Map(porCategoria.B_NACIONAL.map((c) => [c.id, c]));
+  const asignadosBN = new Set<string>();
+  let bnA = 0;
+  let bnB = 0;
+  for (const [idA, idB] of CLASICOS_ASCENSO) {
+    const cA = mapaBN.get(idA);
+    const cB = mapaBN.get(idB);
+    if (cA && cB) {
+      const z: ZonaLiga = bnA <= bnB ? 'A' : 'B';
+      cA.zona = z;
+      cB.zona = z;
+      cA.rivalClasicoId = cB.id;
+      cB.rivalClasicoId = cA.id;
+      asignadosBN.add(cA.id);
+      asignadosBN.add(cB.id);
+      if (z === 'A') bnA += 2;
+      else bnB += 2;
     }
-  });
+  }
+  for (const c of porCategoria.B_NACIONAL) {
+    if (asignadosBN.has(c.id)) continue;
+    if (bnA <= bnB) {
+      c.zona = 'A';
+      bnA++;
+    } else {
+      c.zona = 'B';
+      bnB++;
+    }
+  }
 
-  // 3. B_METRO: Zona única
+  // 3. B_METRO: Zona única + asignación de rivales clásicos
+  const mapaBM = new Map(porCategoria.B_METRO.map((c) => [c.id, c]));
+  for (const [idA, idB] of CLASICOS_ASCENSO) {
+    const cA = mapaBM.get(idA);
+    const cB = mapaBM.get(idB);
+    if (cA && cB) {
+      cA.rivalClasicoId = cB.id;
+      cB.rivalClasicoId = cA.id;
+    }
+  }
   porCategoria.B_METRO.forEach((c) => {
     c.zona = 'UNICA';
   });

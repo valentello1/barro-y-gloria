@@ -158,9 +158,14 @@ export const MarketBulletinModal: React.FC<MarketBulletinModalProps> = ({
                       >
                         {of.posicion}
                       </span>
-                      <span className="font-display text-lg font-black text-[#0b1528]">
-                        {of.jugadorNombre}
-                      </span>
+                      <div className="min-w-0">
+                        <div className="truncate font-display text-base font-black leading-tight text-[#0b1528] sm:text-lg">
+                          {of.jugadorNombre}
+                        </div>
+                        <div className="text-[11px] font-bold text-slate-700">
+                          {of.edad} años
+                        </div>
+                      </div>
                       <span className="ml-auto border-2 border-[#0b1528] bg-amber-300 px-2 py-0.5 font-score text-xl leading-none font-bold">
                         {of.valoracion.toFixed(1)}
                       </span>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   Banknote,
@@ -22,6 +23,8 @@ import {
 } from 'lucide-react';
 import {
   Club,
+  MAX_TEMPORADAS_CARRERA,
+  TEMPORADA_INICIAL,
   type BoletinMercadoSemanal,
   type ConfigTactica,
   type EncargoScoutingFiltros,
@@ -32,6 +35,7 @@ import {
   type OfertaJugador,
   type Partido,
   type PedidoScoutingIndividual,
+  type RegistroTemporadaDT,
   type ReporteScouting,
   type ResumenFechaUsuario,
   type ResumenFinTemporada,
@@ -44,12 +48,20 @@ import {
   nombreCategoria,
   obtenerPosicionClub,
   soundEngine,
+  type JuvenilSubidoInfo,
 } from '../engine';
 import { AssistantCoachModal } from './AssistantCoachModal';
+import { CareerEndModal } from './CareerEndModal';
+import { ClasicoBanderazoModal } from './ClasicoBanderazoModal';
+import { ClasicoResultadoModal, type ConsecuenciaClasico } from './ClasicoResultadoModal';
 import { ClubCrest } from './ClubCrest';
 import { ClubIntroModal } from './ClubIntroModal';
+import { ConfettiRain } from './ConfettiRain';
+import { ContractRenewalModal } from './ContractRenewalModal';
+import { FastForwardSummaryModal, type ResumenBloqueFechas } from './FastForwardSummaryModal';
 import { MarketBulletinModal } from './MarketBulletinModal';
 import { MarketTab } from './MarketTab';
+import { PlayoffsBracketModal } from './PlayoffsBracketModal';
 import { PostMatchModal } from './PostMatchModal';
 import { RandomEventModal } from './RandomEventModal';
 import { SackedModal } from './SackedModal';
@@ -57,6 +69,7 @@ import { SeasonSummaryModal } from './SeasonSummaryModal';
 import { SquadTab } from './SquadTab';
 import { StandingsFixtureTab } from './StandingsFixtureTab';
 import { TacticsTab } from './TacticsTab';
+import { YouthPromotionModal } from './YouthPromotionModal';
 import { etiquetaObjetivo, formatearPlata, textoContraste } from './uiHelpers';
 
 type TabActiva = 'TACTICA' | 'PLANTEL' | 'TABLA' | 'SCOUTING' | 'OFERTAS';
@@ -68,12 +81,24 @@ interface DashboardProps {
   clubUsuarioId: string;
   partidos: Partido[];
   temporadaActual: number;
+  semestrePrimera: 'APERTURA' | 'CLAUSURA';
+  offsetFechaClausura: number;
   semanaCalendario: number;
   fechaTorneo: number;
   totalFechas: number;
+  enVentanaMercado: boolean;
+  esMercadoInvierno: boolean;
+  semanaMercadoActual: number;
+  totalSemanasMercado: number;
+  fechaMitadTemporada: number | null;
   tactica: ConfigTactica;
   estadoPostTemporada: EstadoPostTemporada | null;
   resumenFinTemporada: ResumenFinTemporada | null;
+  mostrarRenovaciones: boolean;
+  juvenilesSubidosAviso: JuvenilSubidoInfo[];
+  mostrarFinCarrera: boolean;
+  historialCarrera: RegistroTemporadaDT[];
+  statsCarrera: { g: number; e: number; p: number };
   derrotasConsecutivas: number;
   partidosSinGanar: number;
   mostrarConsejoAyudante: boolean;
@@ -82,20 +107,27 @@ interface DashboardProps {
   eventoAleatorioActual: EventoAleatorio | null;
   modificadoresEvento: ModificadoresFechaEvento;
   ultimoResumen: ResumenFechaUsuario | null;
+  resumenBloque: ResumenBloqueFechas | null;
+  consecuenciaClasico: ConsecuenciaClasico | null;
   boletinMercadoActual: BoletinMercadoSemanal | null;
   reportesScouting: ReporteScouting[];
   ofertasRecibidas: OfertaJugador[];
   encargosFiltros: EncargoScoutingFiltros[];
   pedidosIndividuales: PedidoScoutingIndividual[];
+  banderazosAplicados: string[];
+  onAplicarBanderazoClasico: (partidoId: string) => void;
   onCambiarTactica: (nueva: ConfigTactica) => void;
   onActualizarEncargoFiltros: (indice: number, nuevo: EncargoScoutingFiltros) => void;
   onTogglePedidoIndividual: (pedido: PedidoScoutingIndividual) => void;
   onAvanzarSemanaMercado: () => void;
   onSaltearMercado: () => void;
   onSimularFecha: () => void;
+  onAdelantarFechasBNacional: (cantidad?: number) => void;
   onJugarRondaPostTemporada: () => void;
   onCerrarTemporada: () => void;
   onSiguienteTemporada: () => void;
+  onConfirmarRenovaciones: (renovados: Record<string, { salarioSemanal: number; aniosContrato: number }>) => void;
+  onCerrarJuvenilesSubidos: () => void;
   onAceptarOferta: (ofertaId: string) => void;
   onRechazarOferta: (ofertaId: string) => void;
   onFicharJugador: (params: {
@@ -108,8 +140,12 @@ interface DashboardProps {
   onCerrarIntroClub: () => void;
   onCerrarConsejoAyudante: () => void;
   onResolverEventoAleatorio: (opcionId?: string) => void;
+  onToggleTransferible: (jugadorId: string) => void;
   onCerrarResumen: () => void;
+  onCerrarResumenBloque: () => void;
+  onCerrarConsecuenciaClasico: () => void;
   onNuevaCarreraTrasDespido: () => void;
+  onReiniciarCarreraCompleta: () => void;
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({
@@ -119,12 +155,24 @@ export const Dashboard: React.FC<DashboardProps> = ({
   clubUsuarioId,
   partidos,
   temporadaActual,
+  semestrePrimera,
+  offsetFechaClausura,
   semanaCalendario,
   fechaTorneo,
   totalFechas,
+  enVentanaMercado,
+  esMercadoInvierno,
+  semanaMercadoActual,
+  totalSemanasMercado,
+  fechaMitadTemporada,
   tactica,
   estadoPostTemporada,
   resumenFinTemporada,
+  mostrarRenovaciones,
+  juvenilesSubidosAviso,
+  mostrarFinCarrera,
+  historialCarrera,
+  statsCarrera,
   derrotasConsecutivas,
   partidosSinGanar,
   mostrarConsejoAyudante,
@@ -133,20 +181,27 @@ export const Dashboard: React.FC<DashboardProps> = ({
   eventoAleatorioActual,
   modificadoresEvento,
   ultimoResumen,
+  resumenBloque,
+  consecuenciaClasico,
   boletinMercadoActual,
   reportesScouting,
   ofertasRecibidas,
   encargosFiltros,
   pedidosIndividuales,
+  banderazosAplicados,
+  onAplicarBanderazoClasico,
   onCambiarTactica,
   onActualizarEncargoFiltros,
   onTogglePedidoIndividual,
   onAvanzarSemanaMercado,
   onSaltearMercado,
   onSimularFecha,
+  onAdelantarFechasBNacional,
   onJugarRondaPostTemporada,
   onCerrarTemporada,
   onSiguienteTemporada,
+  onConfirmarRenovaciones,
+  onCerrarJuvenilesSubidos,
   onAceptarOferta,
   onRechazarOferta,
   onFicharJugador,
@@ -154,13 +209,37 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onCerrarIntroClub,
   onCerrarConsejoAyudante,
   onResolverEventoAleatorio,
+  onToggleTransferible,
   onCerrarResumen,
+  onCerrarResumenBloque,
+  onCerrarConsecuenciaClasico,
   onNuevaCarreraTrasDespido,
+  onReiniciarCarreraCompleta,
 }) => {
   const [tab, setTab] = useState<TabActiva>('TACTICA');
   const [audioMuted, setAudioMuted] = useState<boolean>(() => soundEngine.isMuted());
+  const [mostrarModalLlave, setMostrarModalLlave] = useState<boolean>(false);
+  const [ultimaRondaAnunciada, setUltimaRondaAnunciada] = useState<string | null>(null);
+  const [confirmarAdelanto, setConfirmarAdelanto] = useState<boolean>(false);
 
   useEffect(() => soundEngine.subscribe(setAudioMuted), []);
+
+  // Abrir automáticamente el modal de máxima tensión al entrar a cada ronda eliminatoria (Octavos, Cuartos, Semis, Final)
+  useEffect(() => {
+    if (
+      estadoPostTemporada &&
+      estadoPostTemporada.cruceUsuario &&
+      !ultimoResumen &&
+      !motivoDespido
+    ) {
+      const claveRonda = `${temporadaActual}_${semestrePrimera}_${estadoPostTemporada.fase}_${estadoPostTemporada.cruceUsuario.localId}_${estadoPostTemporada.cruceUsuario.visitanteId}`;
+      if (claveRonda !== ultimaRondaAnunciada) {
+        setUltimaRondaAnunciada(claveRonda);
+        setMostrarModalLlave(true);
+        soundEngine.playEvento();
+      }
+    }
+  }, [estadoPostTemporada, ultimoResumen, motivoDespido, temporadaActual, semestrePrimera, ultimaRondaAnunciada]);
 
   const cambiarTab = (nueva: TabActiva) => {
     if (nueva !== tab) soundEngine.playTab();
@@ -232,9 +311,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
   );
   const posicion = obtenerPosicionClub(tablaCategoria, clubUsuarioId);
 
-  const enVentanaMercado = semanaCalendario <= SEMANAS_MERCADO_INICIAL;
   const temporadaTerminada = !enVentanaMercado && fechaTorneo > totalFechas;
   const etiquetaSemanaMes = formatearSemanaMes(semanaCalendario);
+  const esClausuraPrimera =
+    clubUsuario.categoria === 'PRIMERA' &&
+    semestrePrimera === 'CLAUSURA' &&
+    offsetFechaClausura > 0;
+  const fechaVisible = esClausuraPrimera
+    ? Math.max(1, fechaTorneo - offsetFechaClausura)
+    : fechaTorneo;
+  const totalFechasVisible = esClausuraPrimera
+    ? Math.max(1, totalFechas - offsetFechaClausura)
+    : totalFechas;
 
   const proximoPartido =
     !enVentanaMercado && !temporadaTerminada
@@ -253,13 +341,51 @@ export const Dashboard: React.FC<DashboardProps> = ({
     : null;
   const rival = rivalId ? clubes.find((c) => c.id === rivalId) : null;
   const esLocalProximo = proximoPartido?.localId === clubUsuarioId;
+  const esClasicoActual = Boolean(
+    proximoPartido &&
+      rival &&
+      (proximoPartido.esClasico || rival.id === clubUsuario.rivalClasicoId)
+  );
+
+  // Aviso anticipado si la SIGUIENTE fecha (fechaTorneo + 1) es un Clásico
+  const partidoSiguiente =
+    !enVentanaMercado && fechaTorneo + 1 <= totalFechas
+      ? partidos.find(
+          (p) =>
+            p.fecha === fechaTorneo + 1 &&
+            p.categoria === clubUsuario.categoria &&
+            (p.localId === clubUsuarioId || p.visitanteId === clubUsuarioId)
+        )
+      : undefined;
+  const rivalSiguienteId = partidoSiguiente
+    ? partidoSiguiente.localId === clubUsuarioId
+      ? partidoSiguiente.visitanteId
+      : partidoSiguiente.localId
+    : null;
+  const rivalSiguiente = rivalSiguienteId ? clubes.find((c) => c.id === rivalSiguienteId) : null;
+  const proximoEsClasicoSiguiente = Boolean(
+    partidoSiguiente &&
+      rivalSiguiente &&
+      (partidoSiguiente.esClasico || rivalSiguiente.id === clubUsuario.rivalClasicoId)
+  );
+
+  const mostrarModalBanderazoClasico = Boolean(
+    esClasicoActual &&
+      proximoPartido &&
+      rival &&
+      !banderazosAplicados.includes(proximoPartido.id) &&
+      !ultimoResumen &&
+      !motivoDespido &&
+      !mostrarIntroClub &&
+      !boletinMercadoActual
+  );
 
   const hayLesionadoTitular = tactica.titularesIds.some(
     (id) => clubUsuario.obtenerJugador(id)?.noDisponible
   );
 
   const textoHeader = textoContraste(clubUsuario.colorPrimario);
-  const objetivo = etiquetaObjetivo(clubUsuario.objetivo);
+  const objetivo = etiquetaObjetivo(clubUsuario.objetivo, clubUsuario.categoria);
   const hayOfertas = ofertasRecibidas.length > 0;
   const ofertasPendientes = ofertasRecibidas.filter((o) => o.estado === 'PENDIENTE').length;
   const puedeVender = clubUsuario.plantel.length > 12;
@@ -325,6 +451,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     {clubUsuario.zona !== 'UNICA'
                       ? ` • ${etiquetaZona(clubUsuario.zona).toUpperCase()}`
                       : ''}
+                    {' • '}AÑO {temporadaActual - TEMPORADA_INICIAL + 1}/{MAX_TEMPORADAS_CARRERA}
                   </span>
                 </div>
               </div>
@@ -574,7 +701,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <div className="bg-navy-retro flex flex-wrap items-center justify-between gap-1.5 border-b-3 border-[#0b1528] px-3 py-1.5 text-white sm:gap-2 sm:px-6 sm:py-2.5">
                   <span className="inline-flex items-center gap-1.5 font-arcade text-[8px] text-amber-300 sm:gap-2 sm:text-xs">
                     <Megaphone className="animate-badge-pulse h-3.5 w-3.5 text-sky-400 sm:h-4 sm:w-4" />
-                    MERCADO ABIERTO • SEM {semanaCalendario}/{SEMANAS_MERCADO_INICIAL}
+                    {esMercadoInvierno
+                      ? `MERCADO DE INVIERNO • SEM ${semanaMercadoActual}/${totalSemanasMercado}`
+                      : `MERCADO ABIERTO • SEM ${semanaMercadoActual}/${totalSemanasMercado}`}
                   </span>
                   <span className="border-2 border-sky-400 bg-[#1c3b73] px-2 py-0.5 font-display text-[10px] font-bold uppercase text-sky-200 sm:px-2.5 sm:text-xs">
                     {etiquetaSemanaMes}
@@ -585,7 +714,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <div className="flex flex-col items-center gap-2.5 px-3 py-3 text-center sm:gap-4 sm:px-6 sm:py-5">
                   <div>
                     <h2 className="font-display text-base font-black uppercase tracking-tight text-[#0b1528] sm:text-2xl">
-                      Pretemporada: ¡Aprovechá la ventana de pases!
+                      {esMercadoInvierno
+                        ? 'Receso de mitad de torneo: ¡Mercado de Invierno abierto!'
+                        : 'Pretemporada: ¡Aprovechá la ventana de pases!'}
                     </h2>
                     <p className="mx-auto mt-0.5 max-w-2xl text-[11px] font-bold text-[#0f2143] sm:mt-1 sm:text-sm">
                       Revisá <strong>Scouting</strong> y <strong>Ofertas</strong> antes de avanzar.{' '}
@@ -631,13 +762,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       className="retro-btn animate-sim-pulse bg-navy-retro col-span-2 flex cursor-pointer items-center justify-center gap-2 px-4 py-2.5 font-display text-sm font-black uppercase tracking-wider text-amber-300 sm:px-7 sm:py-3.5 sm:text-lg"
                     >
                       <FastForward className="h-4 w-4 sm:h-5 sm:w-5" />
-                      {semanaCalendario < SEMANAS_MERCADO_INICIAL
-                        ? `AVANZAR SEMANA (${semanaCalendario}/${SEMANAS_MERCADO_INICIAL})`
-                        : 'CERRAR MERCADO Y ARRANCAR'}
+                      {semanaMercadoActual < totalSemanasMercado
+                        ? `AVANZAR SEMANA (${semanaMercadoActual}/${totalSemanasMercado})`
+                        : esMercadoInvierno
+                          ? 'CERRAR MERCADO Y SEGUIR TORNEO'
+                          : 'CERRAR MERCADO Y ARRANCAR'}
                     </button>
                   </div>
 
-                  {semanaCalendario < SEMANAS_MERCADO_INICIAL && (
+                  {semanaMercadoActual < totalSemanasMercado && (
                     <button
                       type="button"
                       onClick={onSaltearMercado}
@@ -683,7 +816,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <div className="retro-card bg-navy-retro flex flex-col items-center justify-between gap-2.5 px-3 py-2.5 text-white sm:gap-4 sm:px-6 sm:py-4 lg:flex-row">
                 <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
                   <span className="inline-flex items-center gap-1.5 border-2 border-amber-300 bg-[#0b1528] px-2 py-0.5 font-arcade text-[8px] text-amber-300 sm:px-2.5 sm:text-[9px]">
-                    FECHA {fechaTorneo} DE {totalFechas} • {etiquetaSemanaMes.toUpperCase()}
+                    {esClausuraPrimera ? 'CLAUSURA • ' : clubUsuario.categoria === 'PRIMERA' ? 'APERTURA • ' : ''}
+                    FECHA {fechaVisible} DE {totalFechasVisible} • {etiquetaSemanaMes.toUpperCase()}
                   </span>
                   <div className="mt-1 flex flex-wrap items-center justify-center gap-1.5 font-display text-xs font-bold uppercase text-sky-100 sm:mt-2 sm:gap-2 sm:text-sm">
                     {esLocalProximo ? (
@@ -702,6 +836,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     {modificadoresEvento.etiquetaActiva && (
                       <span className="border border-amber-300 bg-[#1c3b73] px-2 py-0.5 text-[11px] text-amber-300">
                         {modificadoresEvento.etiquetaActiva}
+                      </span>
+                    )}
+                    {esClasicoActual && (
+                      <span className="animate-badge-pulse border border-amber-300 bg-rose-600 px-2 py-0.5 text-[10px] font-black uppercase text-white">
+                        🔥 CLÁSICO
+                      </span>
+                    )}
+                    {!esClasicoActual && proximoEsClasicoSiguiente && rivalSiguiente && (
+                      <span className="border border-amber-300 bg-amber-400 px-2 py-0.5 text-[10px] font-black uppercase text-[#0b1528]">
+                        🔥 PRÓX. FECHA: CLÁSICO vs {rivalSiguiente.sigla}
                       </span>
                     )}
                   </div>
@@ -750,25 +894,44 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    disabled={hayLesionadoTitular}
-                    onClick={() => {
-                      soundEngine.playSilbato();
-                      onSimularFecha();
-                    }}
-                    title={
-                      hayLesionadoTitular
-                        ? 'Tenés un jugador lesionado en el 11 titular. Reemplazalo desde el banco en Táctica y 11.'
-                        : 'Simular toda la fecha de Primera y B Nacional'
-                    }
-                    className={`retro-btn flex w-full cursor-pointer items-center justify-center gap-2 bg-amber-400 px-4 py-2.5 font-display text-base font-black uppercase tracking-wider text-[#0b1528] sm:w-auto sm:gap-2.5 sm:px-8 sm:py-4 sm:text-xl ${
-                      hayLesionadoTitular ? '' : 'animate-sim-pulse'
-                    }`}
-                  >
-                    <Play className="h-5 w-5 fill-[#0b1528] sm:h-6 sm:w-6" />
-                    SIMULAR FECHA {fechaTorneo}
-                  </button>
+                  <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                    <button
+                      type="button"
+                      disabled={hayLesionadoTitular}
+                      onClick={() => {
+                        soundEngine.playSilbato();
+                        onSimularFecha();
+                      }}
+                      title={
+                        hayLesionadoTitular
+                          ? 'Tenés un jugador lesionado en el 11 titular. Reemplazalo desde el banco en Táctica y 11.'
+                          : 'Simular toda la fecha de Primera y B Nacional'
+                      }
+                      className={`retro-btn flex w-full cursor-pointer items-center justify-center gap-2 bg-amber-400 px-4 py-2.5 font-display text-base font-black uppercase tracking-wider text-[#0b1528] sm:w-auto sm:gap-2.5 sm:px-7 sm:py-4 sm:text-xl ${
+                        hayLesionadoTitular ? '' : 'animate-sim-pulse'
+                      }`}
+                    >
+                      <Play className="h-5 w-5 fill-[#0b1528] sm:h-6 sm:w-6" />
+                      SIMULAR FECHA {fechaVisible}
+                    </button>
+
+                    {(clubUsuario.categoria === 'B_NACIONAL' ||
+                      clubUsuario.categoria === 'B_METRO') && (
+                      <button
+                        type="button"
+                        disabled={hayLesionadoTitular}
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setConfirmarAdelanto(true);
+                        }}
+                        title="Simula hasta 10 fechas con rotación inteligente del plantel (frena en Mercado de Invierno o fin de fase regular)"
+                        className="retro-btn flex w-full cursor-pointer items-center justify-center gap-1.5 bg-sky-300 px-3.5 py-2 font-display text-xs font-black uppercase tracking-wider text-[#0b1528] hover:bg-sky-200 sm:w-auto sm:py-4 sm:text-sm"
+                      >
+                        <FastForward className="h-4 w-4" />
+                        Adelantar {Math.min(10, totalFechas - fechaTorneo + 1)} fechas
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </section>
@@ -778,105 +941,294 @@ export const Dashboard: React.FC<DashboardProps> = ({
               const cruce = estadoPostTemporada.cruceUsuario;
               const localPost = clubes.find((c) => c.id === cruce.localId)!;
               const visPost = clubes.find((c) => c.id === cruce.visitanteId)!;
+              const todosCrucesPost = [cruce, ...estadoPostTemporada.otrosCruces];
+              const mapaPost = new Map(clubes.map((c) => [c.id, c]));
               return (
-                <section className="mb-6">
-                  <div className="trapo-ascenso h-3 w-full border-3 border-b-0 border-[#0b1528]" />
-                  <div className="retro-card bg-navy-retro flex flex-col items-center justify-between gap-4 border-amber-400 px-4 py-4 text-white sm:px-6 lg:flex-row">
-                    <div className="text-center lg:text-left">
-                      <span className="animate-badge-pulse inline-flex items-center gap-1.5 border-2 border-[#0b1528] bg-amber-400 px-2.5 py-0.5 font-arcade text-[9px] text-[#0b1528]">
-                        🏆 INSTANCIA DECISIVA • PARTIDO ÚNICO
-                      </span>
-                      <h2 className="mt-2 font-display text-lg font-black uppercase text-amber-300 sm:text-xl">
-                        {estadoPostTemporada.etiquetaFase}
-                      </h2>
-                      <p className="mt-0.5 text-xs font-semibold text-sky-100">
-                        Solo ida: si empatan en los 90 minutos, se define por penales.
-                      </p>
-                    </div>
-
-                    <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-5">
-                      <div className="flex items-center gap-3 border-2 border-amber-300/60 bg-[#0b1528]/90 px-4 py-2">
-                        <div className="flex items-center gap-2">
-                          <ClubCrest
-                            sigla={localPost.sigla}
-                            colorPrimario={localPost.colorPrimario}
-                            colorSecundario={localPost.colorSecundario}
-                            patron={localPost.patronEscudo}
-                            escudoUrl={localPost.escudoUrl}
-                            size={38}
-                            className="animate-crest-float"
-                          />
-                          <span className="font-display text-xs font-bold uppercase sm:text-sm">
-                            {localPost.sigla}
-                          </span>
-                        </div>
-                        <span className="animate-badge-pulse font-arcade text-xs text-amber-300">
-                          VS
+                <section className="mb-4 space-y-2.5 sm:mb-6">
+                  <div>
+                    <div className="h-2.5 w-full border-3 border-b-0 border-[#0b1528] bg-rose-600" />
+                    <div className="retro-card bg-navy-retro flex flex-col items-center justify-between gap-3 border-rose-500 px-3 py-3 text-white sm:gap-4 sm:px-6 sm:py-4 lg:flex-row">
+                      <div className="text-center lg:text-left">
+                        <span className="animate-badge-pulse inline-flex items-center gap-1.5 border-2 border-[#0b1528] bg-rose-600 px-2.5 py-0.5 font-arcade text-[8px] text-amber-300 sm:text-[9px]">
+                          🔥 MATA-MATA • PARTIDO ÚNICO • A TODO O NADA
                         </span>
-                        <div className="flex items-center gap-2">
-                          <span className="font-display text-xs font-bold uppercase sm:text-sm">
-                            {visPost.sigla}
-                          </span>
-                          <ClubCrest
-                            sigla={visPost.sigla}
-                            colorPrimario={visPost.colorPrimario}
-                            colorSecundario={visPost.colorSecundario}
-                            patron={visPost.patronEscudo}
-                            escudoUrl={visPost.escudoUrl}
-                            size={38}
-                            className="animate-crest-float"
-                          />
-                        </div>
+                        <h2 className="mt-1.5 font-display text-base font-black uppercase text-amber-300 sm:text-xl">
+                          {estadoPostTemporada.etiquetaFase}
+                        </h2>
+                        <p className="mt-0.5 text-[11px] font-semibold text-sky-100 sm:text-xs">
+                          Solo ida: el que pierde queda eliminado. Si empatan, hay PENALES.
+                        </p>
                       </div>
 
-                      <button
-                        type="button"
-                        disabled={hayLesionadoTitular}
-                        onClick={() => {
-                          soundEngine.playSilbato();
-                          onJugarRondaPostTemporada();
-                        }}
-                        className={`retro-btn flex w-full cursor-pointer items-center justify-center gap-2.5 bg-amber-400 px-6 py-4 font-display text-lg font-black uppercase tracking-wider text-[#0b1528] sm:w-auto sm:px-8 ${
-                          hayLesionadoTitular ? '' : 'animate-sim-pulse'
-                        }`}
-                      >
-                        <Play className="h-6 w-6 fill-[#0b1528]" />
-                        JUGAR PARTIDO ÚNICO
-                      </button>
+                      <div className="flex w-full flex-col items-center gap-2.5 sm:w-auto sm:flex-row sm:gap-4">
+                        <div className="flex items-center gap-3 border-2 border-amber-300/70 bg-[#0b1528]/90 px-3.5 py-1.5 sm:px-4 sm:py-2">
+                          <div className="flex items-center gap-1.5">
+                            <ClubCrest
+                              sigla={localPost.sigla}
+                              colorPrimario={localPost.colorPrimario}
+                              colorSecundario={localPost.colorSecundario}
+                              patron={localPost.patronEscudo}
+                              escudoUrl={localPost.escudoUrl}
+                              size={34}
+                              className="animate-crest-float"
+                            />
+                            <span className="font-display text-xs font-bold uppercase sm:text-sm">
+                              {localPost.sigla}
+                            </span>
+                          </div>
+                          <span className="animate-badge-pulse font-arcade text-xs text-amber-300">
+                            VS
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-display text-xs font-bold uppercase sm:text-sm">
+                              {visPost.sigla}
+                            </span>
+                            <ClubCrest
+                              sigla={visPost.sigla}
+                              colorPrimario={visPost.colorPrimario}
+                              colorSecundario={visPost.colorSecundario}
+                              patron={visPost.patronEscudo}
+                              escudoUrl={visPost.escudoUrl}
+                              size={34}
+                              className="animate-crest-float"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex w-full gap-2 sm:w-auto">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              soundEngine.playClick();
+                              setMostrarModalLlave(true);
+                            }}
+                            className="retro-btn cursor-pointer bg-sky-300 px-3 py-2.5 font-display text-xs font-black uppercase text-[#0b1528] sm:px-4"
+                          >
+                            Ver Llave
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={hayLesionadoTitular}
+                            onClick={() => {
+                              soundEngine.playSilbato();
+                              onJugarRondaPostTemporada();
+                            }}
+                            className={`retro-btn flex flex-1 cursor-pointer items-center justify-center gap-2 bg-amber-400 px-4 py-2.5 font-display text-sm font-black uppercase tracking-wider text-[#0b1528] sm:flex-none sm:px-7 sm:py-3.5 sm:text-lg ${
+                              hayLesionadoTitular ? '' : 'animate-sim-pulse'
+                            }`}
+                          >
+                            <Play className="h-5 w-5 fill-[#0b1528]" />
+                            JUGAR PARTIDO ÚNICO
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
+
+                  {/* Cuadro visible de todos los cruces de la ronda actual (separando Final 1° Ascenso del Reducido) */}
+                  {(() => {
+                    const finalDirectaPost = todosCrucesPost.find((c) =>
+                      c.etiqueta?.toUpperCase().includes('1° ASCENSO')
+                    );
+                    const crucesReducidoPost = todosCrucesPost.filter(
+                      (c) => c !== finalDirectaPost
+                    );
+                    return (
+                      <div className="retro-card-sm space-y-2 bg-[#efe4c6] p-2.5 sm:p-3">
+                        {finalDirectaPost && (
+                          <div className="border-2 border-[#0b1528] bg-amber-200 px-2.5 py-1.5">
+                            <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
+                              <span className="font-display text-[10px] font-black uppercase text-[#0f2143]">
+                                🏆 Final Directa 1° Ascenso (1°A vs 1°B)
+                              </span>
+                              <span className="font-display text-[9px] font-bold uppercase text-rose-700">
+                                Perdedor entra a Cuartos del Reducido
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-center gap-2.5 py-1 text-xs font-black text-[#0b1528] sm:text-sm">
+                              <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-right">
+                                <span className="truncate font-display uppercase">
+                                  {mapaPost.get(finalDirectaPost.localId)?.nombre ??
+                                    finalDirectaPost.localId}
+                                </span>
+                                {mapaPost.get(finalDirectaPost.localId) && (
+                                  <ClubCrest
+                                    sigla={mapaPost.get(finalDirectaPost.localId)!.sigla}
+                                    colorPrimario={mapaPost.get(finalDirectaPost.localId)!.colorPrimario}
+                                    colorSecundario={mapaPost.get(finalDirectaPost.localId)!.colorSecundario}
+                                    patron={mapaPost.get(finalDirectaPost.localId)!.patronEscudo}
+                                    escudoUrl={mapaPost.get(finalDirectaPost.localId)!.escudoUrl}
+                                    size={24}
+                                  />
+                                )}
+                              </div>
+                              <span className="shrink-0 bg-[#0f2143] px-2 py-0.5 font-arcade text-[8px] text-amber-300">
+                                VS
+                              </span>
+                              <div className="flex min-w-0 flex-1 items-center justify-start gap-1.5 text-left">
+                                {mapaPost.get(finalDirectaPost.visitanteId) && (
+                                  <ClubCrest
+                                    sigla={mapaPost.get(finalDirectaPost.visitanteId)!.sigla}
+                                    colorPrimario={mapaPost.get(finalDirectaPost.visitanteId)!.colorPrimario}
+                                    colorSecundario={mapaPost.get(finalDirectaPost.visitanteId)!.colorSecundario}
+                                    patron={mapaPost.get(finalDirectaPost.visitanteId)!.patronEscudo}
+                                    escudoUrl={mapaPost.get(finalDirectaPost.visitanteId)!.escudoUrl}
+                                    size={24}
+                                  />
+                                )}
+                                <span className="truncate font-display uppercase">
+                                  {mapaPost.get(finalDirectaPost.visitanteId)?.nombre ??
+                                    finalDirectaPost.visitanteId}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        {crucesReducidoPost.length > 0 && (
+                          <div>
+                            <div className="mb-1.5 flex items-center justify-between">
+                              <span className="font-display text-xs font-black uppercase tracking-wider text-[#0f2143]">
+                                {finalDirectaPost
+                                  ? '⚔️ Reducido — Octavos de Final (2° a 8°)'
+                                  : `🏆 Cruces en juego — ${estadoPostTemporada.etiquetaFase}`}
+                              </span>
+                              <span className="font-display text-[10px] font-bold uppercase text-rose-700">
+                                {crucesReducidoPost.length} llave(s)
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                              {crucesReducidoPost.map((c, idx) => {
+                                const l = mapaPost.get(c.localId);
+                                const v = mapaPost.get(c.visitanteId);
+                                const esMio =
+                                  c.localId === clubUsuarioId || c.visitanteId === clubUsuarioId;
+                                return (
+                                  <div
+                                    key={`${c.localId}-${c.visitanteId}-${idx}`}
+                                    className={`flex items-center justify-center gap-2 border-2 border-[#0b1528] px-2.5 py-1.5 text-xs font-bold sm:text-sm ${
+                                      esMio
+                                        ? 'bg-amber-300 text-[#0b1528] shadow-[3px_3px_0px_#0b1528]'
+                                        : 'bg-[#fffdf7] text-slate-900'
+                                    }`}
+                                  >
+                                    <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-right">
+                                      <span className="truncate font-display font-black">
+                                        {l?.nombre ?? c.localId}
+                                      </span>
+                                      {l && (
+                                        <ClubCrest
+                                          sigla={l.sigla}
+                                          colorPrimario={l.colorPrimario}
+                                          colorSecundario={l.colorSecundario}
+                                          patron={l.patronEscudo}
+                                          escudoUrl={l.escudoUrl}
+                                          size={22}
+                                        />
+                                      )}
+                                    </div>
+                                    <span className="shrink-0 bg-[#0f2143] px-1.5 py-0.5 font-arcade text-[8px] text-amber-300">
+                                      VS
+                                    </span>
+                                    <div className="flex min-w-0 flex-1 items-center justify-start gap-1.5 text-left">
+                                      {v && (
+                                        <ClubCrest
+                                          sigla={v.sigla}
+                                          colorPrimario={v.colorPrimario}
+                                          colorSecundario={v.colorSecundario}
+                                          patron={v.patronEscudo}
+                                          escudoUrl={v.escudoUrl}
+                                          size={22}
+                                        />
+                                      )}
+                                      <span className="truncate font-display font-black">
+                                        {v?.nombre ?? c.visitanteId}
+                                      </span>
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </section>
               );
             })()
-          ) : (
-            <div className="retro-card mb-6 flex flex-wrap items-center justify-between gap-4 bg-amber-300 p-5 text-[#0b1528]">
-              <div>
-                <span className="font-arcade text-[10px] text-[#0b1528]">
-                  FIN DE TEMPORADA {temporadaActual}
-                </span>
-                <h2 className="mt-1 font-display text-2xl font-black uppercase">
-                  {estadoPostTemporada?.usuarioAscendio
-                    ? `¡ASCENDISTE CON ${clubUsuario.nombre.toUpperCase()}!`
-                    : estadoPostTemporada?.usuarioSalioCampeon
-                      ? `¡CAMPEÓN CON ${clubUsuario.nombre.toUpperCase()}!`
-                      : `Terminaste ${posicion}° con ${clubUsuario.nombre}`}
-                </h2>
-                <p className="text-sm font-semibold text-[#0f2143]">
-                  Presupuesto de fichajes: {formatearPlata(clubUsuario.presupuestoFichajes)}. Cerrá
-                  la temporada para ver todos los ascensos, descensos y pasar al año{' '}
-                  {temporadaActual + 1}.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onCerrarTemporada}
-                className="retro-btn animate-sim-pulse bg-navy-retro flex cursor-pointer items-center gap-2 px-6 py-3.5 font-display text-sm font-black uppercase text-amber-300"
+          ) : (() => {
+            const esCierreApertura =
+              clubUsuario.categoria === 'PRIMERA' && semestrePrimera === 'APERTURA';
+            const festejoBanner = Boolean(
+              estadoPostTemporada?.usuarioAscendio || estadoPostTemporada?.usuarioSalioCampeon
+            );
+            return (
+              <div
+                className={`retro-card relative mb-6 flex flex-wrap items-center justify-between gap-4 p-4 text-[#0b1528] sm:p-5 ${
+                  festejoBanner ? 'bg-emerald-300' : 'bg-amber-300'
+                }`}
               >
-                <RotateCcw className="h-4 w-4" />
-                Ver Ascensos y Pasar a {temporadaActual + 1}
-              </button>
-            </div>
-          )
+                {festejoBanner && !ultimoResumen && !resumenFinTemporada && !mostrarRenovaciones && (
+                  <ConfettiRain
+                    colores={[
+                      clubUsuario.colorPrimario,
+                      clubUsuario.colorSecundario,
+                      '#facc15',
+                      '#ffffff',
+                    ]}
+                  />
+                )}
+                <div className="flex items-center gap-3">
+                  {festejoBanner && (
+                    <div className="animate-trophy-bounce flex h-12 w-12 shrink-0 items-center justify-center border-3 border-[#0b1528] bg-[#0f2143] text-amber-300 shadow-[3px_3px_0px_#0b1528]">
+                      <Trophy className="h-7 w-7" />
+                    </div>
+                  )}
+                  <div>
+                    <span className="font-arcade text-[10px] text-[#0b1528]">
+                      {esCierreApertura
+                        ? `FIN DEL TORNEO APERTURA ${temporadaActual}`
+                        : `FIN DE TEMPORADA ${temporadaActual}`}
+                    </span>
+                    <h2 className="mt-1 font-display text-xl font-black uppercase sm:text-2xl">
+                      {esCierreApertura
+                        ? estadoPostTemporada?.usuarioSalioCampeon
+                          ? `¡CAMPEÓN DEL APERTURA CON ${clubUsuario.nombre.toUpperCase()}!`
+                          : `Finalizó el Apertura ${temporadaActual} (${posicion}° en zona)`
+                        : estadoPostTemporada?.usuarioAscendio
+                          ? `¡ASCENDISTE CON ${clubUsuario.nombre.toUpperCase()}!`
+                          : estadoPostTemporada?.usuarioSalioCampeon
+                            ? `¡CAMPEÓN CON ${clubUsuario.nombre.toUpperCase()}!`
+                            : `Terminaste ${posicion}° con ${clubUsuario.nombre}`}
+                    </h2>
+                    <p className="text-xs font-semibold text-[#0f2143] sm:text-sm">
+                      {esCierreApertura
+                        ? `Presupuesto de fichajes: ${formatearPlata(
+                            clubUsuario.presupuestoFichajes
+                          )}. Cerrá el Apertura para abrir el Mercado de Invierno y arrancar el Torneo Clausura ${temporadaActual}.`
+                        : `Presupuesto de fichajes: ${formatearPlata(
+                            clubUsuario.presupuestoFichajes
+                          )}. Cerrá la temporada para ver todos los campeones, ascensos y pasar al año ${
+                            temporadaActual + 1
+                          }.`}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onCerrarTemporada}
+                  className="retro-btn animate-sim-pulse bg-navy-retro flex cursor-pointer items-center gap-2 px-5 py-3 font-display text-xs font-black uppercase text-amber-300 sm:px-6 sm:py-3.5 sm:text-sm"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  {esCierreApertura
+                    ? `Cerrar Apertura y Pasar al Clausura ${temporadaActual}`
+                    : `Ver Ascensos y Pasar a ${temporadaActual + 1}`}
+                </button>
+              </div>
+            );
+          })()
         ) : (
           /* Cinta compacta de sección activa + acceso rápido a avanzar semana */
           <div className="retro-card-sm bg-navy-retro animate-tab-enter mb-4 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-white">
@@ -931,7 +1283,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
           )}
 
           {tab === 'PLANTEL' && (
-            <SquadTab club={clubUsuario} titularesIds={tactica.titularesIds} />
+            <SquadTab
+              club={clubUsuario}
+              titularesIds={tactica.titularesIds}
+              partidos={partidos}
+              semanaCalendario={semanaCalendario}
+              onToggleTransferible={onToggleTransferible}
+            />
           )}
 
           {tab === 'TABLA' && (
@@ -941,6 +1299,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               clubUsuarioId={clubUsuarioId}
               semanaActual={Math.max(1, fechaTorneo)}
               totalFechas={totalFechas}
+              estadoPostTemporada={estadoPostTemporada}
             />
           )}
 
@@ -950,7 +1309,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
               clubes={clubes}
               clubUsuarioId={clubUsuarioId}
               enVentanaMercado={enVentanaMercado}
-              semanaMercado={Math.min(semanaCalendario, SEMANAS_MERCADO_INICIAL)}
+              semanaMercado={semanaMercadoActual}
+              fechaMitadTemporada={fechaMitadTemporada}
               reportes={reportesScouting}
               ofertas={ofertasRecibidas}
               encargosFiltros={encargosFiltros}
@@ -976,6 +1336,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
         />
       )}
 
+      {/* Modal de Aviso de Juveniles Promovidos por falta de jugadores al iniciar nueva temporada */}
+      {juvenilesSubidosAviso.length > 0 && !mostrarIntroClub && !mostrarRenovaciones && (
+        <YouthPromotionModal
+          clubNombre={clubUsuario.nombre}
+          temporada={temporadaActual}
+          juveniles={juvenilesSubidosAviso}
+          onCerrar={onCerrarJuvenilesSubidos}
+        />
+      )}
+
       {/* Modal Boletín Semanal de Mercado de Pases */}
       {boletinMercadoActual && (
         <MarketBulletinModal
@@ -997,6 +1367,76 @@ export const Dashboard: React.FC<DashboardProps> = ({
         />
       )}
 
+      {/* Modal de Advertencia antes de Adelantar 10 fechas */}
+      {confirmarAdelanto &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-3 backdrop-blur-[2px]"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="newspaper-bg w-full max-w-md border-4 border-[#0b1528] shadow-[8px_8px_0px_#0b1528]">
+              <div className="flex items-center gap-2 border-b-3 border-[#0b1528] bg-rose-600 px-4 py-2.5 text-white">
+                <AlertTriangle className="h-5 w-5 shrink-0 text-amber-300" />
+                <span className="font-arcade text-[9px] text-amber-300 sm:text-[10px]">
+                  ADVERTENCIA ANTES DE ADELANTAR
+                </span>
+              </div>
+
+              <div className="space-y-3 p-4 text-[#0b1528]">
+                <h3 className="font-display text-lg font-black uppercase leading-tight">
+                  ¿Seguro que querés adelantar{' '}
+                  {Math.min(10, totalFechas - fechaTorneo + 1)} fechas de corrido?
+                </h3>
+                <p className="text-xs font-bold leading-relaxed text-slate-800 sm:text-sm">
+                  El juego rotará automáticamente jugadores cansados o lesionados, pero{' '}
+                  <strong className="text-rose-700">
+                    si el equipo encadena malos resultados en ese tramo, la dirigencia puede
+                    echarte del cargo
+                  </strong>
+                  . Asegurate de tener tu 11 titular, el banco y la postura bien armados antes de
+                  confirmar.
+                </p>
+
+                <div className="flex gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setConfirmarAdelanto(false);
+                    }}
+                    className="retro-btn flex-1 cursor-pointer bg-slate-200 py-2.5 font-display text-xs font-black uppercase text-[#0b1528]"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playSilbato();
+                      setConfirmarAdelanto(false);
+                      onAdelantarFechasBNacional(10);
+                    }}
+                    className="retro-btn flex flex-1 cursor-pointer items-center justify-center gap-1.5 bg-amber-400 py-2.5 font-display text-xs font-black uppercase text-[#0b1528]"
+                  >
+                    <FastForward className="h-4 w-4" />
+                    Sí, adelantar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* Modal Resumen de Bloque (Adelantar 10 fechas en B Nacional / B Metro) */}
+      {resumenBloque && !ultimoResumen && (
+        <FastForwardSummaryModal
+          resumen={resumenBloque}
+          onCerrar={onCerrarResumenBloque}
+        />
+      )}
+
       {/* Modal de Recomendaciones del Segundo Entrenador (tras seguidilla sin ganar) */}
       {mostrarConsejoAyudante && !ultimoResumen && !motivoDespido && !mostrarIntroClub && (
         <AssistantCoachModal
@@ -1008,8 +1448,29 @@ export const Dashboard: React.FC<DashboardProps> = ({
         />
       )}
 
+      {/* Modal de Repercusión Post-Clásico (Festejo o Bronca de la hinchada) */}
+      {consecuenciaClasico && !ultimoResumen && !motivoDespido && (
+        <ClasicoResultadoModal
+          clubUsuario={clubUsuario}
+          consecuencia={consecuenciaClasico}
+          onCerrar={onCerrarConsecuenciaClasico}
+        />
+      )}
+
+      {/* Modal de Banderazo y Aviso de Clásico (+18% energía al plantel) */}
+      {mostrarModalBanderazoClasico && !consecuenciaClasico && proximoPartido && rival && (
+        <ClasicoBanderazoModal
+          clubUsuario={clubUsuario}
+          rivalClasico={rival}
+          fechaClasico={fechaTorneo}
+          esLocal={Boolean(esLocalProximo)}
+          onAceptarBanderazo={() => onAplicarBanderazoClasico(proximoPartido.id)}
+        />
+      )}
+
       {/* Modal de Evento Aleatorio de la Semana */}
       {eventoAleatorioActual &&
+        !mostrarModalBanderazoClasico &&
         !ultimoResumen &&
         !motivoDespido &&
         !mostrarIntroClub &&
@@ -1020,11 +1481,44 @@ export const Dashboard: React.FC<DashboardProps> = ({
           />
         )}
 
+      {/* Modal de Tensión y Cuadro de Instancias Eliminatorias (Octavos, Cuartos, Semis, Final) */}
+      {mostrarModalLlave && estadoPostTemporada && !ultimoResumen && !motivoDespido && (
+        <PlayoffsBracketModal
+          estadoPost={estadoPostTemporada}
+          clubes={clubes}
+          clubUsuarioId={clubUsuarioId}
+          onCerrar={() => setMostrarModalLlave(false)}
+        />
+      )}
+
       {/* Modal de Resumen de Fin de Temporada y Ascensos/Descensos */}
-      {resumenFinTemporada && !ultimoResumen && (
+      {resumenFinTemporada && !mostrarRenovaciones && !ultimoResumen && (
         <SeasonSummaryModal
           resumen={resumenFinTemporada}
           onSiguienteTemporada={onSiguienteTemporada}
+        />
+      )}
+
+      {/* Modal de Renovación de Contratos al final del año */}
+      {mostrarRenovaciones && !ultimoResumen && (
+        <ContractRenewalModal
+          club={clubUsuario}
+          temporadaQueTermina={temporadaActual}
+          clubAscendio={Boolean(resumenFinTemporada?.usuarioAscendio)}
+          onConfirmarRenovaciones={onConfirmarRenovaciones}
+        />
+      )}
+
+      {/* Modal de Fin de Carrera tras completar las 10 temporadas */}
+      {mostrarFinCarrera && (
+        <CareerEndModal
+          nombreDT={nombreDT}
+          fotoDT={fotoDT}
+          historial={historialCarrera}
+          partidosGanados={statsCarrera.g}
+          partidosEmpatados={statsCarrera.e}
+          partidosPerdidos={statsCarrera.p}
+          onNuevaPartida={onReiniciarCarreraCompleta}
         />
       )}
 

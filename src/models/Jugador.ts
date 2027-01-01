@@ -8,6 +8,17 @@ function clamp(valor: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, valor));
 }
 
+function calcularSalarioInicial(valoracion: number, edad: number): number {
+  const base = Math.pow(valoracion / 4.5, 2.8) * 1_200;
+  let factorEdad = 1.0;
+  if (edad <= 20) factorEdad = 0.72;
+  else if (edad <= 24) factorEdad = 0.9;
+  else if (edad <= 30) factorEdad = 1.08;
+  else factorEdad = 0.95;
+
+  return Math.max(600, Math.round((base * factorEdad) / 100) * 100);
+}
+
 export class Jugador {
   public readonly id: string;
   public readonly nombre: string;
@@ -19,6 +30,8 @@ export class Jugador {
   public semanasSancionado: number;
   public clubId: string;
   public salarioAcordado?: number;
+  public aniosContrato: number;
+  public esTransferible?: boolean;
   public esPrestamo?: boolean;
   public clubPropietarioNombre?: string;
 
@@ -32,7 +45,12 @@ export class Jugador {
     this.semanasLesionado = Math.max(0, Math.round(data.semanasLesionado));
     this.semanasSancionado = Math.max(0, Math.round(data.semanasSancionado ?? 0));
     this.clubId = data.clubId;
-    this.salarioAcordado = data.salarioAcordado;
+    // Fijamos el salario contractual al crear el jugador para que el Salarial Libre
+    // no baje solo cuando un jugador progresa +0.1 de valoración en mitad del torneo.
+    this.salarioAcordado =
+      data.salarioAcordado ?? calcularSalarioInicial(this.valoracion, this.edad);
+    this.aniosContrato = Math.max(1, Math.round(data.aniosContrato ?? 1));
+    this.esTransferible = Boolean(data.esTransferible);
     this.esPrestamo = data.esPrestamo;
     this.clubPropietarioNombre = data.clubPropietarioNombre;
   }
@@ -135,6 +153,8 @@ export class Jugador {
       semanasSancionado: this.semanasSancionado,
       clubId: this.clubId,
       salarioAcordado: this.salarioAcordado,
+      aniosContrato: this.aniosContrato,
+      esTransferible: this.esTransferible,
       esPrestamo: this.esPrestamo,
       clubPropietarioNombre: this.clubPropietarioNombre,
     });

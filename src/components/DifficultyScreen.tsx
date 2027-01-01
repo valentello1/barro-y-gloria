@@ -113,11 +113,11 @@ export const DifficultyScreen: React.FC<DifficultyScreenProps> = ({
 
               <div className="flex flex-1 flex-col gap-2 p-3 sm:gap-3 sm:p-4">
                 <h2 className="font-display text-base font-black uppercase leading-tight text-[#0f2143] sm:text-lg">
-                  Recibí 5 ofertas del Ascenso al azar
+                  Recibí 6 ofertas del Ascenso al azar
                 </h2>
                 <p className="text-xs font-semibold leading-snug text-slate-800 sm:text-sm sm:leading-relaxed">
                   Arrancás bien desde abajo: te llegan{' '}
-                  <strong>5 ofertas aleatorias del ascenso</strong> (B Nacional, B Metro o Federal
+                  <strong>6 ofertas aleatorias del ascenso</strong> (B Nacional, B Metro o Federal
                   A) y elegís cuál aceptar.
                 </p>
 
@@ -128,7 +128,7 @@ export const DifficultyScreen: React.FC<DifficultyScreenProps> = ({
                   </li>
                   <li className="flex items-center gap-1.5">
                     <Flame className="h-3.5 w-3.5 text-rose-600" />
-                    5 propuestas al azar para ganarte tu lugar
+                    6 propuestas al azar para ganarte tu lugar
                   </li>
                 </ul>
 

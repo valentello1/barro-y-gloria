@@ -43,7 +43,20 @@ export class Club {
     this.presupuestoFichajes = data.presupuestoFichajes;
     this.presupuestoSalarial = data.presupuestoSalarial;
     this.objetivo = data.objetivo;
-    this.plantel = data.plantel.map((j) => new Jugador(j));
+    this.plantel = data.plantel.map((j) => {
+      if (j.aniosContrato !== undefined) {
+        return new Jugador(j);
+      }
+      // En el ascenso argentino los contratos son siempre a 1 año; en Primera pueden ser de 1, 2 o 3 años
+      let anios = 1;
+      if (data.categoria === 'PRIMERA' && !j.esPrestamo) {
+        const hash = j.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+        if (j.edad <= 24) anios = hash % 3 === 0 ? 2 : 3;
+        else if (j.edad <= 30) anios = (hash % 3) + 1;
+        else anios = hash % 2 === 0 ? 1 : 2;
+      }
+      return new Jugador({ ...j, aniosContrato: anios });
+    });
   }
 
   /** Promedio de valoración de los delanteros */
@@ -128,6 +141,8 @@ export class Club {
         semanasSancionado: j.semanasSancionado,
         clubId: j.clubId,
         salarioAcordado: j.salarioAcordado,
+        aniosContrato: j.aniosContrato,
+        esTransferible: j.esTransferible,
         esPrestamo: j.esPrestamo,
         clubPropietarioNombre: j.clubPropietarioNombre,
       })),

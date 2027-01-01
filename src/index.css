@@ -274,3 +274,35 @@
 .animate-alert-breathe {
   animation: alertBreathe 2.1s ease-in-out infinite;
 }
+
+/* ==================== FESTEJO CAMPEÓN / ASCENSO (PAPELITOS Y COPA) ==================== */
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+@keyframes trophyBounce {
+  0%, 100% {
+    transform: translateY(0) scale(1) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-8px) scale(1.08) rotate(3deg);
+  }
+}
+
+.animate-confetti {
+  animation: confettiFall linear infinite;
+}
+
+.animate-trophy-bounce {
+  animation: trophyBounce 1.4s ease-in-out infinite;
+}

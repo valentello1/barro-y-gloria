@@ -31,6 +31,8 @@ export interface JugadorData {
   semanasSancionado?: number;
   clubId: string;
   salarioAcordado?: number;
+  aniosContrato?: number;
+  esTransferible?: boolean;
   esPrestamo?: boolean;
   clubPropietarioNombre?: string;
 }
@@ -195,6 +197,7 @@ export interface OfertaJugador {
   semana: number;
   jugadorId: string;
   jugadorNombre: string;
+  edad: number;
   posicion: Posicion;
   valoracion: number;
   clubOferenteId: string;
@@ -309,6 +312,7 @@ export interface EstadoPostTemporada {
 
 export interface ResumenFinTemporada {
   temporada: number;
+  esCierreApertura?: boolean;
   clubUsuarioId: string;
   clubUsuarioNombre: string;
   categoriaUsuario: Categoria;
@@ -317,9 +321,30 @@ export interface ResumenFinTemporada {
   usuarioDescendio: boolean;
   usuarioSalioCampeon: boolean;
   campeonPrimera: string;
+  campeonAperturaPrimera?: string;
+  campeonClausuraPrimera?: string;
   descendidosPrimera: { id: string; nombre: string }[];
   ascendidosBNacional: { id: string; nombre: string }[];
-  descendidosBNacional: { id: string; nombre: string }[];
+  descendidosBNacional: { id: string; nombre: string; destino: 'B_METRO' | 'FEDERAL_A' }[];
   ascendidosBMetro: { id: string; nombre: string }[];
+  ascendidosFederalA: { id: string; nombre: string }[];
+  ajustesBolsa?: string[];
   historialPostUsuario: ResultadoCruceEliminatorio[];
+}
+
+export const TEMPORADA_INICIAL = 2026;
+export const MAX_TEMPORADAS_CARRERA = 10;
+
+export interface RegistroTemporadaDT {
+  temporada: number;
+  etiquetaTorneo: string; // ej. "Apertura 2026", "Clausura 2026", "Temporada 2026"
+  clubId: string;
+  clubNombre: string;
+  clubSigla: string;
+  categoria: Categoria;
+  posicionFinal: number;
+  campeon: boolean;
+  ascendio: boolean;
+  descendio: boolean;
+  despedido: boolean;
 }

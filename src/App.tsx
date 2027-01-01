@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
 import { Dashboard, DifficultyScreen, StartScreen, WelcomeScreen } from './components';
 import type { ModoDificultad } from './components/DifficultyScreen';
+import type { ConsecuenciaClasico } from './components/ClasicoResultadoModal';
+import type { ResumenBloqueFechas } from './components/FastForwardSummaryModal';
 import type { DatosDT } from './components/WelcomeScreen';
 import { cargarClubesIniciales } from './data/database';
 import {
   MAX_SCOUTING_INDIVIDUAL_SEMANAL,
   MODIFICADORES_NEUTROS,
   SEMANAS_MERCADO_INICIAL,
+  SEMANAS_MERCADO_INVIERNO,
   aplicarEventoAleatorio,
   avanzarRondaPostTemporada,
   calcularTabla,
@@ -15,6 +18,7 @@ import {
   evaluarDespidoDT,
   generarBoletinMercado,
   generarEventoAleatorioSemanal,
+  generarFixtureCategoria,
   generarFixtureCompleto,
   iniciarPostTemporada,
   obtenerTotalFechasCategoria,
@@ -23,9 +27,12 @@ import {
   seleccionarMejorOnce,
   simularFechaCompleta,
   soundEngine,
+  type JuvenilSubidoInfo,
 } from './engine';
 import {
   Club,
+  MAX_TEMPORADAS_CARRERA,
+  TEMPORADA_INICIAL,
   type BoletinMercadoSemanal,
   type ConfigTactica,
   type EncargoScoutingFiltros,
@@ -36,6 +43,7 @@ import {
   type OfertaJugador,
   type Partido,
   type PedidoScoutingIndividual,
+  type RegistroTemporadaDT,
   type ReporteScouting,
   type ResumenFechaUsuario,
   type ResumenFinTemporada,
@@ -46,9 +54,46 @@ const TOTAL_FECHAS = 22;
 
 type Pantalla = 'BIENVENIDA' | 'DIFICULTAD' | 'SELECCION_CLUB' | 'DASHBOARD';
 
-function sortearOfertasAscenso(listaClubes: Club[], cantidad = 5): string[] {
+function sortearOfertasAscenso(listaClubes: Club[], cantidad = 6): string[] {
   const delAscenso = listaClubes.filter((c) => c.categoria !== 'PRIMERA');
   const copia = [...delAscenso];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia.slice(0, cantidad).map((c) => c.id);
+}
+
+const NIVEL_DIVISION_OFERTA: Record<string, number> = {
+  FEDERAL_A: 1,
+  B_METRO: 1,
+  B_NACIONAL: 2,
+  PRIMERA: 3,
+};
+
+/**
+ * Genera 6 ofertas realistas tras un despido:
+ * - Nunca vuelve a ofertar el mismo club que te echó.
+ * - Nunca te premia con una categoría superior a la que dirigías.
+ */
+function sortearOfertasTrasDespido(
+  listaClubes: Club[],
+  clubDespedido: Club,
+  cantidad = 6
+): string[] {
+  const nivelMax = NIVEL_DIVISION_OFERTA[clubDespedido.categoria] ?? 1;
+  const elegibles = listaClubes.filter((c) => {
+    if (c.id === clubDespedido.id) return false;
+    const nivel = NIVEL_DIVISION_OFERTA[c.categoria] ?? 1;
+    if (nivel > nivelMax) return false;
+    // Si te echaron de Primera, no te buscan los gigantes (River/Boca/etc.): solo mitad/abajo de Primera o B Nacional
+    if (clubDespedido.categoria === 'PRIMERA' && c.categoria === 'PRIMERA' && c.valoracionGeneral >= 7.7) {
+      return false;
+    }
+    return true;
+  });
+
+  const copia = [...elegibles];
   for (let i = copia.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [copia[i], copia[j]] = [copia[j], copia[i]];
@@ -72,7 +117,19 @@ export function App() {
     useState<EstadoPostTemporada | null>(null);
   const [resumenFinTemporada, setResumenFinTemporada] =
     useState<ResumenFinTemporada | null>(null);
+  const [mostrarRenovaciones, setMostrarRenovaciones] = useState<boolean>(false);
+  const [juvenilesSubidosAviso, setJuvenilesSubidosAviso] = useState<JuvenilSubidoInfo[]>([]);
+  const [historialCarrera, setHistorialCarrera] = useState<RegistroTemporadaDT[]>([]);
+  const [statsCarrera, setStatsCarrera] = useState<{ g: number; e: number; p: number }>({
+    g: 0,
+    e: 0,
+    p: 0,
+  });
+  const [mostrarFinCarrera, setMostrarFinCarrera] = useState<boolean>(false);
   const [ultimoResumen, setUltimoResumen] = useState<ResumenFechaUsuario | null>(null);
+  const [resumenBloque, setResumenBloque] = useState<ResumenBloqueFechas | null>(null);
+  const [consecuenciaClasico, setConsecuenciaClasico] =
+    useState<ConsecuenciaClasico | null>(null);
   const [derrotasConsecutivas, setDerrotasConsecutivas] = useState<number>(0);
   const [partidosSinGanar, setPartidosSinGanar] = useState<number>(0);
   const [mostrarConsejoAyudante, setMostrarConsejoAyudante] = useState<boolean>(false);
@@ -95,16 +152,39 @@ export function App() {
     useState<BoletinMercadoSemanal | null>(null);
   const [reportesScouting, setReportesScouting] = useState<ReporteScouting[]>([]);
   const [ofertasRecibidas, setOfertasRecibidas] = useState<OfertaJugador[]>([]);
+  const [banderazosAplicados, setBanderazosAplicados] = useState<string[]>([]);
+  const [semestrePrimera, setSemestrePrimera] = useState<'APERTURA' | 'CLAUSURA'>('APERTURA');
+  const [campeonAperturaGuardado, setCampeonAperturaGuardado] = useState<string | undefined>(
+    undefined
+  );
+  const [offsetFechaClausura, setOffsetFechaClausura] = useState<number>(0);
+  const [fechaTorneo, setFechaTorneo] = useState<number>(1);
+  const [mercadoInvierno, setMercadoInvierno] = useState<{
+    activo: boolean;
+    semana: number;
+    yaOcurrio: boolean;
+  }>({ activo: false, semana: 0, yaOcurrio: false });
   const [encargosFiltros, setEncargosFiltros] = useState<EncargoScoutingFiltros[]>(() =>
     crearEncargosIniciales('B_NACIONAL')
   );
   const [pedidosIndividuales, setPedidosIndividuales] = useState<PedidoScoutingIndividual[]>([]);
 
-  const fechaTorneo = Math.max(1, semanaCalendario - SEMANAS_MERCADO_INICIAL);
   const clubUsuarioActual = clubes.find((c) => c.id === clubUsuarioId);
   const totalFechasUsuario = clubUsuarioActual
     ? obtenerTotalFechasCategoria(partidos, clubUsuarioActual.categoria)
     : TOTAL_FECHAS;
+  const enMercadoInicial = semanaCalendario <= SEMANAS_MERCADO_INICIAL;
+  const enVentanaMercado = enMercadoInicial || mercadoInvierno.activo;
+  const semanaMercadoActual = mercadoInvierno.activo
+    ? mercadoInvierno.semana
+    : Math.min(semanaCalendario, SEMANAS_MERCADO_INICIAL);
+  const totalSemanasMercado = mercadoInvierno.activo
+    ? SEMANAS_MERCADO_INVIERNO
+    : SEMANAS_MERCADO_INICIAL;
+  const fechaMitadTemporada =
+    clubUsuarioActual && clubUsuarioActual.categoria !== 'PRIMERA'
+      ? Math.floor(totalFechasUsuario / 2)
+      : null;
 
   // Al avanzar de pantalla (Bienvenida -> Selección de Club -> Dashboard), mostrar siempre desde arriba
   useEffect(() => {
@@ -128,7 +208,7 @@ export function App() {
   const handleElegirDificultad = (modo: ModoDificultad) => {
     soundEngine.playClick();
     if (modo === 'OFERTAS_ASCENSO') {
-      setClubesOfertadosIds(sortearOfertasAscenso(clubes, 5));
+      setClubesOfertadosIds(sortearOfertasAscenso(clubes, 6));
     } else {
       setClubesOfertadosIds(null);
     }
@@ -197,6 +277,11 @@ export function App() {
     // Empieza en Semana 1 sin jugadores ojeados ni ofertas aún: el DT configura su scouting primero
     setReportesScouting([]);
     setOfertasRecibidas([]);
+    setBanderazosAplicados([]);
+    setSemestrePrimera('APERTURA');
+    setOffsetFechaClausura(0);
+    setFechaTorneo(1);
+    setMercadoInvierno({ activo: false, semana: 0, yaOcurrio: false });
     setEncargosFiltros(crearEncargosIniciales(clubElegido.categoria));
     setPedidosIndividuales([]);
     setBoletinMercadoActual(null);
@@ -232,22 +317,31 @@ export function App() {
   };
 
   const handleSaltearMercado = () => {
-    if (!clubUsuarioId || semanaCalendario > SEMANAS_MERCADO_INICIAL) return;
+    if (!clubUsuarioId || !enVentanaMercado) return;
     const clubesActualizados = clubes.map((c) => {
       const clon = c.clonar();
       clon.plantel.forEach((j) => j.ajustarEnergia(100));
       return clon;
     });
     setClubes(clubesActualizados);
-    setSemanaCalendario(SEMANAS_MERCADO_INICIAL + 1);
+
+    // Al cerrar el mercado de pases se borran todos los jugadores ojeados y pedidos pendientes
+    setReportesScouting([]);
     setPedidosIndividuales([]);
+    setOfertasRecibidas([]);
     setBoletinMercadoActual(null);
+
+    if (mercadoInvierno.activo) {
+      setMercadoInvierno({ activo: false, semana: 0, yaOcurrio: true });
+    } else {
+      setSemanaCalendario(SEMANAS_MERCADO_INICIAL + 1);
+    }
   };
 
   const handleAvanzarSemanaMercado = () => {
-    if (!clubUsuarioId || semanaCalendario > SEMANAS_MERCADO_INICIAL) return;
+    if (!clubUsuarioId || !enVentanaMercado) return;
 
-    // Recuperar un poco de energía de pretemporada
+    // Recuperar un poco de energía en el receso
     const clubesActualizados = clubes.map((c) => {
       const clon = c.clonar();
       clon.plantel.forEach((j) => j.ajustarEnergia(10));
@@ -256,7 +350,7 @@ export function App() {
     const clubUsuario = clubesActualizados.find((c) => c.id === clubUsuarioId)!;
     const siguienteSemana = semanaCalendario + 1;
 
-    // Procesar scouting semanal (pedidos por equipo + 3-4 por filtros si está activo)
+    // Procesar scouting semanal SOLO mientras el mercado está abierto
     const yaOjeadosIds = new Set(reportesScouting.map((r) => r.jugadorId));
     const nuevosReportes = procesarScoutingSemanal({
       semanaCalendario: siguienteSemana,
@@ -270,11 +364,41 @@ export function App() {
     setClubes(clubesActualizados);
     setSemanaCalendario(siguienteSemana);
     setPedidosIndividuales([]); // Se renueva el cupo de 3 ojeos individuales
-    if (nuevosReportes.length > 0) {
-      setReportesScouting((prev) => [...nuevosReportes, ...prev]);
+
+    // Caso A: Mercado de Pases de Invierno (mitad de temporada en el ascenso)
+    if (mercadoInvierno.activo) {
+      const sigSemInv = mercadoInvierno.semana + 1;
+      if (sigSemInv <= SEMANAS_MERCADO_INVIERNO) {
+        if (nuevosReportes.length > 0) {
+          setReportesScouting((prev) => [...nuevosReportes, ...prev]);
+        }
+        setMercadoInvierno({ activo: true, semana: sigSemInv, yaOcurrio: false });
+        const boletin = generarBoletinMercado({
+          semanaMercado: sigSemInv,
+          clubUsuario,
+          clubes: clubesActualizados,
+          nuevosReportes,
+        });
+        if (boletin.nuevasOfertas.length > 0) {
+          setOfertasRecibidas((prev) => [...boletin.nuevasOfertas, ...prev]);
+        }
+        setBoletinMercadoActual(boletin);
+      } else {
+        // Cierra el mercado de invierno -> se borran los jugadores ojeados y sigue la segunda rueda
+        setMercadoInvierno({ activo: false, semana: 0, yaOcurrio: true });
+        setReportesScouting([]);
+        setPedidosIndividuales([]);
+        setOfertasRecibidas([]);
+        setBoletinMercadoActual(null);
+      }
+      return;
     }
 
+    // Caso B: Mercado Inicial de Pretemporada (5 semanas)
     if (siguienteSemana <= SEMANAS_MERCADO_INICIAL) {
+      if (nuevosReportes.length > 0) {
+        setReportesScouting((prev) => [...nuevosReportes, ...prev]);
+      }
       const boletin = generarBoletinMercado({
         semanaMercado: siguienteSemana,
         clubUsuario,
@@ -286,7 +410,10 @@ export function App() {
       }
       setBoletinMercadoActual(boletin);
     } else {
-      // Cierra el mercado y arranca la Fecha 1: ya puede disparar un evento de previa del debut
+      // Cierra el mercado inicial -> se borran los jugadores ojeados y arranca la Fecha 1
+      setReportesScouting([]);
+      setPedidosIndividuales([]);
+      setOfertasRecibidas([]);
       setBoletinMercadoActual(null);
       const primerPartido = partidos.find(
         (p) =>
@@ -395,6 +522,14 @@ export function App() {
 
     jugador.clubId = clubUsuario.id;
     jugador.salarioAcordado = salarioSemanal;
+    jugador.aniosContrato =
+      modalidad === 'PRESTAMO'
+        ? 1
+        : clubUsuario.categoria === 'PRIMERA'
+          ? jugador.edad <= 25
+            ? 3
+            : 2
+          : 1;
     jugador.esPrestamo = modalidad === 'PRESTAMO';
     jugador.clubPropietarioNombre =
       modalidad === 'PRESTAMO' ? clubVendedor.nombre : undefined;
@@ -408,7 +543,7 @@ export function App() {
     if (
       !clubUsuarioId ||
       !tactica ||
-      semanaCalendario <= SEMANAS_MERCADO_INICIAL ||
+      enVentanaMercado ||
       fechaTorneo > totalFechasUsuario
     ) {
       return;
@@ -423,29 +558,79 @@ export function App() {
       modificadoresEventoUsuario: modificadoresEvento,
     });
 
-    // También procesamos el scouting semanal durante el torneo
     const siguienteSemana = semanaCalendario + 1;
-    const yaOjeadosIds = new Set(reportesScouting.map((r) => r.jugadorId));
-    const nuevosReportes = procesarScoutingSemanal({
-      semanaCalendario: siguienteSemana,
-      clubUsuarioId,
-      clubes: resultado.clubesActualizados,
-      encargosFiltros,
-      pedidosIndividuales,
-      jugadoresYaOjeadosIds: yaOjeadosIds,
-    });
+    const proximaFecha = fechaTorneo + 1;
 
-    // Calcular racha de derrotas y partidos sin ganar del usuario
+    // Calcular racha de derrotas, partidos sin ganar y consecuencias si fue un CLÁSICO
     let nuevaRachaDerrotas = derrotasConsecutivas;
     let nuevaRachaSinGanar = partidosSinGanar;
+    let modPostClasico: ModificadoresFechaEvento = MODIFICADORES_NEUTROS;
+    let nuevaConsecuenciaClasico: ConsecuenciaClasico | null = null;
+
     if (resultado.resumenUsuario) {
       const { partido, esLocal } = resultado.resumenUsuario;
       const gl = partido.golesLocal ?? 0;
       const gv = partido.golesVisitante ?? 0;
       const gano = esLocal ? gl > gv : gv > gl;
       const perdio = esLocal ? gl < gv : gv < gl;
+      setStatsCarrera((prev) => ({
+        g: prev.g + (gano ? 1 : 0),
+        e: prev.e + (!gano && !perdio ? 1 : 0),
+        p: prev.p + (perdio ? 1 : 0),
+      }));
       nuevaRachaDerrotas = perdio ? derrotasConsecutivas + 1 : 0;
       nuevaRachaSinGanar = gano ? 0 : partidosSinGanar + 1;
+
+      const rivalId = esLocal ? partido.visitanteId : partido.localId;
+      const clubUserPost = resultado.clubesActualizados.find((c) => c.id === clubUsuarioId);
+      const rivalClub = resultado.clubesActualizados.find((c) => c.id === rivalId);
+      const fueClasico = Boolean(
+        clubUserPost &&
+          rivalClub &&
+          (partido.esClasico || rivalClub.id === clubUserPost.rivalClasicoId)
+      );
+
+      if (fueClasico && clubUserPost && rivalClub && (gano || perdio)) {
+        const gp = esLocal ? gl : gv;
+        const gr = esLocal ? gv : gl;
+        if (gano) {
+          // Victoria en clásico: +15% energía a todo el plantel sano + envión anímico + popularidad
+          clubUserPost.plantel.forEach((j) => {
+            if (!j.estaLesionado) j.ajustarEnergia(15);
+          });
+          clubUserPost.popularidad = Math.min(100, clubUserPost.popularidad + 2);
+          modPostClasico = {
+            ...MODIFICADORES_NEUTROS,
+            bonusGeneral: 0.25,
+            etiquetaActiva: '🔥 ENVIÓN DEL CLÁSICO (+0.25)',
+          };
+        } else {
+          // Derrota en clásico: golpe anímico (-12% energía, piso 45%), presión de la tribuna y -2 popularidad
+          clubUserPost.plantel.forEach((j) => {
+            if (!j.estaLesionado) {
+              j.energia = Math.max(45, j.energia - 12);
+            }
+          });
+          clubUserPost.popularidad = Math.max(15, clubUserPost.popularidad - 2);
+          modPostClasico = {
+            ...MODIFICADORES_NEUTROS,
+            bonusGeneral: -0.2,
+            etiquetaActiva: '😡 PRESIÓN POST-CLÁSICO (-0.2)',
+          };
+        }
+
+        nuevaConsecuenciaClasico = {
+          gano,
+          rivalNombre: rivalClub.nombre,
+          rivalSigla: rivalClub.sigla,
+          rivalColorPrimario: rivalClub.colorPrimario,
+          rivalColorSecundario: rivalClub.colorSecundario,
+          rivalPatronEscudo: rivalClub.patronEscudo,
+          rivalEscudoUrl: rivalClub.escudoUrl,
+          marcador: `${gp} - ${gr}`,
+          esLocal,
+        };
+      }
     }
 
     // Evaluar si la dirigencia echa al DT
@@ -478,14 +663,25 @@ export function App() {
     setMostrarConsejoAyudante(debeAconsejar);
     setMotivoDespido(despido);
     setSemanaCalendario(siguienteSemana);
+    setFechaTorneo(proximaFecha);
     setPedidosIndividuales([]);
-    setModificadoresEvento(MODIFICADORES_NEUTROS);
-    if (nuevosReportes.length > 0) {
-      setReportesScouting((prev) => [...nuevosReportes, ...prev]);
+    setModificadoresEvento(modPostClasico);
+    setConsecuenciaClasico(nuevaConsecuenciaClasico);
+
+    // ¿Se abre el Mercado de Pases de Invierno (mitad de temporada en el Ascenso)?
+    const abreMercadoInvierno =
+      !despido &&
+      fechaMitadTemporada !== null &&
+      fechaTorneo === fechaMitadTemporada &&
+      !mercadoInvierno.yaOcurrio;
+
+    if (abreMercadoInvierno) {
+      setMercadoInvierno({ activo: true, semana: 1, yaOcurrio: false });
+      setEventoAleatorioActual(null);
+      return;
     }
 
     // Evaluar si ocurre un evento aleatorio para la próxima fecha del torneo, o si arrancan Final/Reducido
-    const proximaFecha = fechaTorneo + 1;
     if (!despido && proximaFecha <= totalFechasUsuario) {
       const proximoPartido = resultado.partidosActualizados.find(
         (p) =>
@@ -529,6 +725,218 @@ export function App() {
     }
   };
 
+  const handleAdelantarFechasBNacional = (cantidad = 10) => {
+    if (
+      !clubUsuarioId ||
+      !tactica ||
+      enVentanaMercado ||
+      fechaTorneo > totalFechasUsuario ||
+      (clubUsuarioActual?.categoria !== 'B_NACIONAL' &&
+        clubUsuarioActual?.categoria !== 'B_METRO')
+    ) {
+      return;
+    }
+
+    let clubesAct = clubes;
+    let partidosAct = partidos;
+    let fechaAct = fechaTorneo;
+    let semanaAct = semanaCalendario;
+    let rachaDer = derrotasConsecutivas;
+    let rachaSinGanar = partidosSinGanar;
+    let modEvento = modificadoresEvento;
+    let tacticaAct = tactica;
+
+    const fechaDesde = fechaAct;
+    let fechaHasta = fechaAct;
+    let ganados = 0;
+    let empatados = 0;
+    let perdidos = 0;
+    let saldoNetoTotal = 0;
+    const partidosResumen: ResumenBloqueFechas['partidos'] = [];
+    const lesionesNuevas: string[] = [];
+    let despidoFinal: MotivoDespido | null = null;
+    let abrioInvierno = false;
+    let motivoParada: string | undefined;
+
+    for (let paso = 0; paso < cantidad; paso++) {
+      if (fechaAct > totalFechasUsuario) break;
+
+      // Rotación inteligente entre fechas del bloque: reemplaza lesionados, sancionados o fundidos (<68%)
+      const clubUserPre = clubesAct.find((c) => c.id === clubUsuarioId)!;
+      const nuevosTitulares = [...tacticaAct.titularesIds];
+      const setTit = new Set(nuevosTitulares);
+
+      for (let i = 0; i < nuevosTitulares.length; i++) {
+        const j = clubUserPre.obtenerJugador(nuevosTitulares[i]);
+        if (!j || j.noDisponible || j.energia < 68) {
+          const candidatos = clubUserPre.plantel
+            .filter((s) => !setTit.has(s.id) && !s.noDisponible && s.energia >= 72)
+            .sort((a, b) => {
+              const mismoPuestoA = j && a.posicion === j.posicion ? 1 : 0;
+              const mismoPuestoB = j && b.posicion === j.posicion ? 1 : 0;
+              if (mismoPuestoA !== mismoPuestoB) return mismoPuestoB - mismoPuestoA;
+              return b.valoracion - a.valoracion;
+            });
+          if (candidatos[0]) {
+            setTit.delete(nuevosTitulares[i]);
+            nuevosTitulares[i] = candidatos[0].id;
+            setTit.add(candidatos[0].id);
+          }
+        }
+      }
+
+      // Si el promedio de energía del 11 está bajo, entrena Recuperación esa semana
+      const avgEner =
+        nuevosTitulares.reduce(
+          (acc, id) => acc + (clubUserPre.obtenerJugador(id)?.energia ?? 80),
+          0
+        ) / 11;
+      tacticaAct = {
+        ...tacticaAct,
+        titularesIds: nuevosTitulares,
+        entrenamiento: avgEner < 78 ? 'RECUPERACION' : tactica.entrenamiento,
+      };
+
+      const res = simularFechaCompleta({
+        fecha: fechaAct,
+        clubes: clubesAct,
+        partidos: partidosAct,
+        clubUsuarioId,
+        tacticaUsuario: tacticaAct,
+        modificadoresEventoUsuario: modEvento,
+      });
+
+      clubesAct = res.clubesActualizados;
+      partidosAct = res.partidosActualizados;
+      modEvento = MODIFICADORES_NEUTROS;
+      fechaHasta = fechaAct;
+
+      if (res.resumenUsuario) {
+        const { partido, esLocal, balance, eventosMedicos } = res.resumenUsuario;
+        const gl = partido.golesLocal ?? 0;
+        const gv = partido.golesVisitante ?? 0;
+        const gp = esLocal ? gl : gv;
+        const gr = esLocal ? gv : gl;
+        if (gp > gr) {
+          ganados++;
+          rachaDer = 0;
+          rachaSinGanar = 0;
+        } else if (gp < gr) {
+          perdidos++;
+          rachaDer++;
+          rachaSinGanar++;
+        } else {
+          empatados++;
+          rachaDer = 0;
+          rachaSinGanar++;
+        }
+        saldoNetoTotal += balance.saldoNeto;
+
+        const rivalId = esLocal ? partido.visitanteId : partido.localId;
+        const rivalClub = clubesAct.find((c) => c.id === rivalId);
+        partidosResumen.push({
+          fecha: fechaAct,
+          rivalNombre: rivalClub?.nombre ?? rivalId,
+          esLocal,
+          golesPropios: gp,
+          golesRival: gr,
+        });
+
+        for (const ev of eventosMedicos) {
+          if (ev.tipo === 'NUEVA_LESION') {
+            lesionesNuevas.push(`${ev.jugadorNombre} (${ev.semanas} sem)`);
+          }
+        }
+      }
+
+      const clubUserPost = clubesAct.find((c) => c.id === clubUsuarioId)!;
+      const tablaPost = calcularTabla(
+        clubesAct,
+        partidosAct,
+        clubUserPost.categoria,
+        clubUserPost.zona
+      );
+      const despido = evaluarDespidoDT({
+        clubUsuario: clubUserPost,
+        tablaBNacional: tablaPost,
+        derrotasConsecutivas: rachaDer,
+      });
+
+      fechaAct++;
+      semanaAct++;
+
+      if (despido) {
+        despidoFinal = despido;
+        motivoParada = 'La dirigencia decidió interrumpir tu ciclo por los malos resultados.';
+        break;
+      }
+
+      // Frenar al llegar al Mercado de Pases de Invierno (mitad de torneo)
+      if (
+        fechaMitadTemporada !== null &&
+        fechaHasta === fechaMitadTemporada &&
+        !mercadoInvierno.yaOcurrio
+      ) {
+        abrioInvierno = true;
+        motivoParada = 'Se frenó el avance porque abrió el Mercado de Pases de Invierno (5 semanas).';
+        break;
+      }
+    }
+
+    const clubUserFinal = clubesAct.find((c) => c.id === clubUsuarioId)!;
+    const tablaFinal = calcularTabla(
+      clubesAct,
+      partidosAct,
+      clubUserFinal.categoria,
+      clubUserFinal.zona
+    );
+    const posFinal = tablaFinal.findIndex((f) => f.clubId === clubUsuarioId) + 1;
+
+    setClubes(clubesAct);
+    setPartidos(partidosAct);
+    setTactica(tacticaAct);
+    setStatsCarrera((prev) => ({
+      g: prev.g + ganados,
+      e: prev.e + empatados,
+      p: prev.p + perdidos,
+    }));
+    setSemanaCalendario(semanaAct);
+    setFechaTorneo(fechaAct);
+    setDerrotasConsecutivas(rachaDer);
+    setPartidosSinGanar(rachaSinGanar);
+    setMotivoDespido(despidoFinal);
+    setModificadoresEvento(MODIFICADORES_NEUTROS);
+    setEventoAleatorioActual(null);
+    setPedidosIndividuales([]);
+
+    if (abrioInvierno) {
+      setMercadoInvierno({ activo: true, semana: 1, yaOcurrio: false });
+    } else if (!despidoFinal && fechaAct > totalFechasUsuario) {
+      const post = iniciarPostTemporada({
+        clubes: clubesAct,
+        partidos: partidosAct,
+        clubUsuarioId,
+      });
+      setEstadoPostTemporada(post);
+      motivoParada = '¡Finalizó la fase regular! Arrancan las instancias decisivas.';
+    }
+
+    setResumenBloque({
+      fechaDesde,
+      fechaHasta,
+      clubNombre: clubUserFinal.nombre,
+      posicionActual: posFinal,
+      ganados,
+      empatados,
+      perdidos,
+      saldoNetoTotal,
+      presupuestoActual: clubUserFinal.presupuestoFichajes,
+      motivoParada,
+      partidos: partidosResumen,
+      lesionesNuevas,
+    });
+  };
+
   const handleJugarRondaPostTemporada = () => {
     if (!estadoPostTemporada || !clubUsuarioId || !tactica) return;
     const { nuevoEstado, clubesActualizados, resumenUsuario } = avanzarRondaPostTemporada({
@@ -544,31 +952,148 @@ export function App() {
 
   const handleCerrarTemporada = () => {
     if (!clubUsuarioId) return;
+    const clubUser = clubes.find((c) => c.id === clubUsuarioId);
+    const esCierreApertura = clubUser?.categoria === 'PRIMERA' && semestrePrimera === 'APERTURA';
     const resumen = cerrarTemporadaCompleta({
       temporadaActual,
       clubes,
       partidos,
       clubUsuarioId,
       estadoPost: estadoPostTemporada,
+      campeonAperturaGuardado,
     });
-    setResumenFinTemporada(resumen);
+    if (esCierreApertura) {
+      setCampeonAperturaGuardado(resumen.campeonPrimera);
+    }
+    const etiquetaTorneo =
+      clubUser?.categoria === 'PRIMERA'
+        ? esCierreApertura
+          ? `Apertura ${temporadaActual}`
+          : `Clausura ${temporadaActual}`
+        : `Temp. ${temporadaActual}`;
+    if (clubUser) {
+      setHistorialCarrera((prev) => [
+        ...prev,
+        {
+          temporada: temporadaActual,
+          etiquetaTorneo,
+          clubId: clubUser.id,
+          clubNombre: clubUser.nombre,
+          clubSigla: clubUser.sigla,
+          categoria: clubUser.categoria,
+          posicionFinal: resumen.posicionFinalUsuario,
+          campeon: resumen.usuarioSalioCampeon,
+          ascendio: !esCierreApertura && resumen.usuarioAscendio,
+          descendio: !esCierreApertura && resumen.usuarioDescendio,
+          despedido: false,
+        },
+      ]);
+    }
+    setResumenFinTemporada({ ...resumen, esCierreApertura });
   };
 
   const handleSiguienteTemporada = () => {
     if (!clubUsuarioId || !resumenFinTemporada || !tactica) return;
-    const { clubesNuevos, partidosNuevos, titularesNuevos } = prepararSiguienteTemporada({
+
+    // Si en Primera terminó el APERTURA, pasamos al CLAUSURA del mismo año + Mercado de Invierno (5 semanas)
+    // Conservamos intactos los partidos y tablas de B Nacional, B Metro y Federal A (van por la mitad del torneo)
+    if (resumenFinTemporada.esCierreApertura) {
+      const clubesClon = clubes.map((c) => {
+        const clon = c.clonar();
+        clon.plantel.forEach((j) => {
+          j.energia = 96;
+          j.semanasLesionado = 0;
+          j.semanasSancionado = 0;
+        });
+        return clon;
+      });
+
+      const maxFechaApertura = obtenerTotalFechasCategoria(partidos, 'PRIMERA');
+      const partidosOtrasCategorias = partidos.filter((p) => p.categoria !== 'PRIMERA');
+      const clausuraPrimera = generarFixtureCategoria(clubesClon, 'PRIMERA').map((p) => ({
+        ...p,
+        id: p.id.replace('APERTURA', 'CLAUSURA'),
+        fecha: p.fecha + maxFechaApertura,
+        torneo: 'CLAUSURA' as const,
+        localId: p.visitanteId,
+        visitanteId: p.localId,
+      }));
+
+      setClubes(clubesClon);
+      setPartidos([...partidosOtrasCategorias, ...clausuraPrimera]);
+      setSemestrePrimera('CLAUSURA');
+      setOffsetFechaClausura(maxFechaApertura);
+      setFechaTorneo(maxFechaApertura + 1);
+      setMercadoInvierno({ activo: true, semana: 1, yaOcurrio: false });
+      setBanderazosAplicados([]);
+      setReportesScouting([]);
+      setOfertasRecibidas([]);
+      setPedidosIndividuales([]);
+      setEstadoPostTemporada(null);
+      setResumenFinTemporada(null);
+      setUltimoResumen(null);
+      setDerrotasConsecutivas(0);
+      setPartidosSinGanar(0);
+      setMostrarConsejoAyudante(false);
+      setEventoAleatorioActual(null);
+      setModificadoresEvento(MODIFICADORES_NEUTROS);
+      return;
+    }
+
+    // ¿Se completaron las 10 temporadas de la carrera? -> Mostrar Salón de la Fama / Fin de Carrera
+    if (temporadaActual >= TEMPORADA_INICIAL + MAX_TEMPORADAS_CARRERA - 1) {
+      soundEngine.playAscenso();
+      setResumenFinTemporada(null);
+      setMostrarFinCarrera(true);
+      return;
+    }
+
+    // Fin de año real: primero abrimos la Mesa de Renovaciones de Contratos si hay contratos que vencen
+    const clubUser = clubes.find((c) => c.id === clubUsuarioId);
+    const hayContratosPorVencer = Boolean(
+      clubUser?.plantel.some((j) => !j.esPrestamo && j.aniosContrato <= 1)
+    );
+    if (hayContratosPorVencer) {
+      setMostrarRenovaciones(true);
+      return;
+    }
+
+    ejecutarCambioDeAnio({});
+  };
+
+  const ejecutarCambioDeAnio = (
+    renovacionesUsuario: Record<string, { salarioSemanal: number; aniosContrato: number }>
+  ) => {
+    if (!clubUsuarioId || !resumenFinTemporada || !tactica) return;
+
+    const {
+      clubesNuevos,
+      partidosNuevos,
+      titularesNuevos,
+      juvenilesSubidosUsuario,
+    } = prepararSiguienteTemporada({
       clubes,
       resumen: resumenFinTemporada,
       clubUsuarioId,
+      renovacionesUsuario,
     });
     const clubUserNuevo = clubesNuevos.find((c) => c.id === clubUsuarioId)!;
 
     setClubes(clubesNuevos);
     setPartidos(partidosNuevos);
     setTemporadaActual((t) => t + 1);
+    setSemestrePrimera('APERTURA');
+    setCampeonAperturaGuardado(undefined);
+    setOffsetFechaClausura(0);
     setSemanaCalendario(1);
+    setFechaTorneo(1);
+    setMercadoInvierno({ activo: false, semana: 0, yaOcurrio: false });
+    setBanderazosAplicados([]);
+    setReportesScouting([]);
     setEstadoPostTemporada(null);
     setResumenFinTemporada(null);
+    setMostrarRenovaciones(false);
+    setJuvenilesSubidosAviso(juvenilesSubidosUsuario);
     setUltimoResumen(null);
     setDerrotasConsecutivas(0);
     setPartidosSinGanar(0);
@@ -614,6 +1139,7 @@ export function App() {
 
   const handleNuevaCarreraTrasDespido = () => {
     const esFinDeTemporada = !motivoDespido && fechaTorneo > totalFechasUsuario;
+    const clubQueMeEcho = clubes.find((c) => c.id === clubUsuarioId);
     setClubUsuarioId(null);
     setUltimoResumen(null);
     setMotivoDespido(null);
@@ -635,11 +1161,98 @@ export function App() {
       setEncargosFiltros(crearEncargosIniciales('B_NACIONAL'));
       setClubes(cargarClubesIniciales());
     } else {
-      // Si te echaron en medio del torneo, mantenemos clubes, posiciones y fecha actual
+      // Si te echaron en medio del torneo, registramos el despido en el historial y sorteamos 6 ofertas
       setContinuarTemporadaEnCurso(true);
+      if (clubQueMeEcho) {
+        if (motivoDespido) {
+          setHistorialCarrera((prev) => [
+            ...prev,
+            {
+              temporada: temporadaActual,
+              etiquetaTorneo: `Temp. ${temporadaActual}`,
+              clubId: clubQueMeEcho.id,
+              clubNombre: clubQueMeEcho.nombre,
+              clubSigla: clubQueMeEcho.sigla,
+              categoria: clubQueMeEcho.categoria,
+              posicionFinal: motivoDespido.posicionFinal,
+              campeon: false,
+              ascendio: false,
+              descendio: false,
+              despedido: true,
+            },
+          ]);
+        }
+        setClubesOfertadosIds(sortearOfertasTrasDespido(clubes, clubQueMeEcho, 6));
+      }
     }
 
     setPantalla('SELECCION_CLUB');
+  };
+
+  const handleAplicarBanderazoClasico = (partidoId: string) => {
+    if (!clubUsuarioId || banderazosAplicados.includes(partidoId)) return;
+    soundEngine.playVictoria();
+    setBanderazosAplicados((prev) => [...prev, partidoId]);
+    setClubes((prevClubes) =>
+      prevClubes.map((c) => {
+        if (c.id !== clubUsuarioId) return c;
+        const clon = c.clonar();
+        for (const j of clon.plantel) {
+          if (!j.estaLesionado) {
+            j.ajustarEnergia(18);
+          }
+        }
+        return clon;
+      })
+    );
+  };
+
+  const handleToggleTransferible = (jugadorId: string) => {
+    if (!clubUsuarioId) return;
+    setClubes((prev) =>
+      prev.map((c) => {
+        if (c.id !== clubUsuarioId) return c;
+        const clon = c.clonar();
+        const jug = clon.obtenerJugador(jugadorId);
+        if (!jug || jug.esPrestamo) return clon;
+        if (jug.esTransferible) {
+          jug.esTransferible = false;
+        } else {
+          const actuales = clon.plantel.filter((x) => x.esTransferible).length;
+          if (actuales < 3) {
+            jug.esTransferible = true;
+          }
+        }
+        return clon;
+      })
+    );
+  };
+
+  const handleReiniciarCarreraCompleta = () => {
+    setMostrarFinCarrera(false);
+    setHistorialCarrera([]);
+    setStatsCarrera({ g: 0, e: 0, p: 0 });
+    setClubUsuarioId(null);
+    setClubes(cargarClubesIniciales());
+    setPartidos([]);
+    setTemporadaActual(TEMPORADA_INICIAL);
+    setSemestrePrimera('APERTURA');
+    setOffsetFechaClausura(0);
+    setSemanaCalendario(1);
+    setFechaTorneo(1);
+    setMercadoInvierno({ activo: false, semana: 0, yaOcurrio: false });
+    setEstadoPostTemporada(null);
+    setResumenFinTemporada(null);
+    setMostrarRenovaciones(false);
+    setUltimoResumen(null);
+    setResumenBloque(null);
+    setConsecuenciaClasico(null);
+    setBanderazosAplicados([]);
+    setReportesScouting([]);
+    setOfertasRecibidas([]);
+    setPedidosIndividuales([]);
+    setContinuarTemporadaEnCurso(false);
+    setPantalla('BIENVENIDA');
   };
 
   if (pantalla === 'BIENVENIDA') {
@@ -683,12 +1296,24 @@ export function App() {
       clubUsuarioId={clubUsuarioId}
       partidos={partidos}
       temporadaActual={temporadaActual}
+      semestrePrimera={semestrePrimera}
+      offsetFechaClausura={offsetFechaClausura}
       semanaCalendario={semanaCalendario}
       fechaTorneo={fechaTorneo}
       totalFechas={totalFechasUsuario}
+      enVentanaMercado={enVentanaMercado}
+      esMercadoInvierno={mercadoInvierno.activo}
+      semanaMercadoActual={semanaMercadoActual}
+      totalSemanasMercado={totalSemanasMercado}
+      fechaMitadTemporada={fechaMitadTemporada}
       tactica={tactica}
       estadoPostTemporada={estadoPostTemporada}
       resumenFinTemporada={resumenFinTemporada}
+      mostrarRenovaciones={mostrarRenovaciones}
+      juvenilesSubidosAviso={juvenilesSubidosAviso}
+      mostrarFinCarrera={mostrarFinCarrera}
+      historialCarrera={historialCarrera}
+      statsCarrera={statsCarrera}
       derrotasConsecutivas={derrotasConsecutivas}
       partidosSinGanar={partidosSinGanar}
       mostrarConsejoAyudante={mostrarConsejoAyudante}
@@ -697,20 +1322,27 @@ export function App() {
       eventoAleatorioActual={eventoAleatorioActual}
       modificadoresEvento={modificadoresEvento}
       ultimoResumen={ultimoResumen}
+      resumenBloque={resumenBloque}
+      consecuenciaClasico={consecuenciaClasico}
       boletinMercadoActual={boletinMercadoActual}
       reportesScouting={reportesScouting}
       ofertasRecibidas={ofertasRecibidas}
       encargosFiltros={encargosFiltros}
       pedidosIndividuales={pedidosIndividuales}
+      banderazosAplicados={banderazosAplicados}
+      onAplicarBanderazoClasico={handleAplicarBanderazoClasico}
       onCambiarTactica={setTactica}
       onActualizarEncargoFiltros={handleActualizarEncargoFiltros}
       onTogglePedidoIndividual={handleTogglePedidoIndividual}
       onAvanzarSemanaMercado={handleAvanzarSemanaMercado}
       onSaltearMercado={handleSaltearMercado}
       onSimularFecha={handleSimularFecha}
+      onAdelantarFechasBNacional={handleAdelantarFechasBNacional}
       onJugarRondaPostTemporada={handleJugarRondaPostTemporada}
       onCerrarTemporada={handleCerrarTemporada}
       onSiguienteTemporada={handleSiguienteTemporada}
+      onConfirmarRenovaciones={ejecutarCambioDeAnio}
+      onCerrarJuvenilesSubidos={() => setJuvenilesSubidosAviso([])}
       onAceptarOferta={handleAceptarOferta}
       onRechazarOferta={handleRechazarOferta}
       onFicharJugador={handleFicharJugador}
@@ -718,8 +1350,12 @@ export function App() {
       onCerrarIntroClub={() => setMostrarIntroClub(false)}
       onCerrarConsejoAyudante={() => setMostrarConsejoAyudante(false)}
       onResolverEventoAleatorio={handleResolverEventoAleatorio}
+      onToggleTransferible={handleToggleTransferible}
       onCerrarResumen={() => setUltimoResumen(null)}
+      onCerrarResumenBloque={() => setResumenBloque(null)}
+      onCerrarConsecuenciaClasico={() => setConsecuenciaClasico(null)}
       onNuevaCarreraTrasDespido={handleNuevaCarreraTrasDespido}
+      onReiniciarCarreraCompleta={handleReiniciarCarreraCompleta}
     />
   );
 }

@@ -115,13 +115,35 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
     | null
   >(null);
   const [panelRapido, setPanelRapido] = useState<'POSTURA' | 'PRACTICA' | null>(null);
+  const [avisoCambio, setAvisoCambio] = useState<string | null>(null);
+
+  const mostrarAvisoCambio = (msg: string) => {
+    soundEngine.playError();
+    setAvisoCambio(msg);
+    setTimeout(() => setAvisoCambio(null), 3200);
+  };
 
   const posturaActualObj = POSTURAS.find((p) => p.id === tactica.postura)!;
   const practicaActualObj = OPCIONES_ENTRENAMIENTO.find((o) => o.id === tactica.entrenamiento)!;
 
   const slots = FORMACIONES[tactica.formacion];
   const titularesSet = new Set(tactica.titularesIds);
-  const suplentes = club.plantel.filter((j) => !titularesSet.has(j.id));
+  const ordenPos: Record<string, number> = { ARQ: 0, DEF: 1, MED: 2, DEL: 3 };
+  const suplentes = club.plantel
+    .filter((j) => !titularesSet.has(j.id))
+    .sort((a, b) => {
+      const diffPos = (ordenPos[a.posicion] ?? 9) - (ordenPos[b.posicion] ?? 9);
+      if (diffPos !== 0) return diffPos;
+      return b.valoracion - a.valoracion;
+    });
+
+  const esCambioArqInvalido = (jugador: Jugador | undefined, slotIndice: number): boolean => {
+    if (!jugador) return false;
+    const slotReq = slots[slotIndice]?.posicionRequerida;
+    if (!slotReq) return false;
+    // Prohibido poner un ARQ en el campo o un jugador de campo en el arco
+    return (jugador.posicion === 'ARQ') !== (slotReq === 'ARQ');
+  };
 
   const titularesLesionados = tactica.titularesIds.filter(
     (id) => club.obtenerJugador(id)?.estaLesionado
@@ -157,6 +179,13 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
         setSeleccion(null);
         return;
       }
+      const jugA = club.obtenerJugador(tactica.titularesIds[seleccion.indice]);
+      const jugB = club.obtenerJugador(tactica.titularesIds[indice]);
+      if (esCambioArqInvalido(jugA, indice) || esCambioArqInvalido(jugB, seleccion.indice)) {
+        mostrarAvisoCambio('Un arquero no puede jugar en el campo ni un jugador de campo puede atajar.');
+        setSeleccion(null);
+        return;
+      }
       const nuevos = [...tactica.titularesIds];
       const temp = nuevos[seleccion.indice];
       nuevos[seleccion.indice] = nuevos[indice];
@@ -168,6 +197,11 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
 
     const sup = club.obtenerJugador(seleccion.jugadorId);
     if (sup?.noDisponible) {
+      setSeleccion(null);
+      return;
+    }
+    if (esCambioArqInvalido(sup, indice)) {
+      mostrarAvisoCambio('Un arquero no puede jugar en el campo ni un jugador de campo puede atajar.');
       setSeleccion(null);
       return;
     }
@@ -195,6 +229,12 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
       } else {
         setSeleccion({ origen: 'SUPLENTE', jugadorId: jugador.id });
       }
+      return;
+    }
+
+    if (esCambioArqInvalido(jugador, seleccion.indice)) {
+      mostrarAvisoCambio('Un arquero no puede jugar en el campo ni un jugador de campo puede atajar.');
+      setSeleccion(null);
       return;
     }
 
@@ -431,6 +471,11 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
           </div>
 
           <div className="p-2 sm:p-4">
+            {avisoCambio && (
+              <div className="mb-2 border-2 border-[#0b1528] bg-rose-600 px-2.5 py-1.5 font-display text-xs font-black uppercase text-white">
+                ⛔ {avisoCambio}
+              </div>
+            )}
             <p className="mb-1.5 text-[10px] font-semibold text-slate-700 sm:mb-2 sm:text-xs">
               Tocá un titular y luego un suplente (u otro titular) para cambiarlos.
             </p>
@@ -539,8 +584,11 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                         </span>
                       </div>
 
-                      <span className="mt-0.5 w-full truncate text-center font-display text-[10px] font-bold sm:text-[11px]">
+                      <span className="mt-0.5 w-full truncate text-center font-display text-[10px] font-bold leading-tight sm:text-[11px]">
                         {apellidoCorto(jugador.nombre)}
+                      </span>
+                      <span className="font-display text-[8px] font-bold leading-none opacity-75 sm:text-[9px]">
+                        {jugador.edad} años
                       </span>
 
                       <div className="mt-1 h-1.5 w-full overflow-hidden border border-[#0b1528] bg-zinc-200">
@@ -613,7 +661,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
               Banco ({suplentes.length})
             </h2>
             <span className="font-display text-[10px] font-bold uppercase text-sky-200 sm:text-[11px]">
-              +20% energía
+              100% en 1 fecha
             </span>
           </div>
 
@@ -651,7 +699,7 @@ export const TacticsTab: React.FC<TacticsTabProps> = ({
                         <span className="hidden sm:inline">{j.nombre}</span>
                       </p>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[9px] sm:gap-1.5 sm:text-[11px]">
-                        <span className="hidden font-semibold text-slate-600 sm:inline">
+                        <span className="font-semibold text-slate-600">
                           {j.edad} años
                         </span>
                         {j.estaSancionado ? (

@@ -87,7 +87,12 @@ export function generarEventoAleatorioSemanal(params: {
 
   const veces = (t: TipoEventoAleatorio) => conteoEventosTemporada[t] ?? 0;
 
-  const candidatos: TipoEventoAleatorio[] = ['ASADO', 'DILUVIO_BARRO', 'BANDERAZO'];
+  const candidatos: TipoEventoAleatorio[] = ['ASADO', 'DILUVIO_BARRO'];
+
+  // Banderazo aleatorio poco frecuente (máximo 1 por temporada, los clásicos ya tienen el suyo)
+  if (!esClasicoProximo && veces('BANDERAZO') < 1 && Math.random() < 0.35) {
+    candidatos.push('BANDERAZO');
+  }
 
   // Campaña de socios limitada a máximo 2 veces por temporada
   if (veces('CAMPANA_SOCIOS') < 2) {
@@ -114,10 +119,6 @@ export function generarEventoAleatorioSemanal(params: {
 
   if (esLocalProximo && veces('PUERTAS_CERRADAS') < 2) {
     candidatos.push('PUERTAS_CERRADAS');
-  }
-
-  if (esClasicoProximo) {
-    candidatos.push('BANDERAZO');
   }
 
   // Evitar repetir exactamente el mismo evento dos veces seguidas

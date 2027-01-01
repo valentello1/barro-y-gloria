@@ -1,4 +1,4 @@
-import type { EstadoFisico, ObjetivoClub, Posicion } from '../models';
+import type { Categoria, EstadoFisico, ObjetivoClub, Posicion } from '../models';
 
 /**
  * Devuelve #18181b o #ffffff según la luminancia del color hex de fondo,
@@ -30,16 +30,26 @@ export function formatearPlata(monto: number): string {
   return `${signo}$${abs.toLocaleString('es-AR')}`;
 }
 
-export function etiquetaObjetivo(objetivo: ObjetivoClub): { texto: string; color: string } {
+export function etiquetaObjetivo(
+  objetivo: ObjetivoClub,
+  categoria?: Categoria
+): { texto: string; color: string } {
+  const esPrimera = categoria === 'PRIMERA';
   switch (objetivo) {
     case 'ASCENSO':
-      return { texto: 'Pelear el Ascenso', color: 'bg-amber-300 text-zinc-950' };
+      return {
+        texto: esPrimera ? 'Salir Campeón' : 'Pelear el Ascenso',
+        color: 'bg-amber-300 text-zinc-950',
+      };
     case 'REDUCIDO':
-      return { texto: 'Entrar al Reducido', color: 'bg-sky-300 text-zinc-950' };
+      return {
+        texto: esPrimera ? 'Entrar a Playoffs' : 'Entrar al Reducido',
+        color: 'bg-sky-300 text-zinc-950',
+      };
     case 'MITAD_TABLA':
       return { texto: 'Mitad de Tabla', color: 'bg-emerald-300 text-zinc-950' };
     case 'PERMANENCIA':
-      return { texto: 'Mantener la Categoría', color: 'bg-orange-300 text-zinc-950' };
+      return { texto: 'Evitar el Descenso', color: 'bg-orange-300 text-zinc-950' };
   }
 }
 

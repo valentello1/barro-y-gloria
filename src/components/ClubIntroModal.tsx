@@ -59,15 +59,9 @@ export const ClubIntroModal: React.FC<ClubIntroModalProps> = ({
   onComenzar,
 }) => {
   const arenga = generarArenga(nombreDT, club);
-  const objetivo = etiquetaObjetivo(club.objetivo);
+  const objetivo = etiquetaObjetivo(club.objetivo, club.categoria);
   const textoBanner = textoContraste(club.colorPrimario);
-
-  const textoObjetivoFinal =
-    club.categoria === 'PRIMERA' && club.objetivo === 'ASCENSO'
-      ? 'Pelear el Campeonato'
-      : club.categoria === 'PRIMERA' && club.objetivo === 'REDUCIDO'
-        ? 'Clasificar a Playoffs'
-        : objetivo.texto;
+  const textoObjetivoFinal = objetivo.texto;
 
   return (
     <div

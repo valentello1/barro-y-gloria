@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Calendar, ChevronLeft, ChevronRight, Flame, Trophy } from 'lucide-react';
-import { Club, type Categoria, type Partido, type ZonaLiga } from '../models';
+import { Club, type Categoria, type EstadoPostTemporada, type Partido, type ZonaLiga } from '../models';
 import {
   CATEGORIAS_ORDEN,
   CONFIG_LIGAS,
@@ -16,6 +16,7 @@ interface StandingsFixtureTabProps {
   clubUsuarioId: string;
   semanaActual: number;
   totalFechas: number;
+  estadoPostTemporada?: EstadoPostTemporada | null;
 }
 
 export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
@@ -23,6 +24,7 @@ export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
   partidos,
   clubUsuarioId,
   semanaActual,
+  estadoPostTemporada,
 }) => {
   const clubUsuario = clubes.find((c) => c.id === clubUsuarioId);
   const [categoria, setCategoria] = useState<Categoria>(
@@ -228,9 +230,166 @@ export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
           </div>
         </section>
 
-        {/* Fixture por Fecha */}
+        {/* Fixture por Fecha O Cuadro de Playoffs / Final cuando están en instancia eliminatoria */}
         <section className="retro-card flex flex-col overflow-hidden xl:col-span-5">
-          <div className="bg-navy-retro flex items-center justify-between border-b-3 border-[#0b1528] px-4 py-3 text-white">
+          {estadoPostTemporada && estadoPostTemporada.categoria === categoria ? (() => {
+            const todosCruces = [
+              ...(estadoPostTemporada.cruceUsuario ? [estadoPostTemporada.cruceUsuario] : []),
+              ...estadoPostTemporada.otrosCruces,
+            ];
+            const finalDirecta = todosCruces.find((c) =>
+              c.etiqueta?.toUpperCase().includes('1° ASCENSO')
+            );
+            const crucesLlave = todosCruces.filter((c) => c !== finalDirecta);
+
+            return (
+              <>
+                <div className="flex items-center justify-between border-b-3 border-[#0b1528] bg-rose-600 px-4 py-3 text-white">
+                  <h2 className="flex items-center gap-2 font-display text-sm font-black uppercase tracking-wider text-amber-300 sm:text-base">
+                    <Flame className="h-4 w-4" />
+                    INSTANCIAS FINALES • MATA-MATA
+                  </h2>
+                  <span className="border border-amber-300 bg-[#0b1528] px-2 py-0.5 font-display text-[10px] font-black uppercase text-amber-300">
+                    Solo Ida
+                  </span>
+                </div>
+
+                <div className="space-y-3 p-3.5 sm:p-4">
+                  {finalDirecta && (
+                    <div className="border-3 border-[#0b1528] bg-amber-200 p-2.5">
+                      <div className="mb-1.5 font-display text-[10px] font-black uppercase text-[#0f2143]">
+                        🏆 Final Directa por el 1° Ascenso
+                      </div>
+                      <div className="flex items-center justify-center gap-2 text-xs font-black text-[#0b1528] sm:text-sm">
+                        <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-right">
+                          <span className="truncate font-display uppercase">
+                            {mapaClubes.get(finalDirecta.localId)?.nombre ?? finalDirecta.localId}
+                          </span>
+                          {mapaClubes.get(finalDirecta.localId) && (
+                            <ClubCrest
+                              sigla={mapaClubes.get(finalDirecta.localId)!.sigla}
+                              colorPrimario={mapaClubes.get(finalDirecta.localId)!.colorPrimario}
+                              colorSecundario={mapaClubes.get(finalDirecta.localId)!.colorSecundario}
+                              patron={mapaClubes.get(finalDirecta.localId)!.patronEscudo}
+                              escudoUrl={mapaClubes.get(finalDirecta.localId)!.escudoUrl}
+                              size={24}
+                            />
+                          )}
+                        </div>
+                        <span className="shrink-0 bg-[#0f2143] px-2 py-0.5 font-arcade text-[8px] text-amber-300">
+                          VS
+                        </span>
+                        <div className="flex min-w-0 flex-1 items-center justify-start gap-1.5 text-left">
+                          {mapaClubes.get(finalDirecta.visitanteId) && (
+                            <ClubCrest
+                              sigla={mapaClubes.get(finalDirecta.visitanteId)!.sigla}
+                              colorPrimario={mapaClubes.get(finalDirecta.visitanteId)!.colorPrimario}
+                              colorSecundario={mapaClubes.get(finalDirecta.visitanteId)!.colorSecundario}
+                              patron={mapaClubes.get(finalDirecta.visitanteId)!.patronEscudo}
+                              escudoUrl={mapaClubes.get(finalDirecta.visitanteId)!.escudoUrl}
+                              size={24}
+                            />
+                          )}
+                          <span className="truncate font-display uppercase">
+                            {mapaClubes.get(finalDirecta.visitanteId)?.nombre ??
+                              finalDirecta.visitanteId}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {crucesLlave.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="font-display text-xs font-black uppercase text-[#0f2143]">
+                        {finalDirecta
+                          ? '⚔️ Reducido — Octavos de Final'
+                          : `⚔️ ${estadoPostTemporada.etiquetaFase}`}
+                      </div>
+                      {crucesLlave.map((c, idx) => {
+                        const loc = mapaClubes.get(c.localId);
+                        const vis = mapaClubes.get(c.visitanteId);
+                        const esNuestro =
+                          c.localId === clubUsuarioId || c.visitanteId === clubUsuarioId;
+                        return (
+                          <div
+                            key={`${c.localId}-${c.visitanteId}-${idx}`}
+                            className={`flex items-center justify-center gap-2 border-2 border-[#0b1528] p-2.5 text-xs font-bold sm:text-sm ${
+                              esNuestro
+                                ? 'bg-amber-200 shadow-[3px_3px_0px_#0b1528]'
+                                : 'bg-[#efe4c6]'
+                            }`}
+                          >
+                            <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-right">
+                              <span className="truncate font-display font-black">
+                                {loc?.nombre ?? c.localId}
+                              </span>
+                              {loc && (
+                                <ClubCrest
+                                  sigla={loc.sigla}
+                                  colorPrimario={loc.colorPrimario}
+                                  colorSecundario={loc.colorSecundario}
+                                  patron={loc.patronEscudo}
+                                  escudoUrl={loc.escudoUrl}
+                                  size={24}
+                                />
+                              )}
+                            </div>
+                            <span className="shrink-0 bg-[#0f2143] px-2 py-0.5 font-arcade text-[8px] text-amber-300">
+                              VS
+                            </span>
+                            <div className="flex min-w-0 flex-1 items-center justify-start gap-1.5 text-left">
+                              {vis && (
+                                <ClubCrest
+                                  sigla={vis.sigla}
+                                  colorPrimario={vis.colorPrimario}
+                                  colorSecundario={vis.colorSecundario}
+                                  patron={vis.patronEscudo}
+                                  escudoUrl={vis.escudoUrl}
+                                  size={24}
+                                />
+                              )}
+                              <span className="truncate font-display font-black">
+                                {vis?.nombre ?? c.visitanteId}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {estadoPostTemporada.historial.length > 0 && (
+                    <div className="border-t-2 border-dashed border-[#0b1528]/30 pt-2.5">
+                      <div className="mb-1.5 font-display text-[11px] font-black uppercase text-[#0f2143]">
+                        Resultados ya definidos:
+                      </div>
+                      <div className="space-y-1">
+                        {estadoPostTemporada.historial.map((h, i) => (
+                          <div
+                            key={`${h.localId}-${h.visitanteId}-${i}`}
+                            className="flex items-center justify-between gap-2 border border-[#0b1528]/30 bg-[#f6eed8] px-2 py-1 text-xs font-bold"
+                          >
+                            <span className="truncate">
+                              {h.localNombre} <strong>{h.golesLocal}-{h.golesVisitante}</strong>{' '}
+                              {h.visitanteNombre}
+                            </span>
+                            {h.penalesLocal !== undefined && (
+                              <span className="shrink-0 bg-[#0f2143] px-1.5 py-0.2 font-display text-[9px] font-bold text-amber-300">
+                                PEN {h.penalesLocal}-{h.penalesVisitante}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            );
+          })() : (
+            <>
+              <div className="bg-navy-retro flex items-center justify-between border-b-3 border-[#0b1528] px-4 py-3 text-white">
             <h2 className="flex items-center gap-2 font-display text-sm font-black uppercase tracking-wider text-amber-300 sm:text-base">
               <Calendar className="h-4 w-4" />
               Fecha {fechaVista}/{totalFechasCat}
@@ -315,6 +474,8 @@ export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
               );
             })}
           </div>
+            </>
+          )}
         </section>
       </div>
     </div>

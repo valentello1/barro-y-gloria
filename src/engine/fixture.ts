@@ -124,7 +124,7 @@ function generarFechaClasicos(
 
 /**
  * Genera el fixture oficial según el formato real de cada categoría argentina:
- * - PRIMERA: 2 Zonas (A y B), Apertura + 1 Fecha de Clásicos + Clausura (revanchas) + 1 Fecha de Clásicos
+ * - PRIMERA: 2 Zonas (A y B) solo ida (14 partidos intra-zona + 1 Fecha de Clásicos interzonal en el medio) + Playoffs solo ida hasta Final neutral
  * - B_NACIONAL: 2 Zonas (A y B), ida y vuelta en cada zona
  * - B_METRO: Zona única, Apertura + Clausura (ida y vuelta)
  * - FEDERAL_A: 4 Zonas regionales (1, 2, 3, 4), ida y vuelta en cada zona
@@ -141,26 +141,23 @@ export function generarFixtureCategoria(clubes: Club[], categoria: Categoria): P
     const a = zonaA.length > 0 ? zonaA : equiposCat.slice(0, Math.ceil(equiposCat.length / 2));
     const b = zonaB.length > 0 ? zonaB : equiposCat.slice(Math.ceil(equiposCat.length / 2));
 
-    // Apertura: todos contra todos en cada zona + Fecha de Clásicos al cierre de la ronda
+    // Torneo solo ida (14 partidos intra-zona + 1 Fecha de Clásicos interzonal en la mitad del torneo)
     const apA = generarUnaRueda(a.map((c) => c.id), 'PRIMERA', 'A', 1, 'APERTURA', false);
     const apB = generarUnaRueda(b.map((c) => c.id), 'PRIMERA', 'B', 1, 'APERTURA', false);
-    const fechaClasicoAp = Math.max(apA.siguienteFecha, apB.siguienteFecha);
-    const clasicosAp = generarFechaClasicos(a, b, fechaClasicoAp, 'APERTURA', false);
 
-    // Clausura: revanchas con localías invertidas + Fecha de Clásicos invertida
-    const inicioClausura = fechaClasicoAp + 1;
-    const clA = generarUnaRueda(a.map((c) => c.id), 'PRIMERA', 'A', inicioClausura, 'CLAUSURA', true);
-    const clB = generarUnaRueda(b.map((c) => c.id), 'PRIMERA', 'B', inicioClausura, 'CLAUSURA', true);
-    const fechaClasicoCl = Math.max(clA.siguienteFecha, clB.siguienteFecha);
-    const clasicosCl = generarFechaClasicos(a, b, fechaClasicoCl, 'CLAUSURA', true);
+    const totalIntra = Math.max(apA.siguienteFecha, apB.siguienteFecha) - 1;
+    const fechaClasico = Math.max(2, Math.ceil(totalIntra / 2) + 1);
+
+    // Corremos +1 las fechas posteriores al clásico para insertar la Fecha de Clásicos en el medio
+    const desplazar = (lista: Partido[]): Partido[] =>
+      lista.map((p) => (p.fecha >= fechaClasico ? { ...p, fecha: p.fecha + 1 } : p));
+
+    const clasicosAp = generarFechaClasicos(a, b, fechaClasico, 'APERTURA', false);
 
     return [
-      ...apA.partidos,
-      ...apB.partidos,
+      ...desplazar(apA.partidos),
+      ...desplazar(apB.partidos),
       ...clasicosAp,
-      ...clA.partidos,
-      ...clB.partidos,
-      ...clasicosCl,
     ];
   }
 

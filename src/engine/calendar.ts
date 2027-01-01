@@ -14,6 +14,7 @@ import {
 import { obtenerPosicionClub } from './standings';
 
 export const SEMANAS_MERCADO_INICIAL = 5;
+export const SEMANAS_MERCADO_INVIERNO = 5;
 export const MAX_SCOUTING_INDIVIDUAL_SEMANAL = 3;
 
 /**
@@ -360,27 +361,47 @@ export function generarOfertasSemanales(params: {
   const propiosVendibles = clubUsuario.plantel.filter((j) => !j.esPrestamo);
   if (propiosVendibles.length === 0) return [];
   const ordenados = [...propiosVendibles].sort((a, b) => b.valoracion - a.valoracion);
-  const poolJugadores = [...ordenados.slice(0, Math.min(12, ordenados.length))];
+  const top12 = ordenados.slice(0, Math.min(12, ordenados.length));
+  const idsPool = new Set(top12.map((j) => j.id));
+  // Aseguramos que TODOS los jugadores marcados como transferibles entren al pool de ofertas
+  const transferiblesExtra = propiosVendibles.filter(
+    (j) => j.esTransferible && !idsPool.has(j.id)
+  );
+  const poolJugadores = [...top12, ...transferiblesExtra];
   const nivelUsuario = NIVEL_CATEGORIA[clubUsuario.categoria];
   const ofertas: OfertaJugador[] = [];
 
   for (let i = 0; i < cantidadOfertas && poolJugadores.length > 0; i++) {
-    const idxJugador = Math.floor(Math.random() * poolJugadores.length);
+    // Los jugadores marcados como TRANSFERIBLES tienen 6x más probabilidad de recibir ofertas
+    const pesos = poolJugadores.map((j) => (j.esTransferible ? 6.0 : 1.0));
+    const totalPesos = pesos.reduce((a, b) => a + b, 0);
+    let r = Math.random() * totalPesos;
+    let idxJugador = poolJugadores.length - 1;
+    for (let k = 0; k < poolJugadores.length; k++) {
+      r -= pesos[k];
+      if (r <= 0) {
+        idxJugador = k;
+        break;
+      }
+    }
     const objetivo = poolJugadores.splice(idxJugador, 1)[0];
-    const esSuplenteOTransferible = objetivo.valoracion <= clubUsuario.valoracionGeneral - 0.25;
+    const esSuplenteOTransferible =
+      Boolean(objetivo.esTransferible) ||
+      objetivo.valoracion <= clubUsuario.valoracionGeneral - 0.25;
 
     // Filtrar clubes oferentes realistas:
     // 1) Deben tener presupuesto suficiente para afrontar el pase
     // 2) Nivel deportivo acorde: un gigante (ej. River 8.1) NO oferta por un 5.0 de B Metro
-    // 3) Diferencia máxima de 1 categoría hacia abajo (solo suplentes) o hacia arriba (solo figuras/pibes)
+    // 3) Diferencia máxima de 1 categoría hacia abajo (solo suplentes/transferibles) o hacia arriba (solo figuras/pibes)
     const esJuvenilPromesa = objetivo.edad <= 21;
+    const minPresRatio = objetivo.esTransferible ? 0.62 : 0.75;
     const oferentesValidos = clubes.filter((c) => {
       if (c.id === clubUsuario.id) return false;
       const nivelOferente = NIVEL_CATEGORIA[c.categoria];
       if (nivelOferente < nivelUsuario - 1) return false;
       if (nivelOferente > nivelUsuario + 1) return false;
       if (nivelOferente < nivelUsuario && !esSuplenteOTransferible) return false;
-      if (c.presupuestoFichajes < objetivo.valorMercado * 0.75) return false;
+      if (c.presupuestoFichajes < objetivo.valorMercado * minPresRatio) return false;
 
       // Criterio de nivel deportivo: el jugador debe rendir cerca del promedio del club interesado
       const margenNivel = esJuvenilPromesa ? 0.75 : 0.45;
@@ -415,6 +436,7 @@ export function generarOfertasSemanales(params: {
       semana,
       jugadorId: objetivo.id,
       jugadorNombre: objetivo.nombre,
+      edad: objetivo.edad,
       posicion: objetivo.posicion,
       valoracion: objetivo.valoracion,
       clubOferenteId: clubOferente.id,

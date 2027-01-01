@@ -10,9 +10,14 @@ import {
   type ResumenFinTemporada,
   type ZonaLiga,
 } from '../models';
+import {
+  CLUBES_DIRECTAMENTE_AFILIADOS,
+  crearClubDesdeBolsa,
+} from '../data/bolsaAscenso';
 import { generarFixtureCompleto } from './fixture';
 import { seleccionarMejorOnce } from './formations';
 import { calcularTabla, obtenerPosicionClub } from './standings';
+import type { RenovacionAcordada } from './contracts';
 
 function simularTandaPenales(): { pl: number; pv: number } {
   let pl = 0;
@@ -93,12 +98,23 @@ function simularPartidoEliminatorioRapido(
     ganadorId,
   };
 
-  // Goleadores y figura para el diario post-partido
+  // Goleadores ponderados (favorece DEL y mayor valoración) y figura para el diario post-partido
   const goleadores: Partido['goleadores'] = [];
   const elegirAutor = (club: Club) => {
-    const delMed = club.plantel.filter((j) => j.posicion === 'DEL' || j.posicion === 'MED');
-    const pool = delMed.length > 0 ? delMed : club.plantel;
-    return pool[Math.floor(Math.random() * pool.length)];
+    const pool = club.plantel.filter((j) => !j.noDisponible);
+    const lista = pool.length > 0 ? pool : club.plantel;
+    const pesos = lista.map((j) => {
+      const base =
+        j.posicion === 'DEL' ? 11.5 : j.posicion === 'MED' ? 2.3 : j.posicion === 'DEF' ? 0.55 : 0.01;
+      return base * Math.pow(Math.max(1, j.valoracion) / 5.0, 3.2);
+    });
+    const tot = pesos.reduce((a, b) => a + b, 0);
+    let r = Math.random() * tot;
+    for (let i = 0; i < lista.length; i++) {
+      r -= pesos[i];
+      if (r <= 0) return lista[i];
+    }
+    return lista[0];
   };
   for (let i = 0; i < gl; i++) {
     const j = elegirAutor(local);
@@ -241,7 +257,7 @@ export function iniciarPostTemporada(params: {
       };
     }
 
-    // Reducido Cuartos (2° a 9° a partido único)
+    // Reducido B Metropolitana (2° a 9° a partido único por el 2° ascenso a B Nacional)
     const cruces: CruceEliminatorio[] = [];
     const pares = Math.min(4, Math.floor((t.length - 1) / 2));
     for (let i = 0; i < pares; i++) {
@@ -274,14 +290,47 @@ export function iniciarPostTemporada(params: {
     };
   }
 
-  // FEDERAL_A
+  // FEDERAL_A: 4 Zonas regionales -> clasifican los 4 mejores de cada zona (16 equipos) a Playoffs solo ida (Octavos -> Cuartos -> Semis -> Final)
+  const z1 = calcularTabla(clubes, partidos, 'FEDERAL_A', '1');
+  const z2 = calcularTabla(clubes, partidos, 'FEDERAL_A', '2');
+  const z3 = calcularTabla(clubes, partidos, 'FEDERAL_A', '3');
+  const z4 = calcularTabla(clubes, partidos, 'FEDERAL_A', '4');
+
+  const paresFed: [string | undefined, string | undefined][] = [
+    [z1[0]?.clubId, z2[3]?.clubId],
+    [z2[0]?.clubId, z1[3]?.clubId],
+    [z1[1]?.clubId, z2[2]?.clubId],
+    [z2[1]?.clubId, z1[2]?.clubId],
+    [z3[0]?.clubId, z4[3]?.clubId],
+    [z4[0]?.clubId, z3[3]?.clubId],
+    [z3[1]?.clubId, z4[2]?.clubId],
+    [z4[1]?.clubId, z3[2]?.clubId],
+  ];
+
+  const crucesFed: CruceEliminatorio[] = [];
+  for (const [loc, vis] of paresFed) {
+    if (loc && vis) {
+      crucesFed.push({
+        localId: loc,
+        visitanteId: vis,
+        etiqueta: 'PLAYOFFS FEDERAL A — OCTAVOS (PARTIDO ÚNICO)',
+      });
+    }
+  }
+
+  const cruceUserFed =
+    crucesFed.find((c) => c.localId === clubUsuarioId || c.visitanteId === clubUsuarioId) ?? null;
+  const otrosFed = crucesFed.filter((c) => c !== cruceUserFed);
+
   return {
     categoria: cat,
-    fase: 'TERMINADO',
-    etiquetaFase: 'Temporada finalizada',
-    cruceUsuario: null,
-    otrosCruces: [],
-    usuarioEliminado: false,
+    fase: cruceUserFed ? 'INICIO_FINAL_Y_OCTAVOS' : 'TERMINADO',
+    etiquetaFase:
+      cruceUserFed?.etiqueta ??
+      'Fase regular finalizada (no clasificaste entre los 4 primeros de tu zona)',
+    cruceUsuario: cruceUserFed,
+    otrosCruces: otrosFed,
+    usuarioEliminado: !cruceUserFed,
     usuarioAscendio: false,
     usuarioSalioCampeon: false,
     historial: [],
@@ -422,12 +471,28 @@ export function avanzarRondaPostTemporada(params: {
 
   if (estado.fase === 'FINAL' || equiposSiguientes.length <= 1) {
     const ganadorFinal = equiposSiguientes[0];
+    const resultadoFinal = resultadosRonda[0];
+    const subcampeonFinal = resultadoFinal
+      ? resultadoFinal.ganadorId === resultadoFinal.localId
+        ? resultadoFinal.visitanteId
+        : resultadoFinal.localId
+      : undefined;
+
     if (estado.categoria === 'PRIMERA') {
       campeon1Id = ganadorFinal;
+    } else if (estado.categoria === 'FEDERAL_A') {
+      // En Federal A ascienden los 2 finalistas (Campeón + Subcampeón)
+      campeon1Id = ganadorFinal;
+      campeon2Id = subcampeonFinal;
     } else {
       campeon2Id = ganadorFinal;
     }
+
     const ganoUsuario = ganadorFinal === clubUsuarioId;
+    const ascendioComoSubcampeonFed =
+      estado.categoria === 'FEDERAL_A' && subcampeonFinal === clubUsuarioId;
+    const usuarioAscendio =
+      (ganoUsuario && estado.categoria !== 'PRIMERA') || ascendioComoSubcampeonFed;
 
     return {
       nuevoEstado: {
@@ -436,16 +501,18 @@ export function avanzarRondaPostTemporada(params: {
         etiquetaFase: ganoUsuario
           ? estado.categoria === 'PRIMERA'
             ? '¡CAMPEÓN DEL FÚTBOL ARGENTINO!'
-            : '¡GANASTE EL REDUCIDO Y ASCENDISTE!'
-          : 'Instancias finales completadas',
+            : '¡CAMPEÓN Y ASCENSO HISTÓRICO!'
+          : ascendioComoSubcampeonFed
+            ? '¡SUBCAMPEÓN DEL FEDERAL A Y ASCENSO A B NACIONAL!'
+            : 'Instancias finales completadas',
         cruceUsuario: null,
         otrosCruces: [],
         campeon1Id,
         perdedorFinal1Id,
         campeon2Id,
-        usuarioEliminado: !ganoUsuario,
-        usuarioAscendio: ganoUsuario && estado.categoria !== 'PRIMERA',
-        usuarioSalioCampeon: ganoUsuario && estado.categoria === 'PRIMERA',
+        usuarioEliminado: !ganoUsuario && !ascendioComoSubcampeonFed,
+        usuarioAscendio,
+        usuarioSalioCampeon: ganoUsuario,
         historial: historialNuevo,
       },
       clubesActualizados: clubesClon,
@@ -470,7 +537,7 @@ export function avanzarRondaPostTemporada(params: {
           ? 'PLAYOFFS — SEMIFINAL (PARTIDO ÚNICO)'
           : 'REDUCIDO — SEMIFINAL (PARTIDO ÚNICO)'
         : estado.categoria === 'PRIMERA'
-          ? 'GRAN FINAL POR EL CAMPEONATO'
+          ? 'GRAN FINAL POR EL CAMPEONATO (ESTADIO NEUTRAL)'
           : 'FINAL DEL REDUCIDO POR EL ASCENSO';
 
   const nuevosCruces: CruceEliminatorio[] = [];
@@ -528,27 +595,86 @@ function resolverEliminatoriaRapidaIds(equiposIds: string[], mapa: Map<string, C
  * Cierra la temporada en curso simulando las definiciones restantes de todas las categorías
  * y genera el Resumen de Fin de Temporada con todos los ascensos y descensos.
  */
+const INICIALES_ARG = [
+  'T', 'B', 'S', 'M', 'V', 'G', 'L', 'N', 'F', 'I', 'E', 'J', 'R', 'A', 'D', 'C', 'P', 'U',
+];
+const APELLIDOS_CANTERA_ARG = [
+  'Ledesma', 'Pereyra', 'Ferreyra', 'Sosa', 'Giménez', 'Quiroga', 'Morales', 'Cáceres',
+  'Villalba', 'Maidana', 'Paz', 'Bustos', 'Herrera', 'Acosta', 'Rojas', 'Benítez',
+  'Molina', 'Almada', 'Romero', 'Sánchez', 'Díaz', 'Gómez', 'Cardozo', 'Vega',
+  'Cabrera', 'Correa', 'Miranda', 'Salazar', 'Vera', 'Peralta', 'Lugo', 'Ojeda',
+  'Domínguez', 'Núñez', 'Luna', 'Bravo', 'Montenegro', 'Arias', 'Zárate', 'Arce',
+];
+
+function generarNombreJuvenilArg(usados: Set<string>): string {
+  for (let i = 0; i < 20; i++) {
+    const ini = INICIALES_ARG[Math.floor(Math.random() * INICIALES_ARG.length)];
+    const ape = APELLIDOS_CANTERA_ARG[Math.floor(Math.random() * APELLIDOS_CANTERA_ARG.length)];
+    const nombre = `${ini}. ${ape}`;
+    if (!usados.has(nombre)) {
+      usados.add(nombre);
+      return nombre;
+    }
+  }
+  const ini = INICIALES_ARG[Math.floor(Math.random() * INICIALES_ARG.length)];
+  const ape = APELLIDOS_CANTERA_ARG[Math.floor(Math.random() * APELLIDOS_CANTERA_ARG.length)];
+  return `${ini}. ${ape}`;
+}
+
+function valoracionJuvenilCantera(cat: Categoria): number {
+  // Juveniles con proyección: un escalón por debajo del promedio titular de la categoría, con variedad
+  const [min, max] =
+    cat === 'PRIMERA'
+      ? [6.0, 6.7]
+      : cat === 'B_NACIONAL'
+        ? [4.8, 5.5]
+        : cat === 'B_METRO'
+          ? [4.5, 5.1]
+          : [4.3, 4.9];
+  return Math.round((min + Math.random() * (max - min)) * 10) / 10;
+}
+
 export function cerrarTemporadaCompleta(params: {
   temporadaActual: number;
   clubes: Club[];
   partidos: Partido[];
   clubUsuarioId: string;
   estadoPost: EstadoPostTemporada | null;
+  campeonAperturaGuardado?: string;
 }): ResumenFinTemporada {
-  const { temporadaActual, clubes, partidos, clubUsuarioId, estadoPost } = params;
+  const {
+    temporadaActual,
+    clubes,
+    partidos,
+    clubUsuarioId,
+    estadoPost,
+    campeonAperturaGuardado,
+  } = params;
   const mapa = new Map(clubes.map((c) => [c.id, c]));
   const clubUsuario = mapa.get(clubUsuarioId)!;
 
-  // 1. Primera División: campeón y 2 descendidos (último Zona A y último Zona B)
+  // 1. Primera División: 2 campeones (Apertura y Clausura) + 2 descendidos (último Zona A y último Zona B)
   const pA = calcularTabla(clubes, partidos, 'PRIMERA', 'A');
   const pB = calcularTabla(clubes, partidos, 'PRIMERA', 'B');
-  let campeonPrimeraId =
+  const topPrimera = [
+    pA[0]?.clubId, pB[0]?.clubId, pA[1]?.clubId, pB[1]?.clubId,
+    pA[2]?.clubId, pB[2]?.clubId, pA[3]?.clubId, pB[3]?.clubId,
+  ].filter(Boolean) as string[];
+
+  const campeonClausuraId =
     estadoPost?.categoria === 'PRIMERA' && estadoPost.campeon1Id
       ? estadoPost.campeon1Id
-      : resolverEliminatoriaRapidaIds(
-          [pA[0]?.clubId, pB[0]?.clubId, pA[1]?.clubId, pB[1]?.clubId].filter(Boolean) as string[],
-          mapa
-        );
+      : resolverEliminatoriaRapidaIds(topPrimera.slice(0, 4), mapa);
+
+  const campeonAperturaId = resolverEliminatoriaRapidaIds(
+    [...topPrimera].reverse().slice(0, 4),
+    mapa
+  );
+
+  const campeonClausuraPrimera = mapa.get(campeonClausuraId ?? '')?.nombre ?? 'River Plate';
+  const campeonAperturaPrimera =
+    campeonAperturaGuardado ?? mapa.get(campeonAperturaId ?? '')?.nombre ?? 'Boca Juniors';
+  const campeonPrimeraId = campeonClausuraId;
   const descendidosPrimera = [pA[pA.length - 1], pB[pB.length - 1]]
     .filter(Boolean)
     .map((f) => ({ id: f.clubId, nombre: f.clubNombre }));
@@ -580,11 +706,24 @@ export function cerrarTemporadaCompleta(params: {
     .filter((id): id is string => Boolean(id))
     .map((id) => ({ id, nombre: mapa.get(id)?.nombre ?? id }));
 
-  const descendidosBNacional = [bnA[bnA.length - 1], bnB[bnB.length - 1]]
-    .filter(Boolean)
-    .map((f) => ({ id: f.clubId, nombre: f.clubNombre }));
+  // 4 descensos reales en Primera Nacional (los 2 últimos de Zona A + los 2 últimos de Zona B)
+  // Cada club baja estrictamente a su categoría por afiliación (AMBA -> B Metro, Interior -> Federal A)
+  const ultimosBN = [
+    bnA[bnA.length - 1],
+    bnA[bnA.length - 2],
+    bnB[bnB.length - 1],
+    bnB[bnB.length - 2],
+  ].filter(Boolean);
 
-  // 3. B Metropolitana: 2 ascendidos (1° Campeón + ganador Reducido)
+  const descendidosBNacional = ultimosBN.map((f) => ({
+    id: f.clubId,
+    nombre: f.clubNombre,
+    destino: CLUBES_DIRECTAMENTE_AFILIADOS.has(f.clubId)
+      ? ('B_METRO' as const)
+      : ('FEDERAL_A' as const),
+  }));
+
+  // 3. B Metropolitana: 2 ascendidos a Primera Nacional (1° Campeón directo + ganador Reducido 2° a 9°)
   const bm = calcularTabla(clubes, partidos, 'B_METRO', 'UNICA');
   const bmAsc1 = bm[0]?.clubId;
   let bmAsc2 = estadoPost?.categoria === 'B_METRO' ? estadoPost.campeon2Id : undefined;
@@ -596,7 +735,57 @@ export function cerrarTemporadaCompleta(params: {
   }
   const ascendidosBMetro = [bmAsc1, bmAsc2]
     .filter((id): id is string => Boolean(id))
+    .filter((id, idx, arr) => arr.indexOf(id) === idx)
     .map((id) => ({ id, nombre: mapa.get(id)?.nombre ?? id }));
+
+  // 4. Torneo Federal A: 2 ascendidos a Primera Nacional (Campeón + Subcampeón de Playoffs de 16 equipos)
+  const f1 = calcularTabla(clubes, partidos, 'FEDERAL_A', '1');
+  const f2 = calcularTabla(clubes, partidos, 'FEDERAL_A', '2');
+  const f3 = calcularTabla(clubes, partidos, 'FEDERAL_A', '3');
+  const f4 = calcularTabla(clubes, partidos, 'FEDERAL_A', '4');
+  let fedAsc1 = estadoPost?.categoria === 'FEDERAL_A' ? estadoPost.campeon1Id : undefined;
+  let fedAsc2 = estadoPost?.categoria === 'FEDERAL_A' ? estadoPost.campeon2Id : undefined;
+
+  if (!fedAsc1 || !fedAsc2) {
+    // Dividimos los 16 clasificados en 2 llaves de 8: los ganadores de cada llave son los 2 finalistas que ascienden
+    const llave1 = [
+      f1[0]?.clubId, f2[3]?.clubId,
+      f2[0]?.clubId, f1[3]?.clubId,
+      f1[1]?.clubId, f2[2]?.clubId,
+      f2[1]?.clubId, f1[2]?.clubId,
+    ].filter((id): id is string => Boolean(id));
+    const llave2 = [
+      f3[0]?.clubId, f4[3]?.clubId,
+      f4[0]?.clubId, f3[3]?.clubId,
+      f3[1]?.clubId, f4[2]?.clubId,
+      f4[1]?.clubId, f3[2]?.clubId,
+    ].filter((id): id is string => Boolean(id));
+
+    if (!fedAsc1) fedAsc1 = resolverEliminatoriaRapidaIds(llave1, mapa);
+    if (!fedAsc2) fedAsc2 = resolverEliminatoriaRapidaIds(llave2, mapa);
+  }
+
+  const ascendidosFederalA = [fedAsc1, fedAsc2]
+    .filter((id): id is string => Boolean(id))
+    .filter((id, idx, arr) => arr.indexOf(id) === idx)
+    .map((id) => ({ id, nombre: mapa.get(id)?.nombre ?? id }));
+
+  // Calcular ajustes de la bolsa invisible (Primera C / Regional Amateur) para mostrar en el resumen
+  const bajanAMetroCount = descendidosBNacional.filter((d) => d.destino === 'B_METRO').length;
+  const bajanAFedCount = descendidosBNacional.filter((d) => d.destino === 'FEDERAL_A').length;
+  const ajustesBolsa: string[] = [];
+  const diffMetro = bajanAMetroCount - ascendidosBMetro.length;
+  const diffFed = bajanAFedCount - ascendidosFederalA.length;
+  if (diffMetro > 0) {
+    ajustesBolsa.push(`${diffMetro} club(es) de B Metro bajan a Primera C para equilibrar la categoría.`);
+  } else if (diffMetro < 0) {
+    ajustesBolsa.push(`${Math.abs(diffMetro)} club(es) ascienden desde Primera C a B Metropolitana.`);
+  }
+  if (diffFed > 0) {
+    ajustesBolsa.push(`${diffFed} club(es) del Federal A bajan al Torneo Regional Amateur para equilibrar.`);
+  } else if (diffFed < 0) {
+    ajustesBolsa.push(`${Math.abs(diffFed)} club(es) ascienden desde el Regional Amateur al Federal A.`);
+  }
 
   // Estado del usuario
   const tablaUser = calcularTabla(clubes, partidos, clubUsuario.categoria, clubUsuario.zona);
@@ -604,7 +793,8 @@ export function cerrarTemporadaCompleta(params: {
 
   const usuarioAscendio =
     ascendidosBNacional.some((a) => a.id === clubUsuarioId) ||
-    ascendidosBMetro.some((a) => a.id === clubUsuarioId);
+    ascendidosBMetro.some((a) => a.id === clubUsuarioId) ||
+    ascendidosFederalA.some((a) => a.id === clubUsuarioId);
 
   const usuarioDescendio =
     descendidosPrimera.some((d) => d.id === clubUsuarioId) ||
@@ -613,7 +803,8 @@ export function cerrarTemporadaCompleta(params: {
   const usuarioSalioCampeon =
     campeonPrimeraId === clubUsuarioId ||
     bnAsc1 === clubUsuarioId ||
-    bmAsc1 === clubUsuarioId;
+    bmAsc1 === clubUsuarioId ||
+    fedAsc1 === clubUsuarioId;
 
   return {
     temporada: temporadaActual,
@@ -624,33 +815,63 @@ export function cerrarTemporadaCompleta(params: {
     usuarioAscendio,
     usuarioDescendio,
     usuarioSalioCampeon,
-    campeonPrimera: mapa.get(campeonPrimeraId ?? '')?.nombre ?? 'River Plate',
+    campeonPrimera: campeonClausuraPrimera,
+    campeonAperturaPrimera,
+    campeonClausuraPrimera,
     descendidosPrimera,
     ascendidosBNacional,
     descendidosBNacional,
     ascendidosBMetro,
+    ascendidosFederalA,
+    ajustesBolsa,
     historialPostUsuario: estadoPost?.historial ?? [],
   };
 }
 
 /**
- * Aplica los ascensos y descensos reales, envejece +1 año al plantel,
- * recupera energías al 100%, reasigna zonas y genera el fixture de la Temporada siguiente.
+ * Aplica los ascensos y descensos reales respetando la afiliación de cada club,
+ * compensando automáticamente con la bolsa de Primera C / Regional Amateur
+ * para mantener fijas las cantidades de equipos en las 4 categorías.
  */
+export interface JuvenilSubidoInfo {
+  id: string;
+  nombre: string;
+  edad: number;
+  posicion: 'ARQ' | 'DEF' | 'MED' | 'DEL';
+  valoracion: number;
+  salarioSemanal: number;
+}
+
 export function prepararSiguienteTemporada(params: {
   clubes: Club[];
   resumen: ResumenFinTemporada;
   clubUsuarioId: string;
+  renovacionesUsuario?: Record<string, RenovacionAcordada>;
 }): {
   clubesNuevos: Club[];
   partidosNuevos: Partido[];
   titularesNuevos: string[];
+  juvenilesSubidosUsuario: JuvenilSubidoInfo[];
 } {
-  const { clubes, resumen, clubUsuarioId } = params;
+  const { clubes, resumen, clubUsuarioId, renovacionesUsuario } = params;
+  const juvenilesSubidosUsuario: JuvenilSubidoInfo[] = [];
+  const targetBMetro = clubes.filter((c) => c.categoria === 'B_METRO').length;
+  const targetFedA = clubes.filter((c) => c.categoria === 'FEDERAL_A').length;
+
   const subenAPrimera = new Set(resumen.ascendidosBNacional.map((x) => x.id));
   const bajanABNacional = new Set(resumen.descendidosPrimera.map((x) => x.id));
-  const subenABNacional = new Set(resumen.ascendidosBMetro.map((x) => x.id));
-  const bajanABMetro = new Set(resumen.descendidosBNacional.map((x) => x.id));
+  const subenABNacional = new Set([
+    ...resumen.ascendidosBMetro.map((x) => x.id),
+    ...resumen.ascendidosFederalA.map((x) => x.id),
+  ]);
+
+  // Cada club descendido de B Nacional baja estrictamente a su categoría real por afiliación
+  const bajanABMetro = new Set(
+    resumen.descendidosBNacional.filter((x) => x.destino === 'B_METRO').map((x) => x.id)
+  );
+  const bajanAFederalA = new Set(
+    resumen.descendidosBNacional.filter((x) => x.destino === 'FEDERAL_A').map((x) => x.id)
+  );
 
   const clubesData = clubes.map((club) => {
     let nuevaCat: Categoria = club.categoria;
@@ -666,27 +887,165 @@ export function prepararSiguienteTemporada(params: {
       bonusFichajes = 180_000; // Premio ascenso a Primera Nacional
     } else if (bajanABMetro.has(club.id)) {
       nuevaCat = 'B_METRO';
+    } else if (bajanAFederalA.has(club.id)) {
+      nuevaCat = 'FEDERAL_A';
     }
 
-    // Envejecer +1 año, limpiar lesiones/sanciones, recuperar energía
-    const plantelNuevo = club.plantel
-      .filter((j) => !j.esPrestamo) // Vencen los préstamos de 1 temporada
-      .map((j) => ({
-        id: j.id,
-        nombre: j.nombre,
-        edad: j.edad + 1,
-        posicion: j.posicion,
-        valoracion: j.valoracion,
-        energia: 96,
-        semanasLesionado: 0,
-        semanasSancionado: 0,
-        clubId: club.id,
-        salarioAcordado: j.salarioAcordado,
-      }));
+    // Envejecer +1 año, aplicar renovaciones/vencimientos de contrato, limpiar lesiones/sanciones
+    const esUsuario = club.id === clubUsuarioId;
+    const libresDelUsuario: {
+      id: string;
+      nombre: string;
+      edad: number;
+      posicion: 'ARQ' | 'DEF' | 'MED' | 'DEL';
+      valoracion: number;
+    }[] = [];
+
+    const plantelNuevo: {
+      id: string;
+      nombre: string;
+      edad: number;
+      posicion: 'ARQ' | 'DEF' | 'MED' | 'DEL';
+      valoracion: number;
+      energia: number;
+      semanasLesionado: number;
+      semanasSancionado: number;
+      clubId: string;
+      salarioAcordado?: number;
+      aniosContrato: number;
+    }[] = [];
+
+    for (const j of club.plantel) {
+      if (j.esPrestamo) continue; // Vencen los préstamos de 1 año
+      if (j.edad + 1 >= 40) continue; // A los 40 años el jugador se retira del fútbol profesional
+
+      if (esUsuario && renovacionesUsuario) {
+        if (j.aniosContrato > 1) {
+          plantelNuevo.push({
+            id: j.id,
+            nombre: j.nombre,
+            edad: j.edad + 1,
+            posicion: j.posicion,
+            valoracion: j.valoracion,
+            energia: 96,
+            semanasLesionado: 0,
+            semanasSancionado: 0,
+            clubId: club.id,
+            salarioAcordado: j.salarioAcordado,
+            aniosContrato: j.aniosContrato - 1,
+          });
+        } else if (renovacionesUsuario[j.id]) {
+          const ac = renovacionesUsuario[j.id];
+          plantelNuevo.push({
+            id: j.id,
+            nombre: j.nombre,
+            edad: j.edad + 1,
+            posicion: j.posicion,
+            valoracion: j.valoracion,
+            energia: 96,
+            semanasLesionado: 0,
+            semanasSancionado: 0,
+            clubId: club.id,
+            salarioAcordado: ac.salarioSemanal,
+            aniosContrato: nuevaCat === 'PRIMERA' ? ac.aniosContrato : 1,
+          });
+        } else {
+          // Queda libre y se incorpora a otro club acorde a su valoración
+          libresDelUsuario.push({
+            id: j.id,
+            nombre: j.nombre,
+            edad: j.edad + 1,
+            posicion: j.posicion,
+            valoracion: j.valoracion,
+          });
+        }
+      } else {
+        plantelNuevo.push({
+          id: j.id,
+          nombre: j.nombre,
+          edad: j.edad + 1,
+          posicion: j.posicion,
+          valoracion: j.valoracion,
+          energia: 96,
+          semanasLesionado: 0,
+          semanasSancionado: 0,
+          clubId: club.id,
+          salarioAcordado: j.salarioAcordado,
+          aniosContrato: nuevaCat === 'PRIMERA' ? Math.max(1, j.aniosContrato - 1 || 2) : 1,
+        });
+      }
+    }
+
+    // Si al usuario se le fueron jugadores libres, damos una ayuda moderada con tope
+    // (sin inflar la caja: obliga a combinar préstamos y fichajes bien pensados)
+    let bonusPorLibres = 0;
+    if (esUsuario && libresDelUsuario.length > 0) {
+      const [porJugador, topeBonus] =
+        nuevaCat === 'PRIMERA'
+          ? [80_000, 600_000]
+          : nuevaCat === 'B_NACIONAL'
+            ? [15_000, 150_000]
+            : nuevaCat === 'B_METRO'
+              ? [10_000, 90_000]
+              : [8_000, 70_000];
+      bonusPorLibres = Math.min(topeBonus, libresDelUsuario.length * porJugador);
+
+      // Seguridad: si el plantel quedó con menos de 13 jugadores, subimos juveniles de reserva con nombres argentinos reales
+      const posOrden: ('ARQ' | 'DEF' | 'MED' | 'DEL')[] = ['ARQ', 'DEF', 'MED', 'DEL'];
+      const nombresUsados = new Set(plantelNuevo.map((j) => j.nombre));
+      let idxPibe = 1;
+      while (plantelNuevo.length < 13) {
+        const pos = posOrden[plantelNuevo.length % posOrden.length];
+        const nuevoPibe = {
+          id: `${club.id}_reserva_${resumen.temporada + 1}_${idxPibe}`,
+          nombre: generarNombreJuvenilArg(nombresUsados),
+          edad: 18 + Math.floor(Math.random() * 3),
+          posicion: pos,
+          valoracion: valoracionJuvenilCantera(nuevaCat),
+          energia: 98,
+          semanasLesionado: 0,
+          semanasSancionado: 0,
+          clubId: club.id,
+          salarioAcordado: nuevaCat === 'PRIMERA' ? 1_200 : 700,
+          aniosContrato: 1,
+        };
+        plantelNuevo.push(nuevoPibe);
+        juvenilesSubidosUsuario.push({
+          id: nuevoPibe.id,
+          nombre: nuevoPibe.nombre,
+          edad: nuevoPibe.edad,
+          posicion: nuevoPibe.posicion,
+          valoracion: nuevoPibe.valoracion,
+          salarioSemanal: nuevoPibe.salarioAcordado,
+        });
+        idxPibe++;
+      }
+    } else if (!esUsuario && plantelNuevo.length < 15) {
+      // Reposición automática de juveniles en clubes de IA cuando se retiran veteranos a los 40
+      const posOrden: ('ARQ' | 'DEF' | 'MED' | 'DEL')[] = ['ARQ', 'DEF', 'MED', 'DEL'];
+      const nombresUsados = new Set(plantelNuevo.map((j) => j.nombre));
+      let idxPibe = 1;
+      while (plantelNuevo.length < 15) {
+        const pos = posOrden[plantelNuevo.length % posOrden.length];
+        plantelNuevo.push({
+          id: `${club.id}_cantera_${resumen.temporada + 1}_${idxPibe}`,
+          nombre: generarNombreJuvenilArg(nombresUsados),
+          edad: 18 + Math.floor(Math.random() * 3),
+          posicion: pos,
+          valoracion: valoracionJuvenilCantera(nuevaCat),
+          energia: 96,
+          semanasLesionado: 0,
+          semanasSancionado: 0,
+          clubId: club.id,
+          aniosContrato: nuevaCat === 'PRIMERA' ? 2 : 1,
+        });
+        idxPibe++;
+      }
+    }
 
     const nuevoPresupuestoFichajes = Math.max(
-      nuevaCat === 'PRIMERA' ? 1_200_000 : 120_000,
-      club.presupuestoFichajes + bonusFichajes
+      nuevaCat === 'PRIMERA' ? 1_200_000 : 140_000,
+      club.presupuestoFichajes + bonusFichajes + bonusPorLibres
     );
 
     const nuevoTopeSalarial =
@@ -713,17 +1072,114 @@ export function prepararSiguienteTemporada(params: {
       presupuestoSalarial: nuevoTopeSalarial,
       objetivo: subenAPrimera.has(club.id) || subenABNacional.has(club.id) ? 'PERMANENCIA' as const : club.objetivo,
       plantel: plantelNuevo,
+      _libresSalientes: libresDelUsuario,
     };
   });
 
+  // Reubicar jugadores que quedaron LIBRES del club del usuario en otros clubes acordes a su valoración
+  const libresGlobales = clubesData.flatMap((c) => c._libresSalientes);
+  const otrosClubes = clubesData.filter((c) => c.id !== clubUsuarioId);
+  for (const libre of libresGlobales) {
+    if (otrosClubes.length === 0) break;
+    // Elegimos un club cuyo promedio de plantel sea lo más cercano posible a la valoración del jugador
+    let mejorClub = otrosClubes[0];
+    let menorDiff = Infinity;
+    for (const cand of otrosClubes) {
+      if (cand.plantel.length >= 22) continue;
+      const prom =
+        cand.plantel.reduce((acc, j) => acc + j.valoracion, 0) / Math.max(1, cand.plantel.length);
+      const diff = Math.abs(prom - libre.valoracion) + Math.random() * 0.25;
+      if (diff < menorDiff) {
+        menorDiff = diff;
+        mejorClub = cand;
+      }
+    }
+    mejorClub.plantel.push({
+      id: libre.id,
+      nombre: libre.nombre,
+      edad: libre.edad,
+      posicion: libre.posicion,
+      valoracion: libre.valoracion,
+      energia: 96,
+      semanasLesionado: 0,
+      semanasSancionado: 0,
+      clubId: mejorClub.id,
+      aniosContrato: mejorClub.categoria === 'PRIMERA' ? 2 : 1,
+    });
+  }
+
+  // Rebalancear B Metropolitana y Federal A con la Bolsa Invisible (Primera C y Regional Amateur)
+  // para mantener siempre fijo el número exacto de equipos en cada categoría.
+  const idsActivos = new Set(clubesData.map((c) => c.id));
+  const listaFinal = [...clubesData];
+
+  const equilibrarCategoria = (
+    cat: 'B_METRO' | 'FEDERAL_A',
+    target: number,
+    origenBolsa: 'PRIMERA_C' | 'REGIONAL'
+  ) => {
+    let actuales = listaFinal.filter((c) => c.categoria === cat);
+
+    // Si sobran equipos (bajaron más de B Nacional que los que ascendieron), baja el de menor valoración (nunca el usuario)
+    while (actuales.length > target) {
+      const candidatosBaja = actuales
+        .filter((c) => c.id !== clubUsuarioId && !bajanABMetro.has(c.id) && !bajanAFederalA.has(c.id))
+        .sort((a, b) => {
+          const promA = a.plantel.reduce((s, j) => s + j.valoracion, 0) / Math.max(1, a.plantel.length);
+          const promB = b.plantel.reduce((s, j) => s + j.valoracion, 0) / Math.max(1, b.plantel.length);
+          return promA - promB;
+        });
+      const saliente = candidatosBaja[0];
+      if (!saliente) break;
+      const idx = listaFinal.findIndex((c) => c.id === saliente.id);
+      if (idx !== -1) listaFinal.splice(idx, 1);
+      idsActivos.delete(saliente.id);
+      actuales = listaFinal.filter((c) => c.categoria === cat);
+    }
+
+    // Si faltan equipos, asciende un club real de la Bolsa de Primera C o Regional Amateur
+    while (actuales.length < target) {
+      const entrante = crearClubDesdeBolsa(origenBolsa, idsActivos);
+      if (!entrante) break;
+      idsActivos.add(entrante.id);
+      listaFinal.push({
+        id: entrante.id,
+        nombre: entrante.nombre,
+        sigla: entrante.sigla,
+        colorPrimario: entrante.colorPrimario,
+        colorSecundario: entrante.colorSecundario,
+        patronEscudo: entrante.patronEscudo,
+        escudoUrl: entrante.escudoUrl,
+        categoria: entrante.categoria,
+        zona: (entrante.zona ?? (cat === 'B_METRO' ? 'UNICA' : '1')) as ZonaLiga,
+        rivalClasicoId: entrante.rivalClasicoId,
+        popularidad: entrante.popularidad,
+        capacidadEstadio: entrante.capacidadEstadio,
+        presupuestoFichajes: entrante.presupuestoFichajes,
+        presupuestoSalarial: entrante.presupuestoSalarial,
+        objetivo: entrante.objetivo,
+        plantel: entrante.plantel.map((j) => ({
+          ...j,
+          semanasSancionado: j.semanasSancionado ?? 0,
+          aniosContrato: j.aniosContrato ?? 1,
+        })),
+        _libresSalientes: [],
+      });
+      actuales = listaFinal.filter((c) => c.categoria === cat);
+    }
+  };
+
+  equilibrarCategoria('B_METRO', targetBMetro, 'PRIMERA_C');
+  equilibrarCategoria('FEDERAL_A', targetFedA, 'REGIONAL');
+
   // Rebalancear zonas A/B para Primera y B Nacional
-  const porCat: Record<Categoria, typeof clubesData> = {
+  const porCat: Record<Categoria, typeof listaFinal> = {
     PRIMERA: [],
     B_NACIONAL: [],
     B_METRO: [],
     FEDERAL_A: [],
   };
-  clubesData.forEach((c) => porCat[c.categoria].push(c));
+  listaFinal.forEach((c) => porCat[c.categoria].push(c));
 
   porCat.PRIMERA.forEach((c, idx) => {
     c.zona = idx % 2 === 0 ? 'A' : 'B';
@@ -739,10 +1195,10 @@ export function prepararSiguienteTemporada(params: {
     c.zona = zFed[idx % 4];
   });
 
-  const clubesNuevos = clubesData.map((d) => new Club(d));
+  const clubesNuevos = listaFinal.map((d) => new Club(d));
   const partidosNuevos = generarFixtureCompleto(clubesNuevos);
   const clubUserNuevo = clubesNuevos.find((c) => c.id === clubUsuarioId)!;
   const titularesNuevos = seleccionarMejorOnce(clubUserNuevo, '4-4-2');
 
-  return { clubesNuevos, partidosNuevos, titularesNuevos };
+  return { clubesNuevos, partidosNuevos, titularesNuevos, juvenilesSubidosUsuario };
 }

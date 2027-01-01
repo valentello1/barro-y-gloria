@@ -89,11 +89,11 @@ export const StartScreen: React.FC<StartScreenProps> = ({
               </div>
 
               <h1 className="font-arcade text-2xl leading-tight tracking-tight text-amber-300 drop-shadow-[4px_4px_0px_#dc2626] sm:text-4xl">
-                {esModoOfertas ? '5 OFERTAS EN TU ESCRITORIO' : 'BARRO Y GLORIA'}
+                {esModoOfertas ? '6 OFERTAS EN TU ESCRITORIO' : 'BARRO Y GLORIA'}
               </h1>
               <p className="mt-2 max-w-2xl font-display text-sm font-semibold text-sky-100 md:text-base">
                 {esModoOfertas
-                  ? 'Estos 5 clubes del ascenso te llamaron para dirigir esta temporada. Analizá sus planteles, billeteras y objetivos antes de firmar.'
+                  ? 'Estos 6 clubes del ascenso te llamaron para dirigir esta temporada. Analizá sus planteles, billeteras y objetivos antes de firmar.'
                   : `4 Categorías Argentinas reales (${clubes.length} clubes cargados): Liga Profesional, Primera Nacional, B Metropolitana y Torneo Federal A.`}
               </p>
             </div>
@@ -125,7 +125,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
                 Modo Barro y Gloria — Solo ofertas del Ascenso
               </div>
               <p className="text-xs font-bold text-[#0f2143]">
-                Elegí una de estas 5 propuestas aleatorias de Primera Nacional, B Metropolitana o
+                Elegí una de estas 6 propuestas aleatorias de Primera Nacional, B Metropolitana o
                 Federal A para arrancar tu carrera.
               </p>
             </div>
@@ -211,7 +211,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({
         ) : (
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {clubesFiltrados.map((club, index) => {
-              const obj = etiquetaObjetivo(club.objetivo);
+              const obj = etiquetaObjetivo(club.objetivo, club.categoria);
               const acento = colorAcentoVisible(club.colorPrimario, club.colorSecundario);
               const textoHeader = textoContraste(club.colorPrimario);
 

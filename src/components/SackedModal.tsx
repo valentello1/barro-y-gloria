@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertOctagon, Newspaper, RotateCcw } from 'lucide-react';
 import { Club, type MotivoDespido } from '../models';
 import { ClubCrest } from './ClubCrest';
@@ -16,9 +17,17 @@ export const SackedModal: React.FC<SackedModalProps> = ({
   motivo,
   onNuevaCarrera,
 }) => {
-  return (
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
+  const content = (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
     >
@@ -82,10 +91,12 @@ export const SackedModal: React.FC<SackedModalProps> = ({
             className="retro-btn flex w-full cursor-pointer items-center justify-center gap-2 bg-amber-400 py-3.5 font-display text-base font-black uppercase tracking-wider text-zinc-950"
           >
             <RotateCcw className="h-5 w-5" />
-            BUSCAR NUEVO CLUB EN LA B NACIONAL
+            BUSCAR NUEVO CLUB
           </button>
         </div>
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 };

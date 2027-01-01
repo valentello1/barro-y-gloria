@@ -41,6 +41,7 @@ interface MarketTabProps {
   clubUsuarioId: string;
   enVentanaMercado: boolean;
   semanaMercado: number;
+  fechaMitadTemporada: number | null;
   reportes: ReporteScouting[];
   ofertas: OfertaJugador[];
   encargosFiltros: EncargoScoutingFiltros[];
@@ -80,6 +81,7 @@ export const MarketTab: React.FC<MarketTabProps> = ({
   clubUsuarioId,
   enVentanaMercado,
   semanaMercado,
+  fechaMitadTemporada,
   reportes,
   ofertas,
   encargosFiltros,
@@ -186,7 +188,7 @@ export const MarketTab: React.FC<MarketTabProps> = ({
                       </span>
                     </div>
 
-                    {/* Jugador buscado */}
+                    {/* Jugador buscado (con edad visible) */}
                     <div className="mt-3 flex items-center gap-2">
                       <span
                         className={`border-2 px-1.5 py-0.5 font-display text-xs font-bold ${badgePosicion(
@@ -195,8 +197,15 @@ export const MarketTab: React.FC<MarketTabProps> = ({
                       >
                         {of.posicion}
                       </span>
-                      <span className="font-display text-lg font-black">{of.jugadorNombre}</span>
-                      <span className="ml-auto border-2 border-[#0b1528] bg-amber-300 px-2 py-0.5 font-score text-xl leading-none font-bold">
+                      <div className="min-w-0">
+                        <div className="truncate font-display text-base font-black leading-tight sm:text-lg">
+                          {of.jugadorNombre}
+                        </div>
+                        <div className="text-[11px] font-bold text-slate-700">
+                          {of.edad} años
+                        </div>
+                      </div>
+                      <span className="ml-auto shrink-0 border-2 border-[#0b1528] bg-amber-300 px-2 py-0.5 font-score text-xl leading-none font-bold">
                         {of.valoracion.toFixed(1)}
                       </span>
                     </div>
@@ -261,6 +270,38 @@ export const MarketTab: React.FC<MarketTabProps> = ({
   }
 
   // ==================== VISTA SCOUTING ====================
+  if (!enVentanaMercado) {
+    return (
+      <div className="animate-fade-up space-y-4">
+        <section className="retro-card overflow-hidden">
+          <div className="bg-navy-retro flex items-center justify-between border-b-3 border-[#0b1528] px-4 py-3 text-white">
+            <h2 className="flex items-center gap-2 font-display text-base font-black uppercase text-amber-300 sm:text-lg">
+              <Lock className="h-5 w-5 text-rose-400" />
+              Scouting y Mercado Cerrados
+            </h2>
+          </div>
+          <div className="bg-[#f6eed8] p-5 text-center sm:p-8">
+            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center border-3 border-[#0b1528] bg-rose-600 text-white shadow-[4px_4px_0px_#0b1528]">
+              <Lock className="h-7 w-7" />
+            </div>
+            <h3 className="font-display text-lg font-black uppercase text-[#0b1528] sm:text-xl">
+              La ventana de transferencias está cerrada
+            </h3>
+            <p className="mx-auto mt-2 max-w-lg text-xs font-semibold leading-relaxed text-slate-700 sm:text-sm">
+              Fuera del mercado de pases no se pueden ojear ni fichar jugadores, y la carpeta de
+              ojeados anteriores se limpia automáticamente al cierre.
+            </p>
+            <div className="mx-auto mt-4 inline-block border-2 border-[#0b1528] bg-amber-300 px-4 py-2 font-display text-xs font-black uppercase text-[#0b1528] sm:text-sm">
+              {fechaMitadTemporada
+                ? `Próxima apertura: Mercado de Invierno (tras la Fecha ${fechaMitadTemporada}) o al cierre de temporada`
+                : 'Próxima apertura: al finalizar el Torneo Apertura'}
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="animate-fade-up space-y-6">
       {/* Recordatorio constante para cambiar indicaciones del scouting */}
