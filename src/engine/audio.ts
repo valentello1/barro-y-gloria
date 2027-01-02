@@ -13,6 +13,8 @@ class SoundEngine {
   private ambientAudio: HTMLAudioElement | null = null;
   private ambientChecked = false;
   private ambientAvailable = false;
+  private ambientFadeTimer: number | null = null;
+  private readonly ambientTargetVolume = 0.24;
   private fileCache = new Map<string, boolean>();
   private listeners = new Set<(muted: boolean) => void>();
 
@@ -23,6 +25,15 @@ class SoundEngine {
       } catch {
         this.muted = false;
       }
+
+      // Desbloqueo automático al primer toque/clic en el navegador (política autoplay en celular/PC)
+      const onFirstInteraction = () => {
+        if (!this.muted) {
+          this.unlock();
+        }
+      };
+      window.addEventListener('pointerdown', onFirstInteraction, { passive: true });
+      window.addEventListener('keydown', onFirstInteraction, { passive: true });
     }
   }
 
@@ -91,24 +102,68 @@ class SoundEngine {
     if (this.ambientChecked && !this.ambientAvailable) return;
     this.ambientChecked = true;
 
-    // Verificamos suavemente si existe /sonidos/bombos.mp3 sin ensuciar la consola
-    fetch('/sonidos/bombos.mp3', { method: 'HEAD' })
-      .then((res) => {
-        const ct = res.headers.get('content-type') || '';
-        if (res.ok && (ct.includes('audio') || ct.includes('octet-stream'))) {
-          this.ambientAvailable = true;
-          const audio = new Audio('/sonidos/bombos.mp3');
-          audio.loop = true;
-          audio.volume = 0.22;
-          this.ambientAudio = audio;
-          if (!this.muted) {
-            void audio.play().catch(() => {});
-          }
-        }
-      })
-      .catch(() => {
+    const intentarCargar = (urls: string[]) => {
+      if (urls.length === 0) {
         this.ambientAvailable = false;
-      });
+        return;
+      }
+      const [actual, ...resto] = urls;
+      fetch(actual, { method: 'HEAD' })
+        .then((res) => {
+          const ct = res.headers.get('content-type') || '';
+          if (res.ok && (ct.includes('audio') || ct.includes('octet-stream'))) {
+            this.ambientAvailable = true;
+            const audio = new Audio(actual);
+            audio.loop = true;
+            audio.volume = 0; // Arranca en 0 para hacer fade-in suave
+            this.ambientAudio = audio;
+            this.iniciarLoopFadeAmbient();
+            if (!this.muted) {
+              void audio.play().catch(() => {});
+            }
+          } else {
+            intentarCargar(resto);
+          }
+        })
+        .catch(() => {
+          intentarCargar(resto);
+        });
+    };
+
+    // Prioriza /sonidos/fondo.mp3 y mantiene /sonidos/bombos.mp3 como alternativa
+    intentarCargar(['/sonidos/fondo.mp3', '/sonidos/bombos.mp3']);
+  }
+
+  /**
+   * Mantiene un fade-in suave al inicio (2.5s) y fade-out gradual al final (2.8s)
+   * para que nunca se note un corte brusco cuando reinicia el loop de fondo.mp3.
+   */
+  private iniciarLoopFadeAmbient(): void {
+    if (this.ambientFadeTimer !== null || typeof window === 'undefined') return;
+    const FADE_IN_SEC = 2.5;
+    const FADE_OUT_SEC = 2.8;
+
+    this.ambientFadeTimer = window.setInterval(() => {
+      const audio = this.ambientAudio;
+      if (!audio || this.muted || audio.paused) return;
+      const dur = audio.duration;
+      if (!Number.isFinite(dur) || dur <= 0) {
+        audio.volume = this.ambientTargetVolume;
+        return;
+      }
+      const t = audio.currentTime;
+      const restante = Math.max(0, dur - t);
+
+      let factor = 1;
+      if (t < FADE_IN_SEC) {
+        factor = Math.min(1, t / FADE_IN_SEC);
+      } else if (restante < FADE_OUT_SEC) {
+        factor = Math.min(1, restante / FADE_OUT_SEC);
+      }
+      // Curva suave cuadrática para que el oído perciba una entrada/salida bien orgánica
+      const suave = factor * factor;
+      audio.volume = Math.max(0, Math.min(this.ambientTargetVolume, this.ambientTargetVolume * suave));
+    }, 80);
   }
 
   private pauseAmbient(): void {
@@ -273,6 +328,126 @@ class SoundEngine {
       osc.stop(now + 0.4);
       lfo.stop(now + 0.4);
     });
+  }
+
+  /** Victoria en partido de LOCAL: reproduce /sonidos/grito gol.mp3 suavizado con fade-out gradual de 2.5s */
+  public playVictoriaLocal(): void {
+    if (this.muted || typeof window === 'undefined') return;
+    this.unlock();
+
+    const url = '/sonidos/grito%20gol.mp3';
+    const targetVol = 0.11;
+    const FADE_OUT_SEC = 2.5;
+
+    const audio = new Audio(url);
+    audio.volume = targetVol;
+
+    let timer: number | null = null;
+    const limpiar = () => {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    audio.addEventListener('ended', limpiar, { once: true });
+    audio.addEventListener(
+      'error',
+      () => {
+        limpiar();
+        this.playVictoria();
+      },
+      { once: true }
+    );
+
+    timer = window.setInterval(() => {
+      if (this.muted) {
+        audio.pause();
+        limpiar();
+        return;
+      }
+      const dur = audio.duration;
+      if (!Number.isFinite(dur) || dur <= 0) return;
+      const restante = Math.max(0, dur - audio.currentTime);
+      if (restante < FADE_OUT_SEC) {
+        const f = Math.max(0, Math.min(1, restante / FADE_OUT_SEC));
+        audio.volume = targetVol * (f * f);
+      }
+    }, 60);
+
+    void audio.play().catch(() => {
+      limpiar();
+      this.playVictoria();
+    });
+  }
+
+  /** Derrota en partido de LOCAL: reproduce /sonidos/silbidos.mp3 del segundo 2 al 5 con fade-out de 1s */
+  public playDerrotaLocal(): void {
+    if (this.muted || typeof window === 'undefined') return;
+    this.unlock();
+
+    const url = '/sonidos/silbidos.mp3';
+    const START_SEC = 2.0;
+    const END_SEC = 5.0;
+    const FADE_OUT_SEC = 1.0;
+    const targetVol = 0.18;
+
+    const audio = new Audio(url);
+    audio.volume = targetVol;
+
+    let timer: number | null = null;
+    const limpiar = () => {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    const arrancarEnInicio = () => {
+      try {
+        audio.currentTime = START_SEC;
+      } catch {
+        // fallback si aún no está listo para seek
+      }
+      void audio.play().catch(() => {
+        limpiar();
+        this.playDerrota();
+      });
+    };
+
+    audio.addEventListener('loadedmetadata', arrancarEnInicio, { once: true });
+    audio.addEventListener('ended', limpiar, { once: true });
+    audio.addEventListener(
+      'error',
+      () => {
+        limpiar();
+        this.playDerrota();
+      },
+      { once: true }
+    );
+
+    timer = window.setInterval(() => {
+      if (this.muted) {
+        audio.pause();
+        limpiar();
+        return;
+      }
+      const t = audio.currentTime;
+      if (t >= END_SEC) {
+        audio.pause();
+        limpiar();
+        return;
+      }
+      const restante = END_SEC - t;
+      if (restante < FADE_OUT_SEC) {
+        const f = Math.max(0, Math.min(1, restante / FADE_OUT_SEC));
+        audio.volume = targetVol * (f * f);
+      } else {
+        audio.volume = targetVol;
+      }
+    }, 50);
+
+    audio.load();
   }
 
   /** Victoria / Gol (usa victoria.mp3 si existe, sino fanfarria retro) */

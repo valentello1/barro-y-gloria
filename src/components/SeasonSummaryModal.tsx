@@ -30,7 +30,9 @@ export const SeasonSummaryModal: React.FC<SeasonSummaryModalProps> = ({
   const hayFestejoGrande =
     resumen.usuarioAscendio ||
     resumen.usuarioSalioCampeon ||
-    Boolean(resumen.usuarioGanoCopaArgentina);
+    Boolean(resumen.usuarioGanoCopaArgentina) ||
+    Boolean(resumen.usuarioGanoLibertadores) ||
+    Boolean(resumen.usuarioClasificoLibertadores);
 
   let titular = esApertura
     ? `FIN DEL TORNEO APERTURA ${resumen.temporada}`
@@ -136,17 +138,55 @@ export const SeasonSummaryModal: React.FC<SeasonSummaryModalProps> = ({
             </>
           ) : (
             <>
-              {/* BLOQUE PROTAGONISTA: CAMPEONES Y ASCENSOS BIEN GRANDES */}
-              {resumen.campeonCopaArgentina && (
-                <div className="border-3 border-[#0b1528] bg-sky-300 px-4 py-3 text-center shadow-[4px_4px_0px_#0b1528]">
-                  <div className="font-display text-[10px] font-black uppercase tracking-wider text-[#0f2143]">
-                    🏆 CAMPEÓN COPA ARGENTINA {resumen.temporada}
+              {/* Cartel especial de felicitación si el usuario clasificó a la Copa Libertadores */}
+              {resumen.usuarioClasificoLibertadores && (
+                <div className="border-3 border-[#0b1528] bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 px-4 py-3 text-center shadow-[4px_4px_0px_#0b1528]">
+                  <div className="font-arcade text-[9px] uppercase text-[#0f2143] sm:text-[10px]">
+                    🌎 ¡OBJETIVO CONTINENTAL CUMPLIDO!
                   </div>
-                  <div className="font-display text-xl font-black uppercase text-[#0b1528] sm:text-2xl">
-                    {resumen.campeonCopaArgentina}
+                  <div className="mt-1 font-display text-lg font-black uppercase text-[#0b1528] sm:text-2xl">
+                    ¡FELICITACIONES! CLASIFICASTE A LA LIBERTADORES {resumen.temporada + 1}
                   </div>
+                  <p className="mt-0.5 text-xs font-bold text-[#0f2143] sm:text-sm">
+                    {resumen.clubUsuarioNombre} representará a Argentina en América la próxima
+                    temporada. ¡Prepará un plantel largo para jugar doble competencia!
+                  </p>
                 </div>
               )}
+
+              {/* BLOQUE PROTAGONISTA: CAMPEONES Y ASCENSOS BIEN GRANDES */}
+              {(resumen.campeonCopaArgentina || resumen.campeonLibertadores) && (
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {resumen.campeonLibertadores && (
+                    <div className="border-3 border-[#0b1528] bg-amber-300 px-3.5 py-2.5 text-center shadow-[4px_4px_0px_#0b1528]">
+                      <div className="font-display text-[10px] font-black uppercase tracking-wider text-[#0f2143]">
+                        🏆 CAMPEÓN COPA LIBERTADORES {resumen.temporada}
+                      </div>
+                      <div className="font-display text-lg font-black uppercase text-[#0b1528] sm:text-xl">
+                        {resumen.campeonLibertadores}
+                      </div>
+                    </div>
+                  )}
+                  {resumen.campeonCopaArgentina && (
+                    <div className="border-3 border-[#0b1528] bg-sky-300 px-3.5 py-2.5 text-center shadow-[4px_4px_0px_#0b1528]">
+                      <div className="font-display text-[10px] font-black uppercase tracking-wider text-[#0f2143]">
+                        🏆 CAMPEÓN COPA ARGENTINA {resumen.temporada}
+                      </div>
+                      <div className="font-display text-lg font-black uppercase text-[#0b1528] sm:text-xl">
+                        {resumen.campeonCopaArgentina}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {resumen.clasificadosLibertadoresSiguiente &&
+                resumen.clasificadosLibertadoresSiguiente.length > 0 && (
+                  <div className="border-2 border-[#0b1528] bg-[#efe4c6] px-3 py-2 text-center text-xs font-bold text-[#0f2143]">
+                    <strong>🌎 Clasificados a Libertadores {resumen.temporada + 1}:</strong>{' '}
+                    {resumen.clasificadosLibertadoresSiguiente.join(' • ')}
+                  </div>
+                )}
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {/* Primera División */}

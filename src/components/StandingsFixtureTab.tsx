@@ -1,10 +1,19 @@
 import React, { useState } from 'react';
 import { Calendar, ChevronLeft, ChevronRight, Flame, Trophy } from 'lucide-react';
-import { Club, type Categoria, type EstadoCopaArgentina, type EstadoPostTemporada, type Partido, type ZonaLiga } from '../models';
+import {
+  Club,
+  type Categoria,
+  type EstadoCopaArgentina,
+  type EstadoLibertadores,
+  type EstadoPostTemporada,
+  type Partido,
+  type ZonaLiga,
+} from '../models';
 import {
   CATEGORIAS_ORDEN,
   CONFIG_LIGAS,
   PREMIOS_COPA_ARGENTINA,
+  PREMIOS_LIBERTADORES,
   calcularTabla,
   etiquetaZona,
   obtenerTotalFechasCategoria,
@@ -20,6 +29,7 @@ interface StandingsFixtureTabProps {
   totalFechas: number;
   estadoPostTemporada?: EstadoPostTemporada | null;
   copaArgentina?: EstadoCopaArgentina | null;
+  libertadores?: EstadoLibertadores | null;
 }
 
 export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
@@ -29,13 +39,14 @@ export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
   semanaActual,
   estadoPostTemporada,
   copaArgentina,
+  libertadores,
 }) => {
   const clubUsuario = clubes.find((c) => c.id === clubUsuarioId);
-  const [vistaCopa, setVistaCopa] = useState<boolean>(false);
+  const [vistaEspecial, setVistaEspecial] = useState<'LIGA' | 'COPA' | 'LIBERTADORES'>('LIGA');
   const [categoria, setCategoria] = useState<Categoria>(
     clubUsuario?.categoria ?? 'B_NACIONAL'
   );
-  const [zonaVista, setZonaVista] = useState<ZonaLiga>(
+  const [zonaVista, setZonaVista] = useState<ZonaLiga | 'ANUAL'>(
     clubUsuario?.zona ?? CONFIG_LIGAS[clubUsuario?.categoria ?? 'B_NACIONAL'].zonas[0]
   );
 
@@ -46,7 +57,7 @@ export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
   );
 
   const handleCambiarCategoria = (nuevaCat: Categoria) => {
-    setVistaCopa(false);
+    setVistaEspecial('LIGA');
     setCategoria(nuevaCat);
     const zonasCat = CONFIG_LIGAS[nuevaCat].zonas;
     const zonaDefault =
@@ -58,14 +69,24 @@ export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
     setFechaVista(Math.min(semanaActual, maxF));
   };
 
-  const tabla = calcularTabla(clubes, partidos, categoria, zonaVista);
+  const esTablaAnualPrimera = categoria === 'PRIMERA' && zonaVista === 'ANUAL';
+  const tabla = calcularTabla(
+    clubes,
+    partidos,
+    categoria,
+    esTablaAnualPrimera ? undefined : (zonaVista as ZonaLiga)
+  );
   const mapaClubes = new Map(clubes.map((c) => [c.id, c]));
 
   const partidosFecha = partidos.filter(
     (p) =>
       p.categoria === categoria &&
       p.fecha === fechaVista &&
-      (zonaVista === 'UNICA' || !p.zona || p.zona === zonaVista || p.esClasico)
+      (esTablaAnualPrimera ||
+        zonaVista === 'UNICA' ||
+        !p.zona ||
+        p.zona === zonaVista ||
+        p.esClasico)
   );
 
   const esFechaClasicos = partidosFecha.some((p) => p.esClasico);
@@ -78,7 +99,7 @@ export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
           const cfg = CONFIG_LIGAS[cat];
           const cantidad = clubes.filter((c) => c.categoria === cat).length;
           if (cantidad < 2) return null;
-          const activa = !vistaCopa && categoria === cat;
+          const activa = vistaEspecial === 'LIGA' && categoria === cat;
           return (
             <button
               key={cat}
@@ -99,9 +120,9 @@ export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
         {copaArgentina && (
           <button
             type="button"
-            onClick={() => setVistaCopa(true)}
+            onClick={() => setVistaEspecial('COPA')}
             className={`retro-btn flex cursor-pointer items-center gap-1.5 px-3 py-2 font-display text-xs font-black uppercase sm:px-4 sm:text-sm ${
-              vistaCopa
+              vistaEspecial === 'COPA'
                 ? 'bg-sky-400 text-[#0b1528]'
                 : 'bg-[#0f2143] text-amber-300 hover:bg-[#1c3b73]'
             }`}
@@ -110,9 +131,281 @@ export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
             Copa Argentina
           </button>
         )}
+
+        {libertadores && (
+          <button
+            type="button"
+            onClick={() => setVistaEspecial('LIBERTADORES')}
+            className={`retro-btn flex cursor-pointer items-center gap-1.5 px-3 py-2 font-display text-xs font-black uppercase sm:px-4 sm:text-sm ${
+              vistaEspecial === 'LIBERTADORES'
+                ? 'bg-amber-400 text-[#0b1528]'
+                : 'bg-[#2c1f06] text-amber-300 hover:bg-[#422f0a]'
+            }`}
+          >
+            <Trophy className="h-3.5 w-3.5" />
+            Libertadores{libertadores.usuarioParticipa ? ' ★' : ''}
+          </button>
+        )}
       </div>
 
-      {vistaCopa && copaArgentina ? (
+      {vistaEspecial === 'LIBERTADORES' && libertadores ? (
+        <section className="retro-card overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-3 border-[#0b1528] bg-[#2c1f06] px-4 py-3 text-white">
+            <h2 className="flex items-center gap-2 font-display text-sm font-black uppercase tracking-wider text-amber-300 sm:text-base">
+              <Trophy className="h-4 w-4 text-amber-400" />
+              Copa Libertadores {libertadores.temporada} — {libertadores.etiquetaFase}
+            </h2>
+            <span className="border border-amber-300 bg-[#0b1528] px-2.5 py-0.5 font-display text-[10px] font-black uppercase text-amber-300">
+              {libertadores.fase === 'TERMINADA'
+                ? `Campeón: ${libertadores.campeonNombre ?? '—'}`
+                : !libertadores.usuarioParticipa
+                  ? 'No clasificado'
+                  : libertadores.usuarioEliminado
+                    ? 'Eliminado'
+                    : 'En carrera ★'}
+            </span>
+          </div>
+
+          <div className="space-y-4 bg-[#f6eed8] p-3.5 sm:p-5">
+            {libertadores.fase === 'TERMINADA' && libertadores.campeonNombre && (
+              <div className="border-3 border-[#0b1528] bg-amber-300 p-4 text-center shadow-[4px_4px_0px_#0b1528]">
+                <div className="font-arcade text-[9px] uppercase text-[#0f2143]">
+                  🏆 CAMPEÓN DE AMÉRICA {libertadores.temporada}
+                </div>
+                <div className="mt-1 font-display text-2xl font-black uppercase text-[#0b1528] sm:text-3xl">
+                  {libertadores.campeonNombre}
+                </div>
+              </div>
+            )}
+
+            {/* Próximo partido del usuario en Libertadores */}
+            {libertadores.cruceUsuario && (() => {
+              const loc = libertadores.equipos[libertadores.cruceUsuario.localId];
+              const vis = libertadores.equipos[libertadores.cruceUsuario.visitanteId];
+              const premio =
+                libertadores.fase === 'GRUPOS'
+                  ? PREMIOS_LIBERTADORES.VICTORIA_GRUPO
+                  : libertadores.fase === 'OCTAVOS'
+                    ? PREMIOS_LIBERTADORES.OCTAVOS
+                    : libertadores.fase === 'CUARTOS'
+                      ? PREMIOS_LIBERTADORES.CUARTOS
+                      : libertadores.fase === 'SEMIS'
+                        ? PREMIOS_LIBERTADORES.SEMIS
+                        : PREMIOS_LIBERTADORES.FINAL;
+              return (
+                <div className="border-3 border-[#0b1528] bg-amber-200 p-3 shadow-[4px_4px_0px_#0b1528]">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-display text-xs font-black uppercase text-[#0f2143]">
+                      ⚔️ Tu próximo partido ({libertadores.cruceUsuario.etiqueta ?? libertadores.etiquetaFase})
+                    </span>
+                    <span className="border border-[#0b1528] bg-emerald-400 px-2 py-0.5 font-display text-[10px] font-black uppercase text-[#0b1528]">
+                      Premio: +{formatearPlata(premio)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-center gap-2.5 text-sm font-black text-[#0b1528] sm:text-base">
+                    <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-right">
+                      <span className="truncate font-display uppercase">
+                        {loc?.nombre ?? '—'} ({loc?.pais})
+                      </span>
+                      {loc && (
+                        <ClubCrest
+                          sigla={loc.sigla}
+                          colorPrimario={loc.colorPrimario}
+                          colorSecundario={loc.colorSecundario}
+                          patron={loc.patronEscudo}
+                          escudoUrl={loc.escudoUrl}
+                          size={26}
+                        />
+                      )}
+                    </div>
+                    <span className="shrink-0 bg-[#0f2143] px-2 py-0.5 font-arcade text-[8px] text-amber-300">
+                      VS
+                    </span>
+                    <div className="flex min-w-0 flex-1 items-center justify-start gap-1.5 text-left">
+                      {vis && (
+                        <ClubCrest
+                          sigla={vis.sigla}
+                          colorPrimario={vis.colorPrimario}
+                          colorSecundario={vis.colorSecundario}
+                          patron={vis.patronEscudo}
+                          escudoUrl={vis.escudoUrl}
+                          size={26}
+                        />
+                      )}
+                      <span className="truncate font-display uppercase">
+                        {vis?.nombre ?? '—'} ({vis?.pais})
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Cruces de Mata-Mata cuando ya terminó la Fase de Grupos */}
+            {libertadores.fase !== 'GRUPOS' && libertadores.crucesActuales.length > 0 && (
+              <div>
+                <h3 className="mb-2 font-display text-xs font-black uppercase text-[#0f2143] sm:text-sm">
+                  ⚔️ {libertadores.etiquetaFase}
+                </h3>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {libertadores.crucesActuales.map((c, idx) => {
+                    const loc = libertadores.equipos[c.localId];
+                    const vis = libertadores.equipos[c.visitanteId];
+                    const esNuestro = c.localId === clubUsuarioId || c.visitanteId === clubUsuarioId;
+                    return (
+                      <div
+                        key={`${c.localId}-${c.visitanteId}-${idx}`}
+                        className={`flex items-center justify-center gap-2 border-2 border-[#0b1528] p-2 text-xs font-bold ${
+                          esNuestro ? 'bg-amber-200' : 'bg-[#efe4c6]'
+                        }`}
+                      >
+                        <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 text-right">
+                          <span className="truncate font-display font-black">
+                            {loc?.nombre ?? c.localId}
+                          </span>
+                          {loc && (
+                            <ClubCrest
+                              sigla={loc.sigla}
+                              colorPrimario={loc.colorPrimario}
+                              colorSecundario={loc.colorSecundario}
+                              patron={loc.patronEscudo}
+                              escudoUrl={loc.escudoUrl}
+                              size={20}
+                            />
+                          )}
+                        </div>
+                        <span className="shrink-0 bg-[#0f2143] px-1.5 py-0.5 font-arcade text-[7px] text-amber-300">
+                          VS
+                        </span>
+                        <div className="flex min-w-0 flex-1 items-center justify-start gap-1.5 text-left">
+                          {vis && (
+                            <ClubCrest
+                              sigla={vis.sigla}
+                              colorPrimario={vis.colorPrimario}
+                              colorSecundario={vis.colorSecundario}
+                              patron={vis.patronEscudo}
+                              escudoUrl={vis.escudoUrl}
+                              size={20}
+                            />
+                          )}
+                          <span className="truncate font-display font-black">
+                            {vis?.nombre ?? c.visitanteId}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 8 Grupos de 4 (A..H) */}
+            <div>
+              <h3 className="mb-2 font-display text-xs font-black uppercase text-[#0f2143] sm:text-sm">
+                Fase de Grupos (1° y 2° clasifican a Octavos)
+              </h3>
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {libertadores.grupos.map((g) => (
+                  <div
+                    key={g.letra}
+                    className="overflow-hidden border-2 border-[#0b1528] bg-[#fffdf7]"
+                  >
+                    <div className="bg-navy-retro flex items-center justify-between px-2.5 py-1 text-xs font-black uppercase text-amber-300">
+                      <span>Grupo {g.letra}</span>
+                      <span className="text-[10px] text-sky-200">PJ • DG • PTS</span>
+                    </div>
+                    <div className="divide-y divide-slate-200">
+                      {g.tabla.map((f, idx) => {
+                        const eq = libertadores.equipos[f.equipoId];
+                        const esNuestro = f.equipoId === clubUsuarioId;
+                        return (
+                          <div
+                            key={f.equipoId}
+                            className={`relative flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs ${
+                              esNuestro ? 'bg-amber-200 font-black' : ''
+                            }`}
+                          >
+                            <span
+                              className={`absolute top-0 bottom-0 left-0 w-1 ${
+                                idx < 2 ? 'bg-emerald-500' : 'bg-transparent'
+                              }`}
+                            />
+                            <div className="flex min-w-0 items-center gap-1.5 pl-1">
+                              <span className="w-4 text-center font-display text-[11px] font-bold">
+                                {idx + 1}
+                              </span>
+                              {eq && (
+                                <ClubCrest
+                                  sigla={eq.sigla}
+                                  colorPrimario={eq.colorPrimario}
+                                  colorSecundario={eq.colorSecundario}
+                                  patron={eq.patronEscudo}
+                                  escudoUrl={eq.escudoUrl}
+                                  size={18}
+                                />
+                              )}
+                              <span className="truncate font-display font-bold text-[#0b1528]">
+                                {eq?.nombre ?? f.equipoId}
+                              </span>
+                              <span className="shrink-0 text-[9px] font-bold text-slate-500">
+                                ({eq?.pais})
+                              </span>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2.5 font-display text-[11px] tabular-nums">
+                              <span className="w-4 text-center">{f.pj}</span>
+                              <span className="w-6 text-center">
+                                {f.dg > 0 ? `+${f.dg}` : f.dg}
+                              </span>
+                              <span className="w-6 text-center font-score text-base font-black text-[#0b1528]">
+                                {f.pts}
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Historial de resultados de Mata-Mata */}
+            {libertadores.historial.filter((h) => !h.ronda.startsWith('Grupo')).length > 0 && (
+              <div className="border-t-2 border-dashed border-[#0b1528]/30 pt-3">
+                <h3 className="mb-2 font-display text-xs font-black uppercase text-[#0f2143]">
+                  Resultados de Mata-Mata
+                </h3>
+                <div className="grid max-h-[260px] grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2">
+                  {[...libertadores.historial]
+                    .filter((h) => !h.ronda.startsWith('Grupo'))
+                    .reverse()
+                    .map((h, i) => (
+                      <div
+                        key={`${h.ronda}-${h.localId}-${h.visitanteId}-${i}`}
+                        className="flex items-center justify-between gap-2 border border-[#0b1528]/40 bg-white px-2.5 py-1.5 text-xs font-bold"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-display text-[9px] font-black uppercase text-slate-500">
+                            {h.ronda}
+                          </div>
+                          <div className="truncate">
+                            {h.localNombre} <strong>{h.golesLocal}-{h.golesVisitante}</strong>{' '}
+                            {h.visitanteNombre}
+                          </div>
+                        </div>
+                        {h.penalesLocal !== undefined && (
+                          <span className="shrink-0 bg-[#0f2143] px-1.5 py-0.5 font-display text-[9px] font-bold text-amber-300">
+                            PEN {h.penalesLocal}-{h.penalesVisitante}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      ) : vistaEspecial === 'COPA' && copaArgentina ? (
         <section className="retro-card overflow-hidden">
           <div className="bg-navy-retro flex flex-wrap items-center justify-between gap-2 border-b-3 border-[#0b1528] px-4 py-3 text-white">
             <h2 className="flex items-center gap-2 font-display text-sm font-black uppercase tracking-wider text-amber-300 sm:text-base">
@@ -297,20 +590,35 @@ export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
       <div className="retro-card-sm flex flex-wrap items-center justify-between gap-2 bg-[#efe4c6] px-3.5 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {configLiga.zonas.length > 1 ? (
-            configLiga.zonas.map((z) => (
-              <button
-                key={z}
-                type="button"
-                onClick={() => setZonaVista(z)}
-                className={`cursor-pointer border-2 border-[#0b1528] px-3 py-1 font-display text-xs font-black uppercase ${
-                  zonaVista === z
-                    ? 'bg-[#0f2143] text-amber-300'
-                    : 'bg-[#f6eed8] text-[#0b1528] hover:bg-amber-200'
-                }`}
-              >
-                {etiquetaZona(z)}
-              </button>
-            ))
+            <>
+              {configLiga.zonas.map((z) => (
+                <button
+                  key={z}
+                  type="button"
+                  onClick={() => setZonaVista(z)}
+                  className={`cursor-pointer border-2 border-[#0b1528] px-3 py-1 font-display text-xs font-black uppercase ${
+                    zonaVista === z
+                      ? 'bg-[#0f2143] text-amber-300'
+                      : 'bg-[#f6eed8] text-[#0b1528] hover:bg-amber-200'
+                  }`}
+                >
+                  {etiquetaZona(z)}
+                </button>
+              ))}
+              {categoria === 'PRIMERA' && (
+                <button
+                  type="button"
+                  onClick={() => setZonaVista('ANUAL')}
+                  className={`cursor-pointer border-2 border-[#0b1528] px-3 py-1 font-display text-xs font-black uppercase ${
+                    zonaVista === 'ANUAL'
+                      ? 'bg-emerald-500 text-[#0b1528]'
+                      : 'bg-[#f6eed8] text-[#0b1528] hover:bg-emerald-200'
+                  }`}
+                >
+                  Anual (30)
+                </button>
+              )}
+            </>
           ) : (
             <span className="border-2 border-[#0b1528] bg-[#0f2143] px-3 py-1 font-display text-xs font-black uppercase text-amber-300">
               Tabla Única
@@ -326,7 +634,9 @@ export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
           <div className="bg-navy-retro flex items-center justify-between border-b-3 border-[#0b1528] px-4 py-3 text-white">
             <h2 className="flex items-center gap-2 font-display text-sm font-black uppercase tracking-wider text-amber-300 sm:text-base">
               <Trophy className="h-4 w-4" />
-              {configLiga.nombreCorto} — {etiquetaZona(zonaVista)}
+              {esTablaAnualPrimera
+                ? `${configLiga.nombreCorto} — Tabla Anual Acumulada`
+                : `${configLiga.nombreCorto} — ${etiquetaZona(zonaVista as ZonaLiga)}`}
             </h2>
           </div>
 
@@ -355,13 +665,15 @@ export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
                   const esUsuario = fila.clubId === clubUsuarioId;
 
                   let marcaZona = 'bg-transparent';
-                  if (categoria === 'PRIMERA') {
+                  if (esTablaAnualPrimera) {
+                    if (pos <= 3) marcaZona = 'bg-emerald-500';
+                    else if (pos >= totalEnZona - 1) marcaZona = 'bg-rose-500';
+                  } else if (categoria === 'PRIMERA') {
                     if (pos <= 8) marcaZona = 'bg-amber-400';
-                    else if (pos === totalEnZona) marcaZona = 'bg-rose-500';
                   } else if (categoria === 'B_NACIONAL') {
                     if (pos === 1) marcaZona = 'bg-emerald-500';
                     else if (pos >= 2 && pos <= 8) marcaZona = 'bg-sky-400';
-                    else if (pos === totalEnZona) marcaZona = 'bg-rose-500';
+                    else if (pos >= totalEnZona - 1) marcaZona = 'bg-rose-500';
                   } else if (categoria === 'B_METRO') {
                     if (pos === 1) marcaZona = 'bg-emerald-500';
                     else if (pos >= 2 && pos <= 7) marcaZona = 'bg-sky-400';
@@ -437,12 +749,25 @@ export const StandingsFixtureTab: React.FC<StandingsFixtureTabProps> = ({
 
           {/* Leyenda de zonas real de la categoría */}
           <div className="flex flex-wrap items-center gap-3 border-t-2 border-[#0b1528] bg-[#efe4c6] px-4 py-2.5 text-xs font-semibold text-slate-800">
-            {configLiga.leyendaZonas.map((lz) => (
-              <span key={lz.texto} className="inline-flex items-center gap-1.5">
-                <span className={`h-3 w-3 border border-[#0b1528] ${lz.color}`} />
-                {lz.texto}
-              </span>
-            ))}
+            {esTablaAnualPrimera ? (
+              <>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-3 w-3 border border-[#0b1528] bg-emerald-500" />
+                  1° a 3° Puestos de Copa Libertadores (Anual)
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-3 w-3 border border-[#0b1528] bg-rose-500" />
+                  Últimos 2: Zona de Descenso
+                </span>
+              </>
+            ) : (
+              configLiga.leyendaZonas.map((lz) => (
+                <span key={lz.texto} className="inline-flex items-center gap-1.5">
+                  <span className={`h-3 w-3 border border-[#0b1528] ${lz.color}`} />
+                  {lz.texto}
+                </span>
+              ))
+            )}
           </div>
         </section>
 

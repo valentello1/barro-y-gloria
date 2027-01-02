@@ -751,7 +751,10 @@ export function cerrarTemporadaCompleta(params: {
   const campeonAperturaPrimera =
     campeonAperturaGuardado ?? mapa.get(campeonAperturaId ?? '')?.nombre ?? 'Boca Juniors';
   const campeonPrimeraId = campeonClausuraId;
-  const descendidosPrimera = [pA[pA.length - 1], pB[pB.length - 1]]
+  // Los 2 descensos de Primera se definen por la Tabla Anual acumulada de los 30 equipos (puestos 29° y 30°)
+  const tablaAnualPrimera = calcularTabla(clubes, partidos, 'PRIMERA', undefined);
+  const descendidosPrimera = tablaAnualPrimera
+    .slice(-2)
     .filter(Boolean)
     .map((f) => ({ id: f.clubId, nombre: f.clubNombre }));
 
@@ -1136,12 +1139,16 @@ export function prepararSiguienteTemporada(params: {
       club.presupuestoFichajes + bonusFichajes + bonusPorLibres
     );
 
-    const nuevoTopeSalarial =
-      subenAPrimera.has(club.id)
-        ? Math.max(club.presupuestoSalarial, 95_000)
-        : subenABNacional.has(club.id)
-          ? Math.max(club.presupuestoSalarial, 52_000)
-          : club.presupuestoSalarial;
+    const masaPlantelNuevo = plantelNuevo.reduce(
+      (acc, j) => acc + (j.salarioAcordado ?? Math.max(600, Math.round((Math.pow(j.valoracion / 4.5, 2.8) * 1_200) / 100) * 100)),
+      0
+    );
+
+    const nuevoTopeSalarial = subenAPrimera.has(club.id)
+      ? Math.min(75_000, Math.max(club.presupuestoSalarial, masaPlantelNuevo + 44_000))
+      : subenABNacional.has(club.id)
+        ? Math.min(48_000, Math.max(club.presupuestoSalarial, masaPlantelNuevo + 20_000))
+        : club.presupuestoSalarial;
 
     return {
       id: club.id,

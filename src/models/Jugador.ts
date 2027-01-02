@@ -1,4 +1,4 @@
-import type { EstadoFisico, JugadorData, Posicion } from './types';
+import type { Categoria, EstadoFisico, JugadorData, Posicion } from './types';
 
 function redondear1Decimal(valor: number): number {
   return Math.round(valor * 10) / 10;
@@ -29,6 +29,7 @@ export class Jugador {
   public semanasLesionado: number;
   public semanasSancionado: number;
   public clubId: string;
+  public categoriaClub?: Categoria;
   public salarioAcordado?: number;
   public aniosContrato: number;
   public esTransferible?: boolean;
@@ -45,6 +46,7 @@ export class Jugador {
     this.semanasLesionado = Math.max(0, Math.round(data.semanasLesionado));
     this.semanasSancionado = Math.max(0, Math.round(data.semanasSancionado ?? 0));
     this.clubId = data.clubId;
+    this.categoriaClub = data.categoriaClub;
     // Fijamos el salario contractual al crear el jugador para que el Salarial Libre
     // no baje solo cuando un jugador progresa +0.1 de valoración en mitad del torneo.
     this.salarioAcordado =
@@ -76,14 +78,22 @@ export class Jugador {
     }
 
     let factorEdad = 1.0;
-    if (this.edad <= 21) factorEdad = 1.3;
+    if (this.edad <= 21) factorEdad = 1.35;
     else if (this.edad <= 24) factorEdad = 1.15;
-    else if (this.edad <= 28) factorEdad = 1.0;
-    else if (this.edad <= 31) factorEdad = 0.78;
-    else if (this.edad <= 34) factorEdad = 0.55;
-    else factorEdad = 0.35;
+    else if (this.edad <= 27) factorEdad = 1.0;
+    else if (this.edad <= 29) factorEdad = 0.85;
+    else if (this.edad <= 31) factorEdad = 0.58; // A partir de los 30 cae fuerte por menor reventa
+    else if (this.edad <= 33) factorEdad = 0.38;
+    else if (this.edad <= 35) factorEdad = 0.24;
+    else factorEdad = 0.15;
 
-    const bruto = base * factorEdad;
+    // Vidriera de categoría: un jugador del ascenso es mucho más accesible que uno de igual nivel en Primera
+    let factorCategoria = 1.0;
+    if (this.categoriaClub === 'B_NACIONAL') factorCategoria = 0.58;
+    else if (this.categoriaClub === 'B_METRO') factorCategoria = 0.42;
+    else if (this.categoriaClub === 'FEDERAL_A') factorCategoria = 0.38;
+
+    const bruto = base * factorEdad * factorCategoria;
     const paso =
       bruto >= 3_000_000
         ? 100_000
@@ -152,6 +162,7 @@ export class Jugador {
       semanasLesionado: this.semanasLesionado,
       semanasSancionado: this.semanasSancionado,
       clubId: this.clubId,
+      categoriaClub: this.categoriaClub,
       salarioAcordado: this.salarioAcordado,
       aniosContrato: this.aniosContrato,
       esTransferible: this.esTransferible,

@@ -10,7 +10,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { Club, type ResumenFechaUsuario } from '../models';
+import { Club, type EquipoLibertadores, type ResumenFechaUsuario } from '../models';
 import { ClubCrest } from './ClubCrest';
 import { formatearPlata } from './uiHelpers';
 
@@ -18,6 +18,7 @@ interface PostMatchModalProps {
   resumen: ResumenFechaUsuario;
   clubes: Club[];
   clubUsuarioId: string;
+  equiposExtras?: Record<string, EquipoLibertadores>;
   onCerrar: () => void;
 }
 
@@ -30,6 +31,7 @@ export const PostMatchModal: React.FC<PostMatchModalProps> = ({
   resumen,
   clubes,
   clubUsuarioId,
+  equiposExtras,
   onCerrar,
 }) => {
   useEffect(() => {
@@ -41,8 +43,10 @@ export const PostMatchModal: React.FC<PostMatchModalProps> = ({
   }, []);
 
   const mapaClubes = new Map(clubes.map((c) => [c.id, c]));
-  const local = mapaClubes.get(resumen.partido.localId)!;
-  const visitante = mapaClubes.get(resumen.partido.visitanteId)!;
+  const local = mapaClubes.get(resumen.partido.localId) ?? equiposExtras?.[resumen.partido.localId];
+  const visitante =
+    mapaClubes.get(resumen.partido.visitanteId) ?? equiposExtras?.[resumen.partido.visitanteId];
+  if (!local || !visitante) return null;
   const gl = resumen.partido.golesLocal ?? 0;
   const gv = resumen.partido.golesVisitante ?? 0;
   const pl = resumen.partido.penalesLocal;
@@ -54,21 +58,53 @@ export const PostMatchModal: React.FC<PostMatchModalProps> = ({
   const ganoPorPenales = huboPenales && (resumen.esLocal ? pl > pv : pv > pl);
   const perdioPorPenales = huboPenales && (resumen.esLocal ? pl < pv : pv < pl);
 
-  let titularDiario = 'EMPATE TRABADO EN EL ASCENSO';
+  const esLibertadores = resumen.partido.id.startsWith('LIB_');
+  const esCopaArgentina = resumen.partido.id.startsWith('COPA_');
+  const esPrimera = !esLibertadores && !esCopaArgentina && resumen.partido.categoria === 'PRIMERA';
+
+  let titularDiario = esLibertadores
+    ? 'EMPATE COPERO EN LIBERTADORES'
+    : esCopaArgentina
+      ? 'EMPATE EN COPA ARGENTINA'
+      : esPrimera
+        ? 'EMPATE TRABADO EN PRIMERA'
+        : 'EMPATE TRABADO EN EL ASCENSO';
   let colorTitular = 'bg-amber-300 text-zinc-950';
   if (golesPropios > golesRival || ganoPorPenales) {
-    titularDiario = ganoPorPenales
-      ? '¡INFARTO Y TRIUNFO POR PENALES!'
-      : resumen.esLocal
-        ? '¡FIESTA EN CASA Y TRIUNFO CLAVE!'
-        : '¡GOLPAZO DE VISITANTE!';
+    if (esLibertadores) {
+      titularDiario = ganoPorPenales
+        ? '¡HAZAÑA CONTINENTAL POR PENALES!'
+        : resumen.esLocal
+          ? '¡NOCHE DE COPA Y TRIUNFO EN CASA!'
+          : '¡BATACAZO HISTÓRICO EN AMÉRICA!';
+    } else if (esCopaArgentina) {
+      titularDiario = ganoPorPenales
+        ? '¡PASE DE RONDA EN LOS PENALES!'
+        : '¡TRIUNFO Y CLASIFICACIÓN EN COPA!';
+    } else {
+      titularDiario = ganoPorPenales
+        ? '¡INFARTO Y TRIUNFO POR PENALES!'
+        : resumen.esLocal
+          ? '¡FIESTA EN CASA Y TRIUNFO CLAVE!'
+          : '¡GOLPAZO DE VISITANTE!';
+    }
     colorTitular = 'bg-emerald-400 text-zinc-950';
   } else if (golesPropios < golesRival || perdioPorPenales) {
-    titularDiario = perdioPorPenales
-      ? 'ELIMINACIÓN EN LOS PENALES'
-      : resumen.esLocal
-        ? 'DURA CAÍDA DE LOCAL'
-        : 'TROPIEZO FUERA DE CASA';
+    if (esLibertadores) {
+      titularDiario = perdioPorPenales
+        ? 'ELIMINACIÓN EN PENALES DE LIBERTADORES'
+        : 'DURA CAÍDA EN COPA LIBERTADORES';
+    } else if (esCopaArgentina) {
+      titularDiario = perdioPorPenales
+        ? 'AFUERA DE LA COPA EN LOS PENALES'
+        : 'ELIMINACIÓN EN COPA ARGENTINA';
+    } else {
+      titularDiario = perdioPorPenales
+        ? 'ELIMINACIÓN EN LOS PENALES'
+        : resumen.esLocal
+          ? 'DURA CAÍDA DE LOCAL'
+          : 'TROPIEZO FUERA DE CASA';
+    }
     colorTitular = 'bg-rose-500 text-white';
   }
 
@@ -216,7 +252,55 @@ export const PostMatchModal: React.FC<PostMatchModalProps> = ({
             )}
           </section>
 
-          {/* BLOQUES 2 Y 3: Figura + Parte Médico lado a lado incluso en celular */}
+          {/* BLOQUES 2 Y 3: En Libertadores mostramos resumen continental limpio; en el resto Figura + Parte Médico */}
+          {esLibertadores ? (
+            <section className="retro-card-sm bg-[#2c1f06] p-3 text-white sm:p-4">
+              <div className="mb-2 flex items-center justify-between gap-2 border-b border-amber-300/40 pb-1.5">
+                <span className="font-display text-[10px] font-black uppercase tracking-wider text-amber-300 sm:text-xs">
+                  🌎 Copa CONMEBOL Libertadores
+                </span>
+                <span className="border border-amber-300 bg-[#0b1528] px-2 py-0.5 font-display text-[10px] font-black uppercase text-amber-200">
+                  {resumen.partido.etiquetaInstancia?.replace('Libertadores • ', '') ?? 'Fase Continental'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 text-center">
+                <div className="border-2 border-amber-300/50 bg-[#0b1528]/80 p-2.5">
+                  <div className="font-display text-[9px] font-bold uppercase text-sky-300 sm:text-[10px]">
+                    Resultado Deportivo
+                  </div>
+                  <div className="mt-0.5 font-display text-sm font-black uppercase text-amber-300 sm:text-base">
+                    {resumen.partido.etiquetaInstancia?.includes('Grupo')
+                      ? golesPropios > golesRival
+                        ? '+3 PUNTOS EN EL GRUPO'
+                        : golesPropios === golesRival
+                          ? '+1 PUNTO EN EL GRUPO'
+                          : 'SIN PUNTOS ESTA FECHA'
+                      : resumen.partido.etiquetaInstancia?.includes('(Ida)')
+                        ? golesPropios > golesRival
+                          ? 'VENTAJA EN LA IDA (FALTA LA VUELTA)'
+                          : golesPropios === golesRival
+                            ? 'SERIE EMPATADA PARA LA VUELTA'
+                            : 'DESVENTAJA EN LA IDA (SE DEFINE EN LA VUELTA)'
+                        : balance.recaudacionEntradas > 0 || ganoPorPenales
+                          ? '¡AVANZASTE DE RONDA EN EL GLOBAL!'
+                          : 'ELIMINADO EN EL GLOBAL'}
+                  </div>
+                </div>
+
+                <div className="border-2 border-emerald-400/60 bg-[#0b1528]/80 p-2.5">
+                  <div className="font-display text-[9px] font-bold uppercase text-emerald-300 sm:text-[10px]">
+                    Premio CONMEBOL
+                  </div>
+                  <div className="mt-0.5 font-score text-2xl leading-none font-bold text-emerald-400 sm:text-3xl">
+                    {balance.recaudacionEntradas > 0
+                      ? `+${formatearPlata(balance.recaudacionEntradas)}`
+                      : '$0'}
+                  </div>
+                </div>
+              </div>
+            </section>
+          ) : (
           <div className="grid grid-cols-2 gap-2 sm:gap-4">
             {/* BLOQUE 2: Figura del partido */}
             <section className="retro-card-sm flex flex-col justify-between bg-[#fffdf7] p-2 sm:p-3.5">
@@ -314,6 +398,7 @@ export const PostMatchModal: React.FC<PostMatchModalProps> = ({
               )}
             </section>
           </div>
+          )}
 
           {/* BLOQUE 4: Balance Económico compacto en 1 vista */}
           <section className="retro-card-sm bg-[#fffdf7] p-2.5 sm:p-4">

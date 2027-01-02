@@ -30,8 +30,18 @@ export function calcularTabla(
     });
   }
 
+  // En Primera División: si se pide Zona A o Zona B y ya estamos en el Clausura,
+  // filtramos solo los partidos del Clausura para las tablas de zona.
+  // Si zona es undefined (Tabla Anual de 30 equipos), sumamos APERTURA + CLAUSURA completo!
+  const hayClausuraPrimera =
+    categoria === 'PRIMERA' &&
+    zona !== undefined &&
+    zona !== 'UNICA' &&
+    partidos.some((p) => p.categoria === 'PRIMERA' && p.torneo === 'CLAUSURA');
+
   for (const partido of partidos) {
     if (partido.categoria !== categoria || !partido.jugado) continue;
+    if (hayClausuraPrimera && partido.torneo !== 'CLAUSURA') continue;
     const gl = partido.golesLocal ?? 0;
     const gv = partido.golesVisitante ?? 0;
     const local = mapa.get(partido.localId);

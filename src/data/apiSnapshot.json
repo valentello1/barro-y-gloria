@@ -449,10 +449,10 @@
         },
         {
           "id": "boca_ext_560377",
-          "nombre": "R. Bacidalupe",
+          "nombre": "L. Flores",
           "edad": 19,
           "posicion": "DEL",
-          "valoracion": 6.5,
+          "valoracion": 7.7,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "boca"
@@ -5053,15 +5053,15 @@
       "popularidad": 61,
       "capacidadEstadio": 32000,
       "presupuestoFichajes": 210000,
-      "presupuestoSalarial": 52000,
-      "objetivo": "PERMANENCIA",
+      "presupuestoSalarial": 67500,
+      "objetivo": "ASCENSO",
       "plantel": [
         {
           "id": "deportivo-moron_api_5870",
           "nombre": "F. Díaz",
           "edad": 33,
           "posicion": "ARQ",
-          "valoracion": 6,
+          "valoracion": 6.6,
           "energia": 93,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5071,7 +5071,7 @@
           "nombre": "J. Salvá",
           "edad": 38,
           "posicion": "ARQ",
-          "valoracion": 5,
+          "valoracion": 5.6,
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5081,7 +5081,7 @@
           "nombre": "B. Salvareschi",
           "edad": 26,
           "posicion": "DEF",
-          "valoracion": 5.8,
+          "valoracion": 6.4,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5091,7 +5091,7 @@
           "nombre": "E. Iñíguez",
           "edad": 29,
           "posicion": "DEF",
-          "valoracion": 5.7,
+          "valoracion": 6.3,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5101,7 +5101,7 @@
           "nombre": "J. Livera",
           "edad": 26,
           "posicion": "DEF",
-          "valoracion": 5.7,
+          "valoracion": 6.3,
           "energia": 92,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5111,7 +5111,7 @@
           "nombre": "E. Lazza",
           "edad": 31,
           "posicion": "DEF",
-          "valoracion": 5.5,
+          "valoracion": 6.1,
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5121,7 +5121,7 @@
           "nombre": "M. Bíttolo",
           "edad": 35,
           "posicion": "DEF",
-          "valoracion": 5.2,
+          "valoracion": 5.8,
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5131,7 +5131,7 @@
           "nombre": "I. Vaquero",
           "edad": 22,
           "posicion": "DEF",
-          "valoracion": 5.2,
+          "valoracion": 5.8,
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5141,7 +5141,7 @@
           "nombre": "G. Berterame",
           "edad": 29,
           "posicion": "MED",
-          "valoracion": 5.9,
+          "valoracion": 6.5,
           "energia": 96,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5150,8 +5150,8 @@
           "id": "deportivo-moron_api_361758",
           "nombre": "F. Fagundez",
           "edad": 27,
-          "posicion": "MED",
-          "valoracion": 6.5,
+          "posicion": "DEL",
+          "valoracion": 7.1,
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5161,7 +5161,7 @@
           "nombre": "M. Burruchaga",
           "edad": 27,
           "posicion": "MED",
-          "valoracion": 5.6,
+          "valoracion": 6.2,
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5171,7 +5171,7 @@
           "nombre": "E. Franco",
           "edad": 31,
           "posicion": "MED",
-          "valoracion": 5.5,
+          "valoracion": 6.1,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5181,7 +5181,7 @@
           "nombre": "S. Kubiszyn",
           "edad": 23,
           "posicion": "MED",
-          "valoracion": 6.9,
+          "valoracion": 7.1,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5191,7 +5191,7 @@
           "nombre": "J. Olivares",
           "edad": 37,
           "posicion": "MED",
-          "valoracion": 5.2,
+          "valoracion": 5.8,
           "energia": 95,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5201,7 +5201,7 @@
           "nombre": "E. Contreras",
           "edad": 28,
           "posicion": "DEL",
-          "valoracion": 5.5,
+          "valoracion": 6.1,
           "energia": 98,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5211,7 +5211,7 @@
           "nombre": "M. Benítez",
           "edad": 25,
           "posicion": "DEL",
-          "valoracion": 5.2,
+          "valoracion": 5.8,
           "energia": 97,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5221,7 +5221,7 @@
           "nombre": "J. Esquivel",
           "edad": 25,
           "posicion": "DEL",
-          "valoracion": 5.2,
+          "valoracion": 5.8,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5231,7 +5231,7 @@
           "nombre": "M. Levato",
           "edad": 29,
           "posicion": "DEL",
-          "valoracion": 5.2,
+          "valoracion": 5.8,
           "energia": 100,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5241,7 +5241,7 @@
           "nombre": "Leonel Cardozo",
           "edad": 21,
           "posicion": "DEF",
-          "valoracion": 5.2,
+          "valoracion": 5.8,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5251,7 +5251,7 @@
           "nombre": "G. González",
           "edad": 37,
           "posicion": "MED",
-          "valoracion": 4.8,
+          "valoracion": 5.4,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -5261,7 +5261,7 @@
           "nombre": "F. Toloza",
           "edad": 31,
           "posicion": "DEL",
-          "valoracion": 5.2,
+          "valoracion": 5.8,
           "energia": 94,
           "semanasLesionado": 0,
           "clubId": "deportivo-moron"
@@ -17745,7 +17745,7 @@
           "nombre": "J. Heidenreich",
           "edad": 22,
           "posicion": "DEL",
-          "valoracion": 5.2,
+          "valoracion": 6,
           "energia": 99,
           "semanasLesionado": 0,
           "clubId": "comunicaciones"

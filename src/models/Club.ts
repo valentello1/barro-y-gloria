@@ -45,7 +45,7 @@ export class Club {
     this.objetivo = data.objetivo;
     this.plantel = data.plantel.map((j) => {
       if (j.aniosContrato !== undefined) {
-        return new Jugador(j);
+        return new Jugador({ ...j, categoriaClub: data.categoria });
       }
       // En el ascenso argentino los contratos son siempre a 1 año; en Primera pueden ser de 1, 2 o 3 años
       let anios = 1;
@@ -55,7 +55,7 @@ export class Club {
         else if (j.edad <= 30) anios = (hash % 3) + 1;
         else anios = hash % 2 === 0 ? 1 : 2;
       }
-      return new Jugador({ ...j, aniosContrato: anios });
+      return new Jugador({ ...j, aniosContrato: anios, categoriaClub: data.categoria });
     });
   }
 
@@ -140,6 +140,7 @@ export class Club {
         semanasLesionado: j.semanasLesionado,
         semanasSancionado: j.semanasSancionado,
         clubId: j.clubId,
+        categoriaClub: this.categoria,
         salarioAcordado: j.salarioAcordado,
         aniosContrato: j.aniosContrato,
         esTransferible: j.esTransferible,

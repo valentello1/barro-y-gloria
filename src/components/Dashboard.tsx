@@ -29,6 +29,7 @@ import {
   type ConfigTactica,
   type EncargoScoutingFiltros,
   type EstadoCopaArgentina,
+  type EstadoLibertadores,
   type EstadoPostTemporada,
   type EventoAleatorio,
   type ModificadoresFechaEvento,
@@ -43,6 +44,7 @@ import {
 } from '../models';
 import {
   PREMIOS_COPA_ARGENTINA,
+  PREMIOS_LIBERTADORES,
   SEMANAS_MERCADO_INICIAL,
   calcularTabla,
   etiquetaZona,
@@ -97,6 +99,8 @@ interface DashboardProps {
   estadoPostTemporada: EstadoPostTemporada | null;
   copaArgentina: EstadoCopaArgentina | null;
   tocaPartidoCopaArgentina: boolean;
+  libertadores: EstadoLibertadores | null;
+  tocaPartidoLibertadores: boolean;
   resumenFinTemporada: ResumenFinTemporada | null;
   mostrarRenovaciones: boolean;
   juvenilesSubidosAviso: JuvenilSubidoInfo[];
@@ -129,6 +133,7 @@ interface DashboardProps {
   onAdelantarFechasBNacional: (cantidad?: number) => void;
   onJugarRondaPostTemporada: () => void;
   onJugarRondaCopaArgentina: () => void;
+  onJugarJornadaLibertadores: () => void;
   onCerrarTemporada: () => void;
   onSiguienteTemporada: () => void;
   onConfirmarRenovaciones: (renovados: Record<string, { salarioSemanal: number; aniosContrato: number }>) => void;
@@ -174,6 +179,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   estadoPostTemporada,
   copaArgentina,
   tocaPartidoCopaArgentina,
+  libertadores,
+  tocaPartidoLibertadores,
   resumenFinTemporada,
   mostrarRenovaciones,
   juvenilesSubidosAviso,
@@ -206,6 +213,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onAdelantarFechasBNacional,
   onJugarRondaPostTemporada,
   onJugarRondaCopaArgentina,
+  onJugarJornadaLibertadores,
   onCerrarTemporada,
   onSiguienteTemporada,
   onConfirmarRenovaciones,
@@ -262,14 +270,21 @@ export const Dashboard: React.FC<DashboardProps> = ({
     const gf = (esLocal ? p.golesLocal : p.golesVisitante) ?? 0;
     const gc = (esLocal ? p.golesVisitante : p.golesLocal) ?? 0;
     if (gf > gc) {
-      soundEngine.playVictoria();
+      if (esLocal) soundEngine.playVictoriaLocal();
+      else soundEngine.playVictoria();
     } else if (gf < gc) {
-      soundEngine.playDerrota();
+      if (esLocal) soundEngine.playDerrotaLocal();
+      else soundEngine.playDerrota();
     } else if (p.penalesLocal !== undefined && p.penalesVisitante !== undefined) {
       const pf = esLocal ? p.penalesLocal : p.penalesVisitante;
       const pc = esLocal ? p.penalesVisitante : p.penalesLocal;
-      if (pf > pc) soundEngine.playVictoria();
-      else soundEngine.playDerrota();
+      if (pf > pc) {
+        if (esLocal) soundEngine.playVictoriaLocal();
+        else soundEngine.playVictoria();
+      } else {
+        if (esLocal) soundEngine.playDerrotaLocal();
+        else soundEngine.playDerrota();
+      }
     } else {
       soundEngine.playEmpate();
     }
@@ -805,6 +820,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       Saltear mercado e ir directo a la Fecha 1 →
                     </button>
                   )}
+
+                  {/* Advertencia especial si el club juega Copa Libertadores este año */}
+                  {libertadores?.usuarioParticipa && (
+                    <div className="mt-1 flex w-full max-w-2xl items-center justify-center gap-2 border-2 border-[#0b1528] bg-rose-600 px-3 py-2 text-left text-[11px] font-bold text-white shadow-[3px_3px_0px_#0b1528] sm:text-xs">
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300" />
+                      <span>
+                        <strong className="text-amber-200">🏆 JUGÁS COPA LIBERTADORES:</strong> Armá
+                        un plantel largo con buena rotación porque vas a disputar doble/triple
+                        competencia este año.
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             </section>
@@ -881,6 +908,96 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     >
                       <Trophy className="h-5 w-5" />
                       JUGAR {copaArgentina.etiquetaRonda.toUpperCase()}
+                    </button>
+                  </div>
+                </div>
+              </section>
+            );
+          })() : tocaPartidoLibertadores && libertadores?.cruceUsuario ? (() => {
+            const cruceLib = libertadores.cruceUsuario;
+            const locLib = libertadores.equipos[cruceLib.localId];
+            const visLib = libertadores.equipos[cruceLib.visitanteId];
+            const premioLib =
+              libertadores.fase === 'GRUPOS'
+                ? PREMIOS_LIBERTADORES.VICTORIA_GRUPO
+                : libertadores.fase === 'OCTAVOS'
+                  ? PREMIOS_LIBERTADORES.OCTAVOS
+                  : libertadores.fase === 'CUARTOS'
+                    ? PREMIOS_LIBERTADORES.CUARTOS
+                    : libertadores.fase === 'SEMIS'
+                      ? PREMIOS_LIBERTADORES.SEMIS
+                      : PREMIOS_LIBERTADORES.FINAL;
+            return (
+              <section className="mb-3.5 sm:mb-6">
+                <div className="trapo-ascenso h-2.5 w-full border-3 border-b-0 border-[#0b1528]" />
+                <div className="retro-card flex flex-col items-center justify-between gap-3 bg-gradient-to-r from-[#1a1204] via-[#2c1f06] to-[#1a1204] px-3.5 py-3 text-white sm:gap-4 sm:px-6 sm:py-4 lg:flex-row">
+                  <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+                    <span className="inline-flex items-center gap-1.5 border-2 border-amber-300 bg-amber-400 px-2.5 py-0.5 font-arcade text-[8px] text-[#0b1528] sm:text-[9px]">
+                      🏆 COPA LIBERTADORES • {libertadores.etiquetaFase.toUpperCase()}
+                    </span>
+                    <div className="mt-1.5 font-display text-xs font-black uppercase text-amber-200 sm:text-sm">
+                      {libertadores.fase === 'GRUPOS'
+                        ? cruceLib.etiqueta ?? 'Fase de Grupos'
+                        : 'Mata-Mata continental (si empatan hay penales)'}
+                    </div>
+                    <div className="mt-1 inline-flex items-center gap-1 border border-emerald-400 bg-[#0b1528] px-2 py-0.5 font-display text-[11px] font-black text-emerald-300">
+                      💰 Premio por ganar: +{formatearPlata(premioLib)} a Fichajes
+                    </div>
+                  </div>
+
+                  <div className="flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row sm:gap-5">
+                    {locLib && visLib && (
+                      <div className="flex items-center gap-3 border-2 border-amber-300/60 bg-[#0b1528]/85 px-4 py-2">
+                        <div className="flex items-center gap-2">
+                          <ClubCrest
+                            sigla={locLib.sigla}
+                            colorPrimario={locLib.colorPrimario}
+                            colorSecundario={locLib.colorSecundario}
+                            patron={locLib.patronEscudo}
+                            escudoUrl={locLib.escudoUrl}
+                            size={36}
+                            className="animate-crest-float"
+                          />
+                          <div className="text-left">
+                            <div className="font-display text-xs font-black uppercase sm:text-sm">
+                              {locLib.sigla}
+                            </div>
+                            <div className="text-[9px] font-bold text-amber-300">{locLib.pais}</div>
+                          </div>
+                        </div>
+                        <span className="animate-badge-pulse font-arcade text-xs text-amber-300">
+                          VS
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <div className="text-right">
+                            <div className="font-display text-xs font-black uppercase sm:text-sm">
+                              {visLib.sigla}
+                            </div>
+                            <div className="text-[9px] font-bold text-amber-300">{visLib.pais}</div>
+                          </div>
+                          <ClubCrest
+                            sigla={visLib.sigla}
+                            colorPrimario={visLib.colorPrimario}
+                            colorSecundario={visLib.colorSecundario}
+                            patron={visLib.patronEscudo}
+                            escudoUrl={visLib.escudoUrl}
+                            size={36}
+                            className="animate-crest-float"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={hayLesionadoTitular}
+                      onClick={onJugarJornadaLibertadores}
+                      className={`retro-btn flex w-full cursor-pointer items-center justify-center gap-2 bg-amber-400 px-5 py-3 font-display text-sm font-black uppercase tracking-wider text-[#0b1528] sm:w-auto sm:px-7 sm:py-3.5 sm:text-base ${
+                        hayLesionadoTitular ? '' : 'animate-sim-pulse'
+                      }`}
+                    >
+                      <Trophy className="h-5 w-5" />
+                      JUGAR LIBERTADORES
                     </button>
                   </div>
                 </div>
@@ -1405,6 +1522,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
               totalFechas={totalFechas}
               estadoPostTemporada={estadoPostTemporada}
               copaArgentina={copaArgentina}
+              libertadores={libertadores}
             />
           )}
 
@@ -1475,6 +1593,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           resumen={ultimoResumen}
           clubes={clubes}
           clubUsuarioId={clubUsuarioId}
+          equiposExtras={libertadores?.equipos}
           onCerrar={onCerrarResumen}
         />
       )}

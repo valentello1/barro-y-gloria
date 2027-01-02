@@ -29,7 +29,6 @@ export const CONFIG_LIGAS: Record<Categoria, ConfigLiga> = {
       'Top 8 de cada zona clasifican a Playoffs de Apertura y Clausura. Últimos descienden a Primera Nacional.',
     leyendaZonas: [
       { color: 'bg-amber-400', texto: '1° a 8° Playoffs (Octavos)' },
-      { color: 'bg-rose-500', texto: 'Último: Zona de Descenso' },
     ],
     maxScoutingFiltros: 3,
   },
@@ -44,7 +43,7 @@ export const CONFIG_LIGAS: Record<Categoria, ConfigLiga> = {
     leyendaZonas: [
       { color: 'bg-emerald-500', texto: '1° Final por el 1° Ascenso' },
       { color: 'bg-sky-400', texto: '2° a 8° Torneo Reducido' },
-      { color: 'bg-rose-500', texto: 'Último: Descenso' },
+      { color: 'bg-rose-500', texto: 'Últimos 2: Descenso' },
     ],
     maxScoutingFiltros: 2,
   },

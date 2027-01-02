@@ -496,9 +496,9 @@ export function evaluarDespidoDT(params: {
 
   if (derrotasConsecutivas >= 5) {
     return {
-      titulo: '¡FIN DE CICLO! 5 DERROTAS AL HILO',
+      titulo: '¡FIN DE CICLO EN EL BANCO!',
       detalle:
-        'La comisión directiva perdió la paciencia tras cinco caídas consecutivas. La hinchada pidió tu renuncia en el alambrado y el presidente decidió buscarte reemplazo.',
+        'La comisión directiva perdió la paciencia por los malos resultados del equipo. La hinchada pidió tu renuncia en el alambrado y el presidente decidió buscarte reemplazo.',
       derrotasConsecutivas,
       posicionFinal: posicion,
     };

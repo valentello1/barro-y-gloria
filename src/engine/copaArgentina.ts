@@ -298,6 +298,61 @@ function simularPartidoCopa(
     ganadorId,
   };
 
+  // Goleadores ponderados (favorece DEL y mayor valoración; usa los titulares del usuario si está jugando)
+  const goleadores: NonNullable<Partido['goleadores']> = [];
+  const elegirAutor = (club: Club, esUser: boolean) => {
+    let lista =
+      esUser && tacticaUsuario
+        ? club.plantel.filter((j) => tacticaUsuario.titularesIds.includes(j.id))
+        : club.plantel.filter((j) => !j.noDisponible);
+    if (lista.length === 0) lista = club.plantel;
+    const pesos = lista.map((j) => {
+      const base =
+        j.posicion === 'DEL'
+          ? 11.5
+          : j.posicion === 'MED'
+            ? 2.3
+            : j.posicion === 'DEF'
+              ? 0.55
+              : 0.01;
+      return base * Math.pow(Math.max(1, j.valoracion) / 5.0, 3.2);
+    });
+    const tot = pesos.reduce((a, b) => a + b, 0);
+    let r = Math.random() * tot;
+    for (let i = 0; i < lista.length; i++) {
+      r -= pesos[i];
+      if (r <= 0) return lista[i];
+    }
+    return lista[0];
+  };
+
+  for (let i = 0; i < gl; i++) {
+    const j = elegirAutor(local, localEsUser);
+    goleadores.push({
+      minuto: 4 + Math.floor(Math.random() * 86),
+      jugadorId: j.id,
+      jugadorNombre: j.nombre,
+      clubId: local.id,
+    });
+  }
+  for (let i = 0; i < gv; i++) {
+    const j = elegirAutor(visitante, visEsUser);
+    goleadores.push({
+      minuto: 4 + Math.floor(Math.random() * 86),
+      jugadorId: j.id,
+      jugadorNombre: j.nombre,
+      clubId: visitante.id,
+    });
+  }
+  goleadores.sort((a, b) => a.minuto - b.minuto);
+
+  // Figura del partido: prioriza a un goleador del equipo ganador o al mejor titular ganador
+  const ganadorClub = ganadorId === local.id ? local : visitante;
+  const golGanador = goleadores.find((g) => g.clubId === ganadorClub.id);
+  const figuraJugador =
+    (golGanador ? ganadorClub.plantel.find((j) => j.id === golGanador.jugadorId) : undefined) ??
+    [...ganadorClub.plantel].sort((a, b) => b.valoracion - a.valoracion)[0];
+
   const partido: Partido = {
     id: `COPA_${etiquetaRonda.replace(/\s+/g, '_')}_${local.id}_${visitante.id}`,
     fecha: 98,
@@ -309,6 +364,16 @@ function simularPartidoCopa(
     golesVisitante: gv,
     penalesLocal,
     penalesVisitante,
+    etiquetaInstancia: `Copa Argentina • ${etiquetaRonda}`,
+    goleadores,
+    figura: figuraJugador
+      ? {
+          jugadorId: figuraJugador.id,
+          jugadorNombre: figuraJugador.nombre,
+          clubId: ganadorClub.id,
+          puntaje: golGanador ? 8.8 : 8.2,
+        }
+      : undefined,
     jugado: true,
   };
 

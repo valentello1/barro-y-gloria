@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { Dashboard, DifficultyScreen, StartScreen, WelcomeScreen } from './components';
 import type { ModoDificultad } from './components/DifficultyScreen';
 import type { ConsecuenciaClasico } from './components/ClasicoResultadoModal';
@@ -16,11 +17,14 @@ import {
   SEMANAS_MERCADO_INICIAL,
   SEMANAS_MERCADO_INVIERNO,
   aplicarEventoAleatorio,
+  avanzarJornadaLibertadores,
   avanzarRondaCopaArgentina,
   avanzarRondaPostTemporada,
+  calcularClasificadosLibertadoresSiguiente,
   calcularTabla,
   cerrarTemporadaCompleta,
   completarCopaArgentinaSiPendiente,
+  completarLibertadoresSiPendiente,
   crearEncargosIniciales,
   evaluarDespidoDT,
   generarBoletinMercado,
@@ -28,13 +32,16 @@ import {
   generarFixtureCategoria,
   generarFixtureCompleto,
   iniciarCopaArgentina,
+  iniciarCopaLibertadores,
   iniciarPostTemporada,
+  obtenerClasificadosLibertadoresIniciales,
   obtenerTotalFechasCategoria,
   prepararSiguienteTemporada,
   procesarScoutingSemanal,
   seleccionarMejorOnce,
   simularFechaCompleta,
   soundEngine,
+  tocaJornadaLibertadoresEnFecha,
   tocaRondaCopaEnFecha,
   type JuvenilSubidoInfo,
 } from './engine';
@@ -46,6 +53,7 @@ import {
   type ConfigTactica,
   type EncargoScoutingFiltros,
   type EstadoCopaArgentina,
+  type EstadoLibertadores,
   type EstadoPostTemporada,
   type EventoAleatorio,
   type ModificadoresFechaEvento,
@@ -113,6 +121,9 @@ function sortearOfertasTrasDespido(
 
 export function App() {
   const [pantalla, setPantalla] = useState<Pantalla>('BIENVENIDA');
+  const [audioMuted, setAudioMuted] = useState<boolean>(() => soundEngine.isMuted());
+
+  useEffect(() => soundEngine.subscribe(setAudioMuted), []);
   const [nombreDT, setNombreDT] = useState<string>('');
   const [fotoDT, setFotoDT] = useState<string | undefined>(undefined);
   const [clubesOfertadosIds, setClubesOfertadosIds] = useState<string[] | null>(null);
@@ -126,6 +137,8 @@ export function App() {
   const [estadoPostTemporada, setEstadoPostTemporada] =
     useState<EstadoPostTemporada | null>(null);
   const [copaArgentina, setCopaArgentina] = useState<EstadoCopaArgentina | null>(null);
+  const [libertadores, setLibertadores] = useState<EstadoLibertadores | null>(null);
+  const [clasificadosLibProximoAnio, setClasificadosLibProximoAnio] = useState<string[]>([]);
   const [resumenFinTemporada, setResumenFinTemporada] =
     useState<ResumenFinTemporada | null>(null);
   const [mostrarRenovaciones, setMostrarRenovaciones] = useState<boolean>(false);
@@ -288,6 +301,16 @@ export function App() {
     setSemanaCalendario(1);
     setEstadoPostTemporada(null);
     setCopaArgentina(iniciarCopaArgentina(clubesNuevos, clubId, 2026));
+    const clasifInit = obtenerClasificadosLibertadoresIniciales(clubesNuevos);
+    setClasificadosLibProximoAnio(clasifInit);
+    setLibertadores(
+      iniciarCopaLibertadores({
+        clubes: clubesNuevos,
+        clasificadosArgIds: clasifInit,
+        clubUsuarioId: clubId,
+        temporada: 2026,
+      })
+    );
     setResumenFinTemporada(null);
     setUltimoResumen(null);
     setDerrotasConsecutivas(0);
@@ -567,6 +590,7 @@ export function App() {
             : 2
           : 1;
     jugador.esPrestamo = modalidad === 'PRESTAMO';
+    jugador.categoriaClub = clubUsuario.categoria;
     jugador.clubPropietarioNombre =
       modalidad === 'PRESTAMO' ? clubVendedor.nombre : undefined;
     clubUsuario.plantel.push(jugador);
@@ -701,6 +725,20 @@ export function App() {
         clubUsuarioId,
       });
       setCopaArgentina(resCopaBg.nuevaCopa);
+    }
+
+    // Si el usuario no participa o ya quedó eliminado de Libertadores y toca jornada, avanza en segundo plano
+    if (
+      libertadores &&
+      libertadores.usuarioEliminado &&
+      tocaJornadaLibertadoresEnFecha(libertadores, clubUsuarioActualizado.categoria, fechaTorneo)
+    ) {
+      const resLibBg = avanzarJornadaLibertadores({
+        lib: libertadores,
+        clubes: resultado.clubesActualizados,
+        clubUsuarioId,
+      });
+      setLibertadores(resLibBg.nuevaLib);
     }
     setDerrotasConsecutivas(nuevaRachaDerrotas);
     setPartidosSinGanar(nuevaRachaSinGanar);
@@ -1112,6 +1150,26 @@ export function App() {
     ejecutarRondaCopaArgentina(0, 0);
   };
 
+  const handleJugarJornadaLibertadores = () => {
+    if (!libertadores || !clubUsuarioId || !tactica) return;
+    soundEngine.playSilbato();
+    const { nuevaLib, clubesActualizados, resumenUsuario, usuarioSalioCampeonLib } =
+      avanzarJornadaLibertadores({
+        lib: libertadores,
+        clubes,
+        clubUsuarioId,
+        tacticaUsuario: tactica,
+      });
+    setLibertadores(nuevaLib);
+    setClubes(clubesActualizados);
+    if (usuarioSalioCampeonLib) {
+      soundEngine.playAscenso();
+    }
+    if (resumenUsuario) {
+      setUltimoResumen(resumenUsuario);
+    }
+  };
+
   const costoTovigginoFinal = (cat: Club['categoria']): number => {
     if (cat === 'PRIMERA') return 700_000;
     if (cat === 'B_NACIONAL') return 150_000;
@@ -1156,9 +1214,33 @@ export function App() {
     if (!esCierreApertura && copaFinalizada) {
       setCopaArgentina(copaFinalizada);
     }
+    const libFinalizada = !esCierreApertura
+      ? completarLibertadoresSiPendiente(libertadores, clubes, clubUsuarioId)
+      : libertadores;
+    if (!esCierreApertura && libFinalizada) {
+      setLibertadores(libFinalizada);
+    }
     const ganoCopa = Boolean(
       !esCierreApertura && copaFinalizada && copaFinalizada.campeonId === clubUsuarioId
     );
+    const ganoLib = Boolean(
+      !esCierreApertura && libFinalizada && libFinalizada.campeonId === clubUsuarioId
+    );
+    let clasifSigIds: string[] = [];
+    if (!esCierreApertura) {
+      clasifSigIds = calcularClasificadosLibertadoresSiguiente({
+        clubes,
+        partidos,
+        campeonAperturaNombre: resumen.campeonAperturaPrimera,
+        campeonClausuraNombre: resumen.campeonClausuraPrimera ?? resumen.campeonPrimera,
+        campeonCopaArgentinaId: copaFinalizada?.campeonId,
+      });
+      setClasificadosLibProximoAnio(clasifSigIds);
+    }
+    const clasifSigNombres = clasifSigIds
+      .map((id) => clubes.find((c) => c.id === id)?.nombre)
+      .filter((n): n is string => Boolean(n));
+
     const etiquetaTorneo =
       clubUser?.categoria === 'PRIMERA'
         ? esCierreApertura
@@ -1178,6 +1260,7 @@ export function App() {
           posicionFinal: resumen.posicionFinalUsuario,
           campeon: resumen.usuarioSalioCampeon,
           copaArgentina: ganoCopa,
+          libertadores: ganoLib,
           ascendio: !esCierreApertura && resumen.usuarioAscendio,
           descendio: !esCierreApertura && resumen.usuarioDescendio,
           despedido: false,
@@ -1189,6 +1272,10 @@ export function App() {
       esCierreApertura,
       campeonCopaArgentina: !esCierreApertura ? copaFinalizada?.campeonNombre : undefined,
       usuarioGanoCopaArgentina: ganoCopa,
+      campeonLibertadores: !esCierreApertura ? libFinalizada?.campeonNombre : undefined,
+      usuarioGanoLibertadores: ganoLib,
+      usuarioClasificoLibertadores: !esCierreApertura && clasifSigIds.includes(clubUsuarioId),
+      clasificadosLibertadoresSiguiente: !esCierreApertura ? clasifSigNombres : undefined,
     });
   };
 
@@ -1209,7 +1296,10 @@ export function App() {
       });
 
       const maxFechaApertura = obtenerTotalFechasCategoria(partidos, 'PRIMERA');
-      const partidosOtrasCategorias = partidos.filter((p) => p.categoria !== 'PRIMERA');
+      // Conservamos los partidos jugados del Apertura de Primera para que la Tabla Anual acumule Apertura + Clausura
+      const partidosConservados = partidos.filter(
+        (p) => p.categoria !== 'PRIMERA' || p.torneo === 'APERTURA'
+      );
       const clausuraPrimera = generarFixtureCategoria(clubesClon, 'PRIMERA').map((p) => ({
         ...p,
         id: p.id.replace('APERTURA', 'CLAUSURA'),
@@ -1220,7 +1310,7 @@ export function App() {
       }));
 
       setClubes(clubesClon);
-      setPartidos([...partidosOtrasCategorias, ...clausuraPrimera]);
+      setPartidos([...partidosConservados, ...clausuraPrimera]);
       setSemestrePrimera('CLAUSURA');
       setOffsetFechaClausura(maxFechaApertura);
       setFechaTorneo(maxFechaApertura + 1);
@@ -1465,6 +1555,18 @@ export function App() {
     const nuevaTemporadaNum = temporadaActual + 1;
     setTemporadaActual(nuevaTemporadaNum);
     setCopaArgentina(iniciarCopaArgentina(clubesNuevos, clubDestinoId, nuevaTemporadaNum));
+    const clasifIds =
+      clasificadosLibProximoAnio.length >= 6
+        ? clasificadosLibProximoAnio
+        : obtenerClasificadosLibertadoresIniciales(clubesNuevos);
+    setLibertadores(
+      iniciarCopaLibertadores({
+        clubes: clubesNuevos,
+        clasificadosArgIds: clasifIds,
+        clubUsuarioId: clubDestinoId,
+        temporada: nuevaTemporadaNum,
+      })
+    );
     setJuvenilesSubidosAviso(nuevoClubId ? [] : juvenilesSubidosUsuario);
     setSemestrePrimera('APERTURA');
     setCampeonAperturaGuardado(undefined);
@@ -1682,36 +1784,62 @@ export function App() {
     setPantalla('BIENVENIDA');
   };
 
+  const botonMuteFlotante = (
+    <button
+      type="button"
+      onClick={() => soundEngine.toggleMute()}
+      title={audioMuted ? 'Activar sonido del juego' : 'Silenciar sonido del juego'}
+      aria-label={audioMuted ? 'Activar sonido' : 'Silenciar sonido'}
+      className={`fixed top-3 right-3 z-50 flex cursor-pointer items-center gap-1.5 border-2 border-[#0b1528] px-2.5 py-2 font-display text-[10px] font-black uppercase shadow-[3px_3px_0px_#0b1528] transition-colors sm:top-4 sm:right-4 sm:px-3 sm:text-xs ${
+        audioMuted
+          ? 'bg-zinc-200 text-zinc-700 hover:bg-zinc-300'
+          : 'bg-amber-300 text-[#0b1528] hover:bg-amber-200'
+      }`}
+    >
+      {audioMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+      <span className="hidden sm:inline">{audioMuted ? 'Mute' : 'Sonido'}</span>
+    </button>
+  );
+
   if (pantalla === 'BIENVENIDA') {
     return (
-      <WelcomeScreen
-        dtInicial={{ nombre: nombreDT, fotoUrl: fotoDT }}
-        onContinuar={handleConfirmarDT}
-      />
+      <>
+        {botonMuteFlotante}
+        <WelcomeScreen
+          dtInicial={{ nombre: nombreDT, fotoUrl: fotoDT }}
+          onContinuar={handleConfirmarDT}
+        />
+      </>
     );
   }
 
   if (pantalla === 'DIFICULTAD') {
     return (
-      <DifficultyScreen
-        nombreDT={nombreDT}
-        fotoDT={fotoDT}
-        onElegirModo={handleElegirDificultad}
-        onVolverDT={() => setPantalla('BIENVENIDA')}
-      />
+      <>
+        {botonMuteFlotante}
+        <DifficultyScreen
+          nombreDT={nombreDT}
+          fotoDT={fotoDT}
+          onElegirModo={handleElegirDificultad}
+          onVolverDT={() => setPantalla('BIENVENIDA')}
+        />
+      </>
     );
   }
 
   if (pantalla === 'SELECCION_CLUB' || !clubUsuarioId || !tactica) {
     return (
-      <StartScreen
-        nombreDT={nombreDT}
-        fotoDT={fotoDT}
-        clubes={clubes}
-        clubesOfertadosIds={clubesOfertadosIds}
-        onSeleccionarClub={handleSeleccionarClub}
-        onVolverBienvenida={() => setPantalla('DIFICULTAD')}
-      />
+      <>
+        {botonMuteFlotante}
+        <StartScreen
+          nombreDT={nombreDT}
+          fotoDT={fotoDT}
+          clubes={clubes}
+          clubesOfertadosIds={clubesOfertadosIds}
+          onSeleccionarClub={handleSeleccionarClub}
+          onVolverBienvenida={() => setPantalla('DIFICULTAD')}
+        />
+      </>
     );
   }
 
@@ -1724,6 +1852,16 @@ export function App() {
       !copaArgentina.usuarioEliminado &&
       copaArgentina.cruceUsuario &&
       tocaRondaCopaEnFecha(copaArgentina, clubUserActual.categoria, fechaTorneo)
+  );
+  const tocaPartidoLibertadores = Boolean(
+    clubUserActual &&
+      !enVentanaMercado &&
+      !estadoPostTemporada &&
+      !tocaPartidoCopa &&
+      libertadores &&
+      !libertadores.usuarioEliminado &&
+      libertadores.cruceUsuario &&
+      tocaJornadaLibertadoresEnFecha(libertadores, clubUserActual.categoria, fechaTorneo)
   );
   const cruceFinalToviggino = tovigginoParaCopa
     ? copaArgentina?.cruceUsuario ?? null
@@ -1762,6 +1900,8 @@ export function App() {
       estadoPostTemporada={estadoPostTemporada}
       copaArgentina={copaArgentina}
       tocaPartidoCopaArgentina={tocaPartidoCopa}
+      libertadores={libertadores}
+      tocaPartidoLibertadores={tocaPartidoLibertadores}
       resumenFinTemporada={ofertasFinTemporada ? null : resumenFinTemporada}
       mostrarRenovaciones={mostrarRenovaciones}
       juvenilesSubidosAviso={juvenilesSubidosAviso}
@@ -1794,6 +1934,7 @@ export function App() {
       onAdelantarFechasBNacional={handleAdelantarFechasBNacional}
       onJugarRondaPostTemporada={handleJugarRondaPostTemporada}
       onJugarRondaCopaArgentina={handleJugarRondaCopaArgentina}
+      onJugarJornadaLibertadores={handleJugarJornadaLibertadores}
       onCerrarTemporada={handleCerrarTemporada}
       onSiguienteTemporada={handleSiguienteTemporada}
       onConfirmarRenovaciones={ejecutarCambioDeAnio}

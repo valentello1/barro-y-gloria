@@ -30,6 +30,7 @@ export interface JugadorData {
   semanasLesionado: number;
   semanasSancionado?: number;
   clubId: string;
+  categoriaClub?: Categoria;
   salarioAcordado?: number;
   aniosContrato?: number;
   esTransferible?: boolean;
@@ -339,6 +340,67 @@ export interface EstadoCopaArgentina {
   rondasJugadas: number;
 }
 
+export type FaseLibertadores =
+  | 'GRUPOS'
+  | 'OCTAVOS'
+  | 'CUARTOS'
+  | 'SEMIS'
+  | 'FINAL'
+  | 'TERMINADA';
+
+export interface EquipoLibertadores {
+  id: string;
+  nombre: string;
+  sigla: string;
+  pais: string;
+  colorPrimario: string;
+  colorSecundario: string;
+  patronEscudo: PatronEscudo;
+  escudoUrl?: string;
+  valoracion: number;
+  esArgentino: boolean;
+}
+
+export interface FilaGrupoLibertadores {
+  equipoId: string;
+  pj: number;
+  g: number;
+  e: number;
+  p: number;
+  gf: number;
+  gc: number;
+  dg: number;
+  pts: number;
+}
+
+export interface GrupoLibertadores {
+  letra: 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
+  equiposIds: string[];
+  tabla: FilaGrupoLibertadores[];
+}
+
+export interface EstadoLibertadores {
+  temporada: number;
+  fase: FaseLibertadores;
+  etiquetaFase: string;
+  fechaGruposActual: number; // 1..6 durante GRUPOS
+  jornadasJugadas: number; // 0..13 (6 de grupos + 2 Oct + 2 Cua + 2 Sem + 1 Fin)
+  esVuelta?: boolean; // true en partidos de Vuelta de Octavos, Cuartos y Semifinales
+  resultadosIda?: Record<
+    string,
+    { localId: string; visitanteId: string; golesLocal: number; golesVisitante: number }
+  >;
+  equipos: Record<string, EquipoLibertadores>;
+  grupos: GrupoLibertadores[];
+  crucesActuales: CruceEliminatorio[];
+  cruceUsuario: CruceEliminatorio | null;
+  usuarioParticipa: boolean;
+  usuarioEliminado: boolean;
+  campeonId?: string;
+  campeonNombre?: string;
+  historial: ResultadoCruceEliminatorio[];
+}
+
 export interface ResumenFinTemporada {
   temporada: number;
   esCierreApertura?: boolean;
@@ -354,6 +416,10 @@ export interface ResumenFinTemporada {
   campeonClausuraPrimera?: string;
   campeonCopaArgentina?: string;
   usuarioGanoCopaArgentina?: boolean;
+  campeonLibertadores?: string;
+  usuarioGanoLibertadores?: boolean;
+  usuarioClasificoLibertadores?: boolean;
+  clasificadosLibertadoresSiguiente?: string[];
   descendidosPrimera: { id: string; nombre: string }[];
   ascendidosBNacional: { id: string; nombre: string }[];
   descendidosBNacional: { id: string; nombre: string; destino: 'B_METRO' | 'FEDERAL_A' }[];
@@ -376,6 +442,7 @@ export interface RegistroTemporadaDT {
   posicionFinal: number;
   campeon: boolean;
   copaArgentina?: boolean;
+  libertadores?: boolean;
   ascendio: boolean;
   descendio: boolean;
   despedido: boolean;

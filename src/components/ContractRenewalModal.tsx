@@ -82,8 +82,11 @@ export const ContractRenewalModal: React.FC<ContractRenewalModalProps> = ({
   const [salarioPropuesto, setSalarioPropuesto] = useState<number>(
     jugadoresPorVencer[0]?.salarioSemanal ?? 1_500
   );
+  const estaraEnPrimera =
+    club.categoria === 'PRIMERA' || (clubAscendio && club.categoria === 'B_NACIONAL');
+
   const [aniosPropuestos, setAniosPropuestos] = useState<number>(
-    club.categoria === 'PRIMERA' ? 2 : 1
+    estaraEnPrimera ? 2 : 1
   );
   // En celular alternamos entre LISTA completa y MESA DE NEGOCIACIÓN para que sea claro y cómodo
   const [vistaMovil, setVistaMovil] = useState<'LISTA' | 'NEGOCIAR'>('LISTA');
@@ -98,7 +101,7 @@ export const ContractRenewalModal: React.FC<ContractRenewalModalProps> = ({
     soundEngine.playClick();
     setJugadorActivoId(j.id);
     setSalarioPropuesto(j.salarioSemanal);
-    setAniosPropuestos(club.categoria === 'PRIMERA' ? 2 : 1);
+    setAniosPropuestos(estaraEnPrimera ? 2 : 1);
     setConfirmandoCierre(false);
     setVistaMovil('NEGOCIAR');
   };
@@ -115,11 +118,11 @@ export const ContractRenewalModal: React.FC<ContractRenewalModalProps> = ({
     return suma;
   }, [jugadoresConContratoVigente, jugadoresPorVencer, estados]);
 
-  // Si el club ascendió, ya aplicamos el nuevo tope salarial proyectado para que sea viable renovar
+  // Si el club ascendió, aplicamos el nuevo tope salarial proyectado acorde a la nueva categoría
   const topeSalarialProyectado = clubAscendio
     ? club.categoria === 'B_NACIONAL'
-      ? Math.max(club.presupuestoSalarial, 95_000)
-      : Math.max(club.presupuestoSalarial, 52_000)
+      ? Math.min(75_000, Math.max(club.presupuestoSalarial, 72_000))
+      : Math.min(48_000, Math.max(club.presupuestoSalarial, 44_000))
     : club.presupuestoSalarial;
 
   const salarialLibreProyectado = topeSalarialProyectado - masaComprometida;
@@ -152,7 +155,7 @@ export const ContractRenewalModal: React.FC<ContractRenewalModalProps> = ({
       jugador: jugadorActivo,
       club,
       salarioPropuesto,
-      aniosPropuestos: club.categoria === 'PRIMERA' ? aniosPropuestos : 1,
+      aniosPropuestos: estaraEnPrimera ? aniosPropuestos : 1,
       clubAscendio,
     });
 
@@ -165,7 +168,7 @@ export const ContractRenewalModal: React.FC<ContractRenewalModalProps> = ({
           intentosRestantes: estadoActivo.intentosRestantes,
           acuerdo: {
             salarioSemanal: salarioPropuesto,
-            aniosContrato: club.categoria === 'PRIMERA' ? aniosPropuestos : 1,
+            aniosContrato: estaraEnPrimera ? aniosPropuestos : 1,
           },
           feedback: res.mensaje,
         },
@@ -287,8 +290,8 @@ export const ContractRenewalModal: React.FC<ContractRenewalModalProps> = ({
                 RENOVACIONES • FIN {temporadaQueTermina}
               </div>
               <div className="truncate font-display text-[11px] font-bold text-sky-200 sm:text-xs">
-                {club.categoria === 'PRIMERA'
-                  ? 'Renová por 1, 2 o 3 años'
+                {estaraEnPrimera
+                  ? 'Renová por 1, 2 o 3 años (Primera División)'
                   : 'Contratos por 1 año en el ascenso'}
               </div>
             </div>
@@ -566,7 +569,7 @@ export const ContractRenewalModal: React.FC<ContractRenewalModalProps> = ({
                     </div>
 
                     {/* Duración de contrato (en Primera: 1, 2 o 3 años; en Ascenso: fijo 1 año) */}
-                    {club.categoria === 'PRIMERA' ? (
+                    {estaraEnPrimera ? (
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-display text-[11px] font-black uppercase text-[#0b1528]">
                           Duración:

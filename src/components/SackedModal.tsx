@@ -66,22 +66,12 @@ export const SackedModal: React.FC<SackedModalProps> = ({
             {motivo.detalle}
           </p>
 
-          <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="border-2 border-zinc-950 bg-rose-100 p-2.5">
-              <div className="font-display font-bold uppercase text-rose-900">
-                Derrotas seguidas
-              </div>
-              <div className="font-score text-3xl font-bold text-rose-700">
-                {motivo.derrotasConsecutivas}
-              </div>
+          <div className="mx-auto max-w-xs border-2 border-zinc-950 bg-amber-100 p-2.5 text-xs">
+            <div className="font-display font-bold uppercase text-zinc-700">
+              Posición al salir
             </div>
-            <div className="border-2 border-zinc-950 bg-amber-100 p-2.5">
-              <div className="font-display font-bold uppercase text-zinc-700">
-                Posición al salir
-              </div>
-              <div className="font-score text-3xl font-bold text-zinc-950">
-                {motivo.posicionFinal}°
-              </div>
+            <div className="font-score text-3xl font-bold text-zinc-950">
+              {motivo.posicionFinal}°
             </div>
           </div>
 
